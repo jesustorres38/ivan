@@ -1,0 +1,79 @@
+# CLAUDE.md — ivanbcn
+
+Guía para Claude Code (y para cualquier persona) que trabaje en este repo. Léela entera antes de empezar una tarea.
+
+## Qué es
+
+**ivanbcn** es una PWA multi-entrenador para entrenadores personales de boxeo:
+
+- El **entrenador** gestiona sus clientes y registra sesiones y notas desde el móvil en **menos de 30 segundos**, entre una clase y la siguiente.
+- El **cliente** entra por invitación y consulta su historial y las notas del entrenador en **solo lectura**.
+- El **administrador** (el desarrollador) da de alta a los entrenadores.
+
+Doble objetivo: producto real para un entrenador amigo y **proyecto de portafolio** que muestre el ciclo completo de desarrollo (diseño, arquitectura, seguridad, testing, CI/CD, observabilidad y documentación). La calidad del proceso importa tanto como el código.
+
+Producción: `https://ivanbcn.netlify.app`. Presupuesto: 0 € en el MVP (todo en planes gratuitos).
+
+## Documentación de referencia
+
+| Archivo | Contenido |
+| --- | --- |
+| [`docs/plan.md`](docs/plan.md) | Plan completo: alcance, stack, autenticación, modelo de datos, RLS, pantallas, testing, CI/CD, metodología, decisiones y riesgos |
+| [`docs/backlog.md`](docs/backlog.md) | Los 69 tickets por fase y épica, con criterios de aceptación |
+| [`docs/design-brief.md`](docs/design-brief.md) | Brief enviado al diseñador (Figma) |
+
+Las issues de GitHub son la fuente de verdad del trabajo pendiente: `gh issue list --milestone "Fase 0 · Fundamentos"`, `gh issue view <n>`.
+
+## Stack
+
+- **TypeScript** estricto, **Next.js** (App Router, Server Components, Server Actions).
+- **Tailwind CSS + shadcn/ui**, iconos **Lucide**. Los tokens vienen del design system de Figma.
+- **React Hook Form + Zod** (validación compartida cliente/servidor).
+- **Supabase**: Postgres, Auth (email + contraseña), **Row Level Security**. Región UE (Fráncfort). Migraciones con Supabase CLI.
+- **next-intl** con rutas `/es` y `/en` (ES por defecto). Añadir un idioma = añadir un archivo de mensajes.
+- **PWA** con Serwist.
+- Tests: **Vitest** + Testing Library, **Playwright** (viewport móvil) + axe, **pgTAP** para RLS.
+- Calidad: ESLint, Prettier, Husky + lint-staged, commitlint.
+- CI/CD: **GitHub Actions**, **Netlify** (deploy previews por PR; producción solo al publicar versión con release-please). **Sentry** para errores.
+
+## Decisiones clave (no cambiar sin un ADR nuevo)
+
+- **Login con email y contraseña.** La app **no envía emails** en el MVP (no hay dominio propio).
+- **Invitaciones y recuperación de contraseña** = enlaces propios de un solo uso (token aleatorio, solo se guarda el hash) que el entrenador o el admin comparten por **WhatsApp**. Invitación: 7 días. Recuperación: 24 horas. El servidor los valida y usa la API de administración de Supabase.
+- Registro público y confirmación de email **desactivados**. Contraseña mínima de 12 caracteres. Errores de login genéricos.
+- Sesiones largas: cookies httpOnly con `@supabase/ssr`, middleware que refresca la sesión, "cerrar sesión en todos los dispositivos".
+- **Multi-entrenador desde el inicio**: cada fila de cliente, sesión y nota lleva `trainer_id`; RLS garantiza el aislamiento.
+- Valores enumerados (`type`, `level`, `status`) se guardan como **códigos en inglés** y se traducen en la UI.
+- La fecha de la sesión es `date` (sin hora).
+- Producción se despliega **solo al publicar una versión**: Netlify Free da 300 créditos/mes y cada deploy a producción gasta 15.
+- Modo claro solo en el MVP. Sin modo sin conexión, fotos, notificaciones ni gráficas hasta después de la v1.0.
+
+## Modelo de datos
+
+`profiles` (id = auth.users.id, role `admin|trainer|client`, display_name, locale) · `clients` (trainer_id, user_id nullable, name, email nullable, level, goal, start_date, status) · `training_sessions` (client_id, trainer_id, date, duration_min, type `technique|sparring|physical|bag_mitts|other`, intensity 1–10 nullable, objective, to_improve, went_well) · `notes` (client_id, trainer_id, session_id nullable, body) · `invitations` (client_id, user_id, type `invite|recovery`, email, token_hash, status, expires_at, used_at). Detalle y reglas RLS en `docs/plan.md`.
+
+## Cómo trabajamos
+
+1. **Una issue = una rama = un PR.** Rama desde `main`: `feat/<n>-descripcion-corta`, `fix/<n>-…`, `chore/<n>-…`, `docs/<n>-…`.
+2. **Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`, `ci:`), commits pequeños.
+3. El PR incluye **`Closes #<n>`** y la checklist de la Definition of Done. **Squash merge**.
+4. Al empezar una issue, **asígnala** a quien la trabaja (abierta + asignada = en curso).
+5. Nunca push directo a `main`. Nunca commitear secretos (`.env*` fuera del repo; claves en GitHub Environments y Netlify).
+6. Todo cambio de esquema es una **migración versionada**; nunca cambios a mano en el panel de Supabase. Regenerar tipos tras cada migración.
+7. La clave `service_role` solo en el servidor.
+
+### Definition of Done
+
+- Criterios de aceptación de la issue cumplidos y probados en un móvil real (si aplica).
+- Tests nuevos para lo construido y CI en verde.
+- Textos en ES y EN, sin cadenas fijas en componentes.
+- Accesible: etiquetas, contraste, uso con teclado.
+- README o ADR actualizado si cambia algo importante (`docs/adr/`).
+
+## Fases (milestones de GitHub)
+
+0 Fundamentos · 1 Diseño (en paralelo con 2) · 2 Auth y base de datos · 3 Núcleo del entrenador · 4 Área del cliente · 5 Idiomas, PWA, accesibilidad y ajustes · 6 Producción y beta → **v1.0.0** cuando el entrenador la use 2 semanas sin bloqueos.
+
+## Idioma
+
+La documentación, las issues y los mensajes con el equipo van en **español**. El código (identificadores, nombres de tablas y columnas) en **inglés**. Los commits siguen Conventional Commits con descripción en inglés o español, pero de forma consistente dentro de un PR.
