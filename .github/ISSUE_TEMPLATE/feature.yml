@@ -1,0 +1,49 @@
+name: Funcionalidad
+description: Una tarea o funcionalidad nueva (1–2 días como máximo)
+title: "[F?-??] "
+labels: ["type: feature"]
+body:
+  - type: input
+    id: epic
+    attributes:
+      label: Épica
+      description: Número de la issue padre (épica), por ejemplo #1
+      placeholder: "#"
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto
+      description: Qué problema resuelve y para quién (entrenador, cliente o administrador)
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptación
+      description: Condiciones verificables para dar la tarea por terminada
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Talla
+      options:
+        - S
+        - M
+        - L
+    validations:
+      required: true
+  - type: textarea
+    id: dod
+    attributes:
+      label: Definition of Done
+      value: |
+        - [ ] Criterios de aceptación cumplidos y probados en un móvil real (si aplica)
+        - [ ] Tests nuevos para lo construido y CI en verde (si aplica)
+        - [ ] Textos en ES y EN, sin cadenas fijas en el código (si aplica)
+        - [ ] Accesible: etiquetas, contraste y uso con teclado (si aplica)
+        - [ ] README o ADR actualizado si cambia algo importante

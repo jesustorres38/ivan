@@ -1,0 +1,66 @@
+name: Error
+description: Algo no funciona como debería
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué ha pasado
+      description: Describe el error en una o dos frases
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      value: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qué debería pasar
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Rol afectado
+      options:
+        - Entrenador
+        - Cliente
+        - Administrador
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Dispositivo y navegador
+      placeholder: "iPhone 13, Safari 18 (PWA instalada)"
+    validations:
+      required: false
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno
+      placeholder: "Producción, deploy preview #, local…"
+    validations:
+      required: false
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Capturas, logs o enlace de Sentry
+      description: No pegues contraseñas, tokens ni datos personales de clientes
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptación
+      value: |
+        - [ ] El error no se reproduce siguiendo los pasos
+        - [ ] Test que cubre el caso
