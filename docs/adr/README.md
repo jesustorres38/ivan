@@ -1,0 +1,14 @@
+# Architecture Decision Records (ADR)
+
+Cada decisión técnica importante queda registrada aquí: qué se decidió, por qué y qué consecuencias tiene. Las decisiones no se editan una vez aceptadas; si cambian, se escribe un ADR nuevo que **sustituye** al anterior y se actualiza el estado del antiguo.
+
+| ADR | Título | Estado |
+| --- | --- | --- |
+| [001](001-stack-tecnico.md) | Stack técnico | Aceptada |
+| [002](002-autenticacion-email-contrasena.md) | Autenticación con email y contraseña, sin emails | Aceptada |
+
+## Cómo añadir uno
+
+1. Copia [`plantilla.md`](plantilla.md) como `NNN-titulo-corto.md` con el siguiente número.
+2. Rellénalo en un PR propio (rama `docs/<issue>-adr-...`) y añádelo a la tabla.
+3. Si sustituye a otro, cambia el estado del antiguo a `Sustituida por ADR-NNN`.
