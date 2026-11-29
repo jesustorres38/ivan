@@ -26,8 +26,8 @@ Las issues de GitHub son la fuente de verdad del trabajo pendiente: `gh issue li
 
 ## Stack
 
-- **TypeScript** estricto, **Next.js** (App Router, Server Components, Server Actions).
-- **Tailwind CSS + shadcn/ui**, iconos **Lucide**. Los tokens vienen del design system de Figma.
+- **TypeScript** estricto, **Next.js 16** (App Router, Server Components, Server Actions, `cacheComponents` activado). Tiene cambios respecto a versiones anteriores: antes de escribir código de Next.js, consulta [`AGENTS.md`](AGENTS.md) y la documentación en `node_modules/next/dist/docs/`.
+- **Tailwind CSS v4 + shadcn/ui** (estilo `base-nova`, sobre Base UI; componentes en `src/components/ui`), iconos **Lucide**. Los tokens vienen del design system de Figma.
 - **React Hook Form + Zod** (validación compartida cliente/servidor).
 - **Supabase**: Postgres, Auth (email + contraseña), **Row Level Security**. Región UE (Fráncfort). Migraciones con Supabase CLI.
 - **next-intl** con rutas `/es` y `/en` (ES por defecto). Añadir un idioma = añadir un archivo de mensajes.

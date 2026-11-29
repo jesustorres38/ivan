@@ -2,7 +2,7 @@
 
 PWA para entrenadores personales de boxeo: el entrenador registra las sesiones y notas de sus clientes desde el móvil en menos de 30 segundos, y cada cliente consulta su historial.
 
-> **Estado:** fase 0 (fundamentos). El código de la aplicación llega con [F0-04](https://github.com/jesustorres38/ivan/issues/6); hasta entonces el repo contiene la documentación del proyecto.
+> **Estado:** fase 0 (fundamentos). La app arranca en local con una página provisional; las funcionalidades llegan en las fases siguientes.
 
 ## Objetivo
 
@@ -49,7 +49,23 @@ supabase start               # base de datos local con migraciones y seed
 npm run dev                  # http://localhost:3000
 ```
 
-Los pasos se irán completando a medida que se cierren los tickets de la fase 0 (Next.js en F0-04, tests en F0-06, Supabase local en F0-07).
+Hoy basta con `npm install` y `npm run dev`. Las variables de entorno y Supabase local llegan con F0-07.
+
+### Scripts
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo en <http://localhost:3000> |
+| `npm run build` | Build de producción |
+| `npm run start` | Sirve el build de producción |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Genera los tipos de rutas de Next.js y comprueba TypeScript |
+
+### Añadir componentes de shadcn/ui
+
+```bash
+npx shadcn@latest add <componente>   # se crean en src/components/ui
+```
 
 ### Secretos
 
