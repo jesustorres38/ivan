@@ -33,7 +33,8 @@ Las razones de cada elección están en [`docs/plan.md`](docs/plan.md) y, a part
 
 ### Requisitos
 
-- [Node.js](https://nodejs.org/) 24 LTS y npm
+- [Node.js](https://nodejs.org/) 24 LTS
+- [pnpm](https://pnpm.io/) 12 (`npm install -g pnpm`); la versión exacta está en `packageManager` de `package.json`
 - [Docker](https://www.docker.com/) (para Supabase en local)
 - [Supabase CLI](https://supabase.com/docs/guides/cli)
 - [GitHub CLI](https://cli.github.com/) (`gh`), opcional, para trabajar con las issues
@@ -43,28 +44,28 @@ Las razones de cada elección están en [`docs/plan.md`](docs/plan.md) y, a part
 ```bash
 git clone https://github.com/jesustorres38/ivan.git
 cd ivan
-npm install
+pnpm install
 cp .env.example .env.local   # rellena las variables con los valores de `supabase start`
 supabase start               # base de datos local con migraciones y seed
-npm run dev                  # http://localhost:3000
+pnpm dev                     # http://localhost:3000
 ```
 
-Hoy basta con `npm install` y `npm run dev`. Las variables de entorno y Supabase local llegan con F0-07.
+Hoy basta con `pnpm install` y `pnpm dev`. Las variables de entorno y Supabase local llegan con F0-07.
 
 ### Scripts
 
 | Comando | Qué hace |
 | --- | --- |
-| `npm run dev` | Servidor de desarrollo en <http://localhost:3000> |
-| `npm run build` | Build de producción |
-| `npm run start` | Sirve el build de producción |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | Genera los tipos de rutas de Next.js y comprueba TypeScript |
+| `pnpm dev` | Servidor de desarrollo en <http://localhost:3000> |
+| `pnpm build` | Build de producción |
+| `pnpm start` | Sirve el build de producción |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | Genera los tipos de rutas de Next.js y comprueba TypeScript |
 
 ### Añadir componentes de shadcn/ui
 
 ```bash
-npx shadcn@latest add <componente>   # se crean en src/components/ui
+pnpm dlx shadcn@latest add <componente> # se crean en src/components/ui
 ```
 
 ### Secretos

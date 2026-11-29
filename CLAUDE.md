@@ -26,6 +26,7 @@ Las issues de GitHub son la fuente de verdad del trabajo pendiente: `gh issue li
 
 ## Stack
 
+- Gestor de paquetes: **pnpm** (no uses npm ni yarn; ver [ADR-003](docs/adr/003-gestor-de-paquetes-pnpm.md)).
 - **TypeScript** estricto, **Next.js 16** (App Router, Server Components, Server Actions, `cacheComponents` activado). Tiene cambios respecto a versiones anteriores: antes de escribir código de Next.js, consulta [`AGENTS.md`](AGENTS.md) y la documentación en `node_modules/next/dist/docs/`.
 - **Tailwind CSS v4 + shadcn/ui** (estilo `base-nova`, sobre Base UI; componentes en `src/components/ui`), iconos **Lucide**. Los tokens vienen del design system de Figma.
 - **React Hook Form + Zod** (validación compartida cliente/servidor).
