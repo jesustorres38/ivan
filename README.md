@@ -2,7 +2,7 @@
 
 PWA para entrenadores personales de boxeo: el entrenador registra las sesiones y notas de sus clientes desde el móvil en menos de 30 segundos, y cada cliente consulta su historial.
 
-> **Estado:** fase 0 (fundamentos). El código de la aplicación llega con [F0-04](https://github.com/jesustorres38/ivan/issues/6); hasta entonces el repo contiene la documentación del proyecto.
+> **Estado:** fase 0 (fundamentos). La app arranca en local con una página provisional; las funcionalidades llegan en las fases siguientes.
 
 ## Objetivo
 
@@ -33,7 +33,8 @@ Las razones de cada elección están en [`docs/plan.md`](docs/plan.md) y, a part
 
 ### Requisitos
 
-- [Node.js](https://nodejs.org/) 24 LTS y npm
+- [Node.js](https://nodejs.org/) 24 LTS
+- [pnpm](https://pnpm.io/) 12 (`npm install -g pnpm`); la versión exacta está en `packageManager` de `package.json`
 - [Docker](https://www.docker.com/) (para Supabase en local)
 - [Supabase CLI](https://supabase.com/docs/guides/cli)
 - [GitHub CLI](https://cli.github.com/) (`gh`), opcional, para trabajar con las issues
@@ -43,13 +44,29 @@ Las razones de cada elección están en [`docs/plan.md`](docs/plan.md) y, a part
 ```bash
 git clone https://github.com/jesustorres38/ivan.git
 cd ivan
-npm install
+pnpm install
 cp .env.example .env.local   # rellena las variables con los valores de `supabase start`
 supabase start               # base de datos local con migraciones y seed
-npm run dev                  # http://localhost:3000
+pnpm dev                     # http://localhost:3000
 ```
 
-Los pasos se irán completando a medida que se cierren los tickets de la fase 0 (Next.js en F0-04, tests en F0-06, Supabase local en F0-07).
+Hoy basta con `pnpm install` y `pnpm dev`. Las variables de entorno y Supabase local llegan con F0-07.
+
+### Scripts
+
+| Comando | Qué hace |
+| --- | --- |
+| `pnpm dev` | Servidor de desarrollo en <http://localhost:3000> |
+| `pnpm build` | Build de producción |
+| `pnpm start` | Sirve el build de producción |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | Genera los tipos de rutas de Next.js y comprueba TypeScript |
+
+### Añadir componentes de shadcn/ui
+
+```bash
+pnpm dlx shadcn@latest add <componente> # se crean en src/components/ui
+```
 
 ### Secretos
 

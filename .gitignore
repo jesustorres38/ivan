@@ -1,5 +1,7 @@
-# Dependencias
+# Dependencias (el proyecto usa pnpm: ADR-003)
 node_modules/
+package-lock.json
+yarn.lock
 .pnp
 .pnp.*
 .yarn/*
