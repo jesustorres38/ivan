@@ -59,8 +59,19 @@ Hoy basta con `pnpm install` y `pnpm dev`. Las variables de entorno y Supabase l
 | `pnpm dev` | Servidor de desarrollo en <http://localhost:3000> |
 | `pnpm build` | Build de producción |
 | `pnpm start` | Sirve el build de producción |
-| `pnpm lint` | ESLint |
+| `pnpm lint` | ESLint (los avisos también fallan) |
+| `pnpm format` | Formatea el código con Prettier |
+| `pnpm format:check` | Comprueba el formato sin cambiar archivos |
 | `pnpm typecheck` | Genera los tipos de rutas de Next.js y comprueba TypeScript |
+
+### Hooks de Git
+
+`pnpm install` los activa con Husky:
+
+- **pre-commit:** lint-staged pasa ESLint y Prettier a los archivos del commit. Corrige lo que puede y, si queda algún error o aviso de ESLint, cancela el commit.
+- **commit-msg:** commitlint rechaza los mensajes que no siguen [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/) (por ejemplo, `feat: añadir listado de clientes`).
+
+Prettier no formatea los archivos Markdown, para no reescribir las tablas de la documentación.
 
 ### Añadir componentes de shadcn/ui
 
