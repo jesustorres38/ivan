@@ -63,6 +63,24 @@ Hoy basta con `pnpm install` y `pnpm dev`. Las variables de entorno y Supabase l
 | `pnpm format` | Formatea el código con Prettier |
 | `pnpm format:check` | Comprueba el formato sin cambiar archivos |
 | `pnpm typecheck` | Genera los tipos de rutas de Next.js y comprueba TypeScript |
+| `pnpm test` | Tests unitarios y de componentes |
+| `pnpm test:watch` | Los mismos tests, que se repiten al guardar cambios |
+| `pnpm test:e2e` | Tests E2E en un móvil emulado |
+
+### Tests
+
+- **Unitarios y de componentes** (Vitest y Testing Library): en `src/`, junto al código que prueban, con nombre `*.test.ts` o `*.test.tsx`.
+- **E2E** (Playwright): en `e2e/`, con nombre `*.spec.ts`. Se ejecutan en Chromium con la pantalla de un móvil (Pixel 7). `pnpm test:e2e` compila la app y la sirve en el puerto 3100, así que no hace falta tener `pnpm dev` en marcha.
+
+Vitest no admite Server Components `async`: se prueban con E2E.
+
+Antes de ejecutar los E2E por primera vez, y cada vez que se actualice Playwright, instala el navegador:
+
+```bash
+pnpm exec playwright install chromium
+```
+
+Para ver el último informe de los E2E: `pnpm exec playwright show-report`.
 
 ### Hooks de Git
 

@@ -1,0 +1,27 @@
+import { defineConfig, devices } from "@playwright/test";
+
+// Puerto propio para no chocar con `pnpm dev` (3000)
+const PORT = 3100;
+const baseURL = `http://localhost:${PORT}`;
+
+export default defineConfig({
+  testDir: "./e2e",
+  fullyParallel: true,
+  // Falla en CI si se queda un test.only olvidado
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  reporter: [["list"], ["html", { open: "never" }]],
+  use: {
+    baseURL,
+    locale: "es-ES",
+    trace: "on-first-retry",
+  },
+  projects: [{ name: "mobile-chrome", use: { ...devices["Pixel 7"] } }],
+  // Los tests se ejecutan contra el build de producción
+  webServer: {
+    command: `pnpm build && pnpm exec next start --port ${PORT}`,
+    url: baseURL,
+    reuseExistingServer: false,
+    timeout: 180_000,
+  },
+});
