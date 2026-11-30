@@ -1,0 +1,7 @@
+# Prettier ya ignora lo que está en .gitignore
+
+# Generado por pnpm
+pnpm-lock.yaml
+
+# Markdown se formatea a mano: Prettier reescribiría todas las tablas
+*.md
