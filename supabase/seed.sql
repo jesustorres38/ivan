@@ -1,0 +1,3 @@
+-- Datos de prueba para desarrollo local. Se cargan después de las migraciones
+-- al crear la base de datos y con `pnpm supabase db reset`.
+-- Nunca pongas aquí datos reales ni secretos. Los datos de ejemplo llegan con F2-04.

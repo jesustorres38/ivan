@@ -35,8 +35,7 @@ Las razones de cada elección están en [`docs/plan.md`](docs/plan.md) y, a part
 
 - [Node.js](https://nodejs.org/) 24 LTS
 - [pnpm](https://pnpm.io/) 12 (`npm install -g pnpm`); la versión exacta está en `packageManager` de `package.json`
-- [Docker](https://www.docker.com/) (para Supabase en local)
-- [Supabase CLI](https://supabase.com/docs/guides/cli)
+- [Docker Desktop](https://docs.docker.com/desktop/) u otra herramienta compatible con Docker (para Supabase en local). La CLI de Supabase se instala con `pnpm install`
 - [GitHub CLI](https://cli.github.com/) (`gh`), opcional, para trabajar con las issues
 
 ### Pasos
@@ -45,12 +44,12 @@ Las razones de cada elección están en [`docs/plan.md`](docs/plan.md) y, a part
 git clone https://github.com/jesustorres38/ivan.git
 cd ivan
 pnpm install
-cp .env.example .env.local   # rellena las variables con los valores de `supabase start`
-supabase start               # base de datos local con migraciones y seed
+pnpm supabase start          # base de datos local con migraciones y seed (con Docker abierto)
+cp .env.example .env.local   # rellena las variables con los valores de `pnpm supabase status`
 pnpm dev                     # http://localhost:3000
 ```
 
-Hoy basta con `pnpm install` y `pnpm dev`. Las variables de entorno y Supabase local llegan con F0-07.
+La app todavía no se conecta a Supabase, así que hoy basta con `pnpm install` y `pnpm dev`. Las variables se usarán a partir de la fase 2.
 
 ### Scripts
 
@@ -66,6 +65,26 @@ Hoy basta con `pnpm install` y `pnpm dev`. Las variables de entorno y Supabase l
 | `pnpm test` | Tests unitarios y de componentes |
 | `pnpm test:watch` | Los mismos tests, que se repiten al guardar cambios |
 | `pnpm test:e2e` | Tests E2E en un móvil emulado |
+
+### Supabase en local
+
+No hace falta una cuenta ni un proyecto en Supabase: todo se ejecuta en Docker. Con Docker abierto:
+
+| Comando | Qué hace |
+| --- | --- |
+| `pnpm supabase start` | Arranca Supabase y muestra las URL y las claves locales. La primera vez descarga las imágenes de Docker y tarda más |
+| `pnpm supabase status` | Vuelve a mostrar las URL y las claves locales |
+| `pnpm supabase stop` | Para Supabase y conserva los datos |
+| `pnpm supabase migration new <nombre>` | Crea una migración vacía en `supabase/migrations/` |
+| `pnpm supabase db reset` | **Borra los datos locales**, aplica todas las migraciones y carga `supabase/seed.sql` |
+
+Con Supabase en marcha, Studio (el panel de la base de datos) está en <http://127.0.0.1:54323>. Úsalo para consultar datos: los cambios de esquema se hacen siempre con una migración.
+
+- **`supabase/config.jsonc`:** configuración local. Realtime, Storage, Edge Functions, Analytics y el servidor de email de pruebas están desactivados para ahorrar memoria, porque el MVP no los usa.
+- **`supabase/migrations/`:** cambios de esquema en SQL, que se aplican por orden de fecha.
+- **`supabase/seed.sql`:** datos de prueba. Nunca pongas datos reales.
+
+> **Seguridad:** Supabase en local usa una contraseña conocida y sus puertos pueden quedar accesibles para otros dispositivos de la misma red. Usa solo datos ficticios y ejecuta `pnpm supabase stop` antes de conectarte a una wifi pública.
 
 ### Tests
 
