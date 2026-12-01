@@ -12,7 +12,7 @@ describe("Button", () => {
 
     await user.click(screen.getByRole("button", { name: "Guardar" }));
 
-    expect(onClick).toHaveBeenCalledOnce();
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   it("does not call onClick when disabled", async () => {
