@@ -101,6 +101,15 @@ pnpm exec playwright install chromium
 
 Para ver el último informe de los E2E: `pnpm exec playwright show-report`.
 
+### CI
+
+En cada PR, GitHub Actions ejecuta [`.github/workflows/ci.yml`](.github/workflows/ci.yml) con Node 24. Si falla algún paso, su check aparece en rojo:
+
+- **Lint, tipos y tests:** formato, ESLint, TypeScript y tests unitarios y de componentes. Si falla uno, los demás se ejecutan igualmente para ver todos los errores a la vez.
+- **Build y E2E:** build de producción y tests E2E sobre ese build. Si fallan los E2E, el informe de Playwright se guarda 7 días y se puede descargar desde la ejecución, en **Artifacts**.
+
+Para repetir las comprobaciones en local: `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e`.
+
 ### Hooks de Git
 
 `pnpm install` los activa con Husky:

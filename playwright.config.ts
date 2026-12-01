@@ -10,6 +10,7 @@ export default defineConfig({
   // Falla en CI si se queda un test.only olvidado
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,
@@ -17,9 +18,12 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "mobile-chrome", use: { ...devices["Pixel 7"] } }],
-  // Los tests se ejecutan contra el build de producción
+  // Los tests se ejecutan contra el build de producción.
+  // En CI, el build se hace antes, en un paso propio del workflow.
   webServer: {
-    command: `pnpm build && pnpm exec next start --port ${PORT}`,
+    command: process.env.CI
+      ? `pnpm exec next start --port ${PORT}`
+      : `pnpm build && pnpm exec next start --port ${PORT}`,
     url: baseURL,
     reuseExistingServer: false,
     timeout: 180_000,
