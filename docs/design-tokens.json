@@ -1,0 +1,387 @@
+{
+  "color": {
+    "success": {
+      "$type": "color",
+      "$value": "#15803D"
+    },
+    "on-success": {
+      "$type": "color",
+      "$value": "#FFFFFF"
+    },
+    "success-container": {
+      "$type": "color",
+      "$value": "#DCFCE7"
+    },
+    "on-success-container": {
+      "$type": "color",
+      "$value": "#14532D"
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "#0037B0"
+    },
+    "on-primary": {
+      "$type": "color",
+      "$value": "#FFFFFF"
+    },
+    "primary-container": {
+      "$type": "color",
+      "$value": "#1D4ED8"
+    },
+    "on-primary-container": {
+      "$type": "color",
+      "$value": "#CAD3FF"
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": "#B6191A"
+    },
+    "on-secondary": {
+      "$type": "color",
+      "$value": "#FFFFFF"
+    },
+    "secondary-container": {
+      "$type": "color",
+      "$value": "#D9352F"
+    },
+    "on-secondary-container": {
+      "$type": "color",
+      "$value": "#FFFBFF"
+    },
+    "tertiary": {
+      "$type": "color",
+      "$value": "#7F2500"
+    },
+    "on-tertiary": {
+      "$type": "color",
+      "$value": "#FFFFFF"
+    },
+    "tertiary-container": {
+      "$type": "color",
+      "$value": "#A73400"
+    },
+    "on-tertiary-container": {
+      "$type": "color",
+      "$value": "#FFC9B7"
+    },
+    "error": {
+      "$type": "color",
+      "$value": "#BA1A1A"
+    },
+    "on-error": {
+      "$type": "color",
+      "$value": "#FFFFFF"
+    },
+    "error-container": {
+      "$type": "color",
+      "$value": "#FFDAD6"
+    },
+    "on-error-container": {
+      "$type": "color",
+      "$value": "#93000A"
+    },
+    "background": {
+      "$type": "color",
+      "$value": "#F7F9FB"
+    },
+    "on-background": {
+      "$type": "color",
+      "$value": "#191C1E"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#F7F9FB"
+    },
+    "surface-dim": {
+      "$type": "color",
+      "$value": "#D8DADC"
+    },
+    "surface-bright": {
+      "$type": "color",
+      "$value": "#F7F9FB"
+    },
+    "surface-container-lowest": {
+      "$type": "color",
+      "$value": "#FFFFFF"
+    },
+    "surface-container-low": {
+      "$type": "color",
+      "$value": "#F2F4F6"
+    },
+    "surface-container": {
+      "$type": "color",
+      "$value": "#ECEEF0"
+    },
+    "surface-container-high": {
+      "$type": "color",
+      "$value": "#E6E8EA"
+    },
+    "surface-container-highest": {
+      "$type": "color",
+      "$value": "#E0E3E5"
+    },
+    "on-surface": {
+      "$type": "color",
+      "$value": "#191C1E"
+    },
+    "surface-variant": {
+      "$type": "color",
+      "$value": "#E0E1F4"
+    },
+    "on-surface-variant": {
+      "$type": "color",
+      "$value": "#434655"
+    },
+    "outline": {
+      "$type": "color",
+      "$value": "#747686"
+    },
+    "outline-variant": {
+      "$type": "color",
+      "$value": "#C4C5D7"
+    },
+    "inverse-surface": {
+      "$type": "color",
+      "$value": "#2D3133"
+    },
+    "inverse-on-surface": {
+      "$type": "color",
+      "$value": "#EFF1F3"
+    },
+    "inverse-primary": {
+      "$type": "color",
+      "$value": "#B7C4FF"
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "{color.secondary}",
+      "$description": "Alias de secondary (esquina roja)"
+    },
+    "on-accent": {
+      "$type": "color",
+      "$value": "{color.on-secondary}"
+    }
+  },
+  "space": {
+    "gutter-xs": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "gutter-sm": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "gutter-md": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "gutter-lg": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "gutter-xl": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "section": {
+      "$type": "dimension",
+      "$value": "32px"
+    },
+    "page-margin": {
+      "$type": "dimension",
+      "$value": "16px"
+    }
+  },
+  "radius": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "default": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "10px"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "full": {
+      "$type": "dimension",
+      "$value": "9999px"
+    }
+  },
+  "font": {
+    "family": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": "Barlow Condensed"
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": "Commissioner"
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": "Reddit Mono"
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "medium": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "bold": {
+        "$type": "fontWeight",
+        "$value": 700
+      }
+    }
+  },
+  "typography": {
+    "display-lg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "40px",
+        "lineHeight": "44px",
+        "letterSpacing": "-0.5px"
+      }
+    },
+    "display-lg-mobile": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "32px",
+        "lineHeight": "36px",
+        "letterSpacing": "-0.25px"
+      }
+    },
+    "headline-lg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "34px",
+        "lineHeight": "38px",
+        "letterSpacing": "-0.25px"
+      }
+    },
+    "headline-lg-mobile": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "28px",
+        "lineHeight": "32px",
+        "letterSpacing": "0px"
+      }
+    },
+    "headline-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.semibold}",
+        "fontSize": "24px",
+        "lineHeight": "28px",
+        "letterSpacing": "0px"
+      }
+    },
+    "title-lg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.semibold}",
+        "fontSize": "20px",
+        "lineHeight": "26px",
+        "letterSpacing": "0px"
+      }
+    },
+    "title-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.semibold}",
+        "fontSize": "18px",
+        "lineHeight": "24px",
+        "letterSpacing": "0px"
+      }
+    },
+    "body-lg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": "17px",
+        "lineHeight": "25px",
+        "letterSpacing": "0px"
+      }
+    },
+    "body-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "letterSpacing": "0px"
+      }
+    },
+    "label-lg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.semibold}",
+        "fontSize": "16px",
+        "lineHeight": "20px",
+        "letterSpacing": "0px"
+      }
+    },
+    "label-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": "14px",
+        "lineHeight": "18px",
+        "letterSpacing": "0.1px"
+      }
+    },
+    "label-sm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": "13px",
+        "lineHeight": "16px",
+        "letterSpacing": "0.2px"
+      }
+    },
+    "mono-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": "15px",
+        "lineHeight": "20px",
+        "letterSpacing": "0px"
+      }
+    }
+  }
+}
