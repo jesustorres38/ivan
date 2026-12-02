@@ -36,7 +36,7 @@ Objetivo: Un repo con herramientas, CI y entornos listos, donde cualquier PR se 
 | ID | Issue | Ticket | Tipo · Talla | Labels | Criterios de aceptación |
 | --- | --- | --- | --- | --- | --- |
 | F0-08 | [#11](https://github.com/jesustorres38/ivan/issues/11) | Workflow de CI: lint, tipos, tests y build en cada PR | Task · M | `ci` | Cada PR muestra los checks; un fallo deja el PR en rojo |
-| F0-09 | [#12](https://github.com/jesustorres38/ivan/issues/12) | Conectar Netlify con deploy previews por PR | Task · S | `ci` | Cada PR tiene URL de preview; un merge a `main` no despliega a producción |
+| F0-09 | [#12](https://github.com/jesustorres38/ivan/issues/12) | Conectar Netlify con deploy previews por PR | Task · S | `ci` | Cada PR tiene URL de preview; un merge a `main` despliega a producción ([ADR-004](adr/004-produccion-en-cada-merge.md)) |
 | F0-10 | [#13](https://github.com/jesustorres38/ivan/issues/13) | Proyectos de Supabase staging y producción en la UE y secretos en GitHub Environments | Task · S | `db` `ci` | Dos proyectos en Fráncfort; claves solo en Environments y Netlify, nunca en el código |
 | F0-11 | [#14](https://github.com/jesustorres38/ivan/issues/14) | Dependabot y escaneo de secretos | Task · S | `ci` | PRs semanales de dependencias; un secreto de prueba es detectado |
 
@@ -187,7 +187,7 @@ Objetivo: La app en ivanbcn.netlify.app con despliegue por versiones, copias de 
 
 | ID | Issue | Ticket | Tipo · Talla | Labels | Criterios de aceptación |
 | --- | --- | --- | --- | --- | --- |
-| F6-01 | [#79](https://github.com/jesustorres38/ivan/issues/79) | release-please y despliegue a producción al publicar una versión | Task · M | `ci` | Cada release crea tag y changelog y despliega; los merges normales no gastan créditos de producción |
+| F6-01 | [#79](https://github.com/jesustorres38/ivan/issues/79) | release-please y despliegue a producción al publicar una versión | Task · M | `ci` | Cada release crea tag y changelog; se revisa el ADR-004 y se decide si producción se despliega solo con cada versión |
 | F6-02 | [#80](https://github.com/jesustorres38/ivan/issues/80) | Migraciones automáticas: staging al hacer merge, producción al publicar versión | Task · M | `ci` `db` | Una migración fallida detiene el despliegue |
 | F6-03 | [#81](https://github.com/jesustorres38/ivan/issues/81) | Sentry en cliente y servidor | Task · S | `ci` | Un error de prueba aparece en Sentry sin datos personales |
 | F6-04 | [#82](https://github.com/jesustorres38/ivan/issues/82) | Backup diario con pg_dump desde GitHub Actions | Task · S | `db` `ci` | Copia cifrada y privada; restauración probada una vez en local |
