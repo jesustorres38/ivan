@@ -1,0 +1,44 @@
+# PRs semanales de actualización de dependencias.
+# Se agrupan para no llenar la lista de PRs ni gastar minutos de CI y de Netlify en cada paquete.
+version: 2
+updates:
+  # Paquetes de pnpm (Dependabot usa el ecosistema npm y lee pnpm-lock.yaml)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/Madrid
+    # Espera 7 días desde que sale una versión antes de proponerla, para no instalar
+    # un paquete comprometido recién publicado
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      # Las versiones menores y los parches van en un único PR
+      minor-y-parches:
+        update-types:
+          - minor
+          - patch
+    # Las versiones mayores llegan cada una en su propio PR, porque pueden romper cosas
+
+  # Acciones de los workflows (están fijadas por SHA; Dependabot actualiza el SHA y el comentario)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/Madrid
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      acciones:
+        patterns:
+          - "*"
