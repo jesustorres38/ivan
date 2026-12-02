@@ -141,9 +141,9 @@ Ningún secreto se versiona: los archivos `.env*` están en `.gitignore` (salvo 
 
 | Variable | Dónde se obtiene | Secreta |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → Data API | No |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys (`sb_publishable_…`) | No |
-| `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys (`sb_secret_…`) | Sí |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → botón **Connect**, o `https://<Project ID>.supabase.co` | No |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → **Connect**, o Project Settings → API Keys (`sb_publishable_…`) | No |
+| `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret keys (`sb_secret_…`) | Sí |
 
 **GitHub Environments** `staging` y `production` (Settings → Environments), para las migraciones automáticas de la fase 6. `production` solo admite despliegues desde `main`.
 
