@@ -1,6 +1,6 @@
 # ADR-001: Stack técnico
 
-- **Estado:** Aceptada
+- **Estado:** Aceptada. El despliegue a producción lo sustituye el [ADR-004](004-produccion-en-cada-merge.md)
 - **Fecha:** 2026-11-28
 
 ## Contexto
@@ -50,7 +50,7 @@ ivanbcn es una PWA para que un entrenador personal de boxeo registre sesiones y 
 **En contra / lo que se sacrifica**
 
 - **Dependencia de Supabase:** auth y RLS son específicos de la plataforma; migrar costaría trabajo (Postgres en sí es portable).
-- **Límites de los planes gratuitos:** Supabase Free pausa proyectos tras 7 días sin actividad y no permite descargar copias de seguridad, por lo que se añade un backup diario con `pg_dump` desde GitHub Actions. Netlify Free da 300 créditos/mes y cada deploy a producción gasta 15, por eso producción se despliega solo al publicar una versión.
+- **Límites de los planes gratuitos:** Supabase Free pausa proyectos tras 7 días sin actividad y no permite descargar copias de seguridad, por lo que se añade un backup diario con `pg_dump` desde GitHub Actions. Netlify Free da 300 créditos/mes y cada deploy a producción gasta 15, por eso producción se despliega solo al publicar una versión (supuesto corregido en el [ADR-004](004-produccion-en-cada-merge.md): la cuenta usa minutos de build, no créditos).
 - **Complejidad de Next.js App Router:** la separación entre Server y Client Components y la caché añaden curva de aprendizaje.
 - **PWA en iPhone:** iOS tiene peculiaridades (instalación, almacenamiento); hay que probar pronto en un dispositivo real.
 

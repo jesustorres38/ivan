@@ -7,6 +7,7 @@ Cada decisión técnica importante queda registrada aquí: qué se decidió, por
 | [001](001-stack-tecnico.md) | Stack técnico | Aceptada |
 | [002](002-autenticacion-email-contrasena.md) | Autenticación con email y contraseña, sin emails | Aceptada |
 | [003](003-gestor-de-paquetes-pnpm.md) | Gestor de paquetes: pnpm | Aceptada |
+| [004](004-produccion-en-cada-merge.md) | Despliegue a producción en cada merge a `main` | Aceptada |
 
 ## Cómo añadir uno
 

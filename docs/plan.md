@@ -73,7 +73,7 @@ Stack: Next.js + TypeScript + Supabase. Es de lo más demandado ahora mismo y to
 
 ### Avisos sobre los planes gratuitos
 
-- **Netlify Free permite proyectos comerciales** ([anuncio del plan](https://www.netlify.com/blog/introducing-netlify-free-plan/)). Incluye 300 créditos al mes; cada despliegue a producción gasta 15 y los de preview son gratis ([precios por créditos](https://www.netlify.com/changelog/netlify-pricing-update-introducing-credit-based-plans/)). Por eso producción se despliega al publicar una versión, no en cada merge: unas 20 al mes como máximo.
+- **Netlify Free permite proyectos comerciales** ([anuncio del plan](https://www.netlify.com/blog/introducing-netlify-free-plan/)). La cuenta está en el plan Free Legacy, que no usa créditos: 300 minutos de build al mes para previews y producción. Por eso producción se despliega en cada merge a `main` ([ADR-004](adr/004-produccion-en-cada-merge.md)); hay que vigilar el consumo de minutos.
 - **Sin dominio propio no se pueden enviar emails a usuarios.** Resend solo envía a la dirección de la cuenta hasta verificar un dominio ([Resend](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain)) y Supabase exige [SMTP propio](https://supabase.com/docs/guides/auth/auth-smtp). Por eso el MVP no envía ningún email.
 - **Supabase Free pausa proyectos inactivos durante 7 días** y no permite descargar copias de seguridad ([precios](https://supabase.com/pricing), [checklist de producción](https://supabase.com/docs/guides/deployment/going-into-prod)). Con uso semanal no se pausará; aun así, añadimos un backup diario con pg_dump desde GitHub Actions.
 
@@ -214,8 +214,8 @@ En local y en CI los tests corren contra Supabase en Docker (`supabase start`).
 2. Hooks locales: lint y formato de los archivos cambiados.
 3. Pull request: GitHub Actions ejecuta lint, comprobación de tipos, tests unitarios y de componentes, tests de RLS y build.
 4. Netlify crea un deploy preview por PR (gratis) conectado a Supabase de staging; Playwright corre contra esa preview.
-5. Squash merge a `main`: se aplican las migraciones a staging y release-please actualiza un PR de versión con el changelog.
-6. Al fusionar el PR de versión se crea la release y el tag: migraciones a producción y despliegue a ivanbcn.netlify.app (15 créditos por despliegue).
+5. Squash merge a `main`: Netlify despliega a ivanbcn.netlify.app ([ADR-004](adr/004-produccion-en-cada-merge.md)), se aplican las migraciones a staging y release-please actualiza un PR de versión con el changelog.
+6. Al fusionar el PR de versión se crea la release y el tag. Antes de la beta se decide si producción (app y migraciones) pasa a desplegarse solo con cada versión.
 
 ### Entornos
 

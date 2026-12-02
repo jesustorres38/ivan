@@ -46,7 +46,7 @@ Las issues de GitHub son la fuente de verdad del trabajo pendiente: `gh issue li
 - **Multi-entrenador desde el inicio**: cada fila de cliente, sesión y nota lleva `trainer_id`; RLS garantiza el aislamiento.
 - Valores enumerados (`type`, `level`, `status`) se guardan como **códigos en inglés** y se traducen en la UI.
 - La fecha de la sesión es `date` (sin hora).
-- Producción se despliega **solo al publicar una versión**: Netlify Free da 300 créditos/mes y cada deploy a producción gasta 15.
+- Producción se despliega **en cada merge a `main`** mientras no haya usuarios reales ([ADR-004](docs/adr/004-produccion-en-cada-merge.md)). Netlify está en el plan Free Legacy: 300 minutos de build al mes, sin créditos.
 - Modo claro solo en el MVP. Sin modo sin conexión, fotos, notificaciones ni gráficas hasta después de la v1.0.
 
 ## Modelo de datos
