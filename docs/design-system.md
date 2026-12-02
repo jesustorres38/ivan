@@ -203,6 +203,20 @@ motion:
     timingFunction: cubic-bezier(0.3, 0, 1, 1)
 ```
 
+## Icono y nombre de la app
+
+Guante blanco con puño rojo sobre el azul `primary`, sin texto. Archivos en `public/icons/` (los enlazará el manifest en F5-06, [#74](https://github.com/jesustorres38/ivan/issues/74)):
+
+| Archivo | Tamaño | Uso |
+| --- | --- | --- |
+| `icon-192.png` | 192 × 192 | Manifest (`purpose: any`) |
+| `icon-512.png` | 512 × 512 | Manifest (`purpose: any`) y pantalla de carga en Android |
+| `icon-maskable-512.png` | 512 × 512 | Manifest (`purpose: maskable`): fondo a sangre y dibujo dentro del 29 % central, por debajo del 40 % de la zona segura |
+| `apple-touch-icon.png` | 180 × 180 | Pantalla de inicio en iPhone |
+
+- **Nombre visible:** `ivanbcn`, tanto en `name` como en `short_name` (cabe bajo el icono en cualquier móvil).
+- **Color de tema y de fondo:** `primary` (`#0037B0`) y `background` (`#F7F9FB`).
+
 ## Voice & Content Strategy
 
 Direct, concise, and practical Spanish (with English parity planned, so labels leave ~25% horizontal breathing room). Sentence case for all headings, buttons, and chips.
