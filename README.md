@@ -147,11 +147,11 @@ Ningún secreto se versiona: los archivos `.env*` están en `.gitignore` (salvo 
 
 **GitHub Environments** `staging` y `production` (Settings → Environments), para las migraciones automáticas de la fase 6. `production` solo admite despliegues desde `main`.
 
-| Secreto | Dónde se obtiene |
-| --- | --- |
-| `SUPABASE_ACCESS_TOKEN` | Supabase → Account → Access Tokens. Se crea en F6-02 ([#80](https://github.com/jesustorres38/ivan/issues/80)), uno por entorno, con acceso solo a su proyecto y los permisos mínimos que necesite el workflow |
-| `SUPABASE_PROJECT_REF` | Supabase → Project Settings → General (Project ID) |
-| `SUPABASE_DB_PASSWORD` | La contraseña elegida al crear el proyecto |
+| Nombre | Tipo | Dónde se obtiene |
+| --- | --- | --- |
+| `SUPABASE_ACCESS_TOKEN` | Secreto | Supabase → Account → Access Tokens. Se crea en F6-02 ([#80](https://github.com/jesustorres38/ivan/issues/80)), uno por entorno, con acceso solo a su proyecto y los permisos mínimos que necesite el workflow |
+| `SUPABASE_PROJECT_REF` | Variable (no es secreto: aparece en la URL pública) | Supabase → Project Settings → General (Project ID) |
+| `SUPABASE_DB_PASSWORD` | Secreto | La contraseña elegida al crear el proyecto |
 
 ## Documentación
 
