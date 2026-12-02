@@ -107,6 +107,9 @@ En cada PR, GitHub Actions ejecuta [`.github/workflows/ci.yml`](.github/workflow
 
 - **Lint, tipos y tests:** formato, ESLint, TypeScript y tests unitarios y de componentes. Si falla uno, los demás se ejecutan igualmente para ver todos los errores a la vez.
 - **Build y E2E:** build de producción y tests E2E sobre ese build. Si fallan los E2E, el informe de Playwright se guarda 7 días y se puede descargar desde la ejecución, en **Artifacts**.
+- **Escaneo de secretos:** [gitleaks](https://github.com/gitleaks/gitleaks) revisa todo el historial de Git. Si encuentra una clave, el check falla y muestra el archivo y el commit (con el valor oculto).
+
+[Dependabot](.github/dependabot.yml) abre los lunes PRs con las actualizaciones de dependencias y de acciones. Agrupa las versiones menores y los parches, y espera 7 días desde que sale una versión antes de proponerla.
 
 Para repetir las comprobaciones en local: `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e`.
 
@@ -128,6 +131,8 @@ pnpm dlx shadcn@latest add <componente> # se crean en src/components/ui
 ### Secretos
 
 Ningún secreto se versiona: los archivos `.env*` están en `.gitignore` (salvo `.env.example`, que solo lleva nombres de variables). Las claves de staging y producción viven en GitHub Environments y en Netlify. La clave secreta de Supabase (equivalente a `service_role`) solo se usa en el servidor.
+
+Si se sube una clave por error, borrarla en otro commit no basta, porque sigue en el historial: hay que **revocarla y generar otra** en el servicio que la emitió.
 
 ### Entornos
 
