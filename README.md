@@ -127,7 +127,31 @@ pnpm dlx shadcn@latest add <componente> # se crean en src/components/ui
 
 ### Secretos
 
-Ningún secreto se versiona: los archivos `.env*` están en `.gitignore` (salvo `.env.example`, que solo lleva nombres de variables). Las claves de staging y producción viven en GitHub Environments y en Netlify. La clave `service_role` de Supabase solo se usa en el servidor.
+Ningún secreto se versiona: los archivos `.env*` están en `.gitignore` (salvo `.env.example`, que solo lleva nombres de variables). Las claves de staging y producción viven en GitHub Environments y en Netlify. La clave secreta de Supabase (equivalente a `service_role`) solo se usa en el servidor.
+
+### Entornos
+
+| Entorno | Supabase | App |
+| --- | --- | --- |
+| Local | Docker (`pnpm supabase start`) | `pnpm dev` |
+| Staging | Proyecto `ivanbcn-staging` (Fráncfort, `eu-central-1`) | Deploy previews de Netlify |
+| Producción | Proyecto `ivanbcn-prod` (Fráncfort, `eu-central-1`) | <https://ivanbcn.netlify.app> (cada merge a `main`, ver [ADR-004](docs/adr/004-produccion-en-cada-merge.md)) |
+
+**Netlify** (Project configuration → Environment variables), con un valor distinto por contexto de despliegue: el de producción en _Production_ y el de staging en _Deploy Previews_ y _Branch deploys_.
+
+| Variable | Dónde se obtiene | Secreta |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → botón **Connect**, o `https://<Project ID>.supabase.co` | No |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → **Connect**, o Project Settings → API Keys (`sb_publishable_…`) | No |
+| `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret keys (`sb_secret_…`) | Sí |
+
+**GitHub Environments** `staging` y `production` (Settings → Environments), para las migraciones automáticas de la fase 6. `production` solo admite despliegues desde `main`.
+
+| Nombre | Tipo | Dónde se obtiene |
+| --- | --- | --- |
+| `SUPABASE_ACCESS_TOKEN` | Secreto | Supabase → Account → Access Tokens. Se crea en F6-02 ([#80](https://github.com/jesustorres38/ivan/issues/80)), uno por entorno, con acceso solo a su proyecto y los permisos mínimos que necesite el workflow |
+| `SUPABASE_PROJECT_REF` | Variable (no es secreto: aparece en la URL pública) | Supabase → Project Settings → General (Project ID) |
+| `SUPABASE_DB_PASSWORD` | Secreto | La contraseña elegida al crear el proyecto |
 
 ## Documentación
 
