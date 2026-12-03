@@ -1,0 +1,26 @@
+{
+  "Metadata": {
+    "description": "Training session and notes log for personal boxing trainers"
+  },
+  "Login": {
+    "title": "Sign in",
+    "description": "Use the email and password of your account.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "forgotPassword": "Forgot your password?",
+    "forgotPasswordHelp": "Ask your trainer for a link to create a new one. If you are a trainer, ask the administrator.",
+    "errors": {
+      "invalidCredentials": "Incorrect email or password.",
+      "rateLimited": "Too many attempts. Wait a few minutes and try again.",
+      "unexpected": "We couldn't sign you in. Please try again in a few minutes."
+    }
+  },
+  "Placeholder": {
+    "admin": "Administration",
+    "trainer": "Your clients",
+    "client": "Your training",
+    "comingSoon": "You are signed in. This screen is coming in a future release."
+  }
+}

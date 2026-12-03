@@ -1,0 +1,26 @@
+{
+  "Metadata": {
+    "description": "Registro de sesiones y notas para entrenadores personales de boxeo"
+  },
+  "Login": {
+    "title": "Inicia sesión",
+    "description": "Entra con el email y la contraseña de tu cuenta.",
+    "email": "Email",
+    "password": "Contraseña",
+    "submit": "Entrar",
+    "submitting": "Entrando…",
+    "forgotPassword": "¿Has olvidado tu contraseña?",
+    "forgotPasswordHelp": "Pide a tu entrenador un enlace para crear una nueva. Si eres entrenador, pídeselo al administrador.",
+    "errors": {
+      "invalidCredentials": "Email o contraseña incorrectos.",
+      "rateLimited": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
+      "unexpected": "No se ha podido iniciar sesión. Inténtalo de nuevo en unos minutos."
+    }
+  },
+  "Placeholder": {
+    "admin": "Administración",
+    "trainer": "Tus clientes",
+    "client": "Tus entrenamientos",
+    "comingSoon": "Has iniciado sesión. Esta pantalla llega en una próxima versión."
+  }
+}

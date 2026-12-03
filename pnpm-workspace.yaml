@@ -1,0 +1,5 @@
+# Scripts de instalación de dependencias: pnpm los bloquea salvo que se aprueben aquí.
+allowBuilds:
+  # Los trae next-intl para su extractor de mensajes, que no usamos. Next.js compila con su propio SWC.
+  "@parcel/watcher": false
+  "@swc/core": false
