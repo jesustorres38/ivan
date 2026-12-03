@@ -106,7 +106,12 @@ reset role;
 
 -- Admin
 select pg_temp.login('00000000-0000-0000-0000-0000000000ad');
-select is((select count(*)::int from public.profiles where role = 'trainer'), 2, 'Admin: ve los entrenadores');
+select results_eq(
+  $$select id from public.profiles
+    where id in ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b')
+    order by id$$,
+  $$values ('00000000-0000-0000-0000-00000000000a'::uuid), ('00000000-0000-0000-0000-00000000000b'::uuid)$$,
+  'Admin: ve los entrenadores');
 select is(
   (select count(*)::int from public.clients) + (select count(*)::int from public.training_sessions)
     + (select count(*)::int from public.notes) + (select count(*)::int from public.invitations),

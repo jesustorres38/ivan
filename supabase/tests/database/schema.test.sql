@@ -149,8 +149,12 @@ select ok(
 -- Borrado en cascada (RGPD): borrar el cliente borra sesiones, notas e invitaciones
 delete from public.clients where id = '00000000-0000-0000-0000-0000000000c1';
 select is(
-  (select count(*)::int from public.training_sessions) + (select count(*)::int from public.notes)
-    + (select count(*)::int from public.invitations),
+  (select count(*)::int from public.training_sessions
+    where client_id = '00000000-0000-0000-0000-0000000000c1')
+    + (select count(*)::int from public.notes
+       where client_id = '00000000-0000-0000-0000-0000000000c1')
+    + (select count(*)::int from public.invitations
+       where client_id = '00000000-0000-0000-0000-0000000000c1'),
   0, 'Borrar un cliente borra sus sesiones, notas e invitaciones'
 );
 
