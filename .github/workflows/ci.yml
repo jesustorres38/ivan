@@ -51,6 +51,32 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test
 
+  database:
+    name: Base de datos (pgTAP)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      # Instala la CLI de Supabase (dependencia de desarrollo)
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+      # Solo Postgres, no todo el stack: aplica las migraciones y el seed desde cero
+      - name: Arrancar la base de datos
+        run: pnpm supabase db start
+      - name: Tests pgTAP (esquema, RLS y aislamiento)
+        id: pgtap
+        run: pnpm supabase test db
+      - name: Lint del esquema
+        if: ${{ !cancelled() && steps.pgtap.outcome != 'skipped' }}
+        run: pnpm supabase db lint --fail-on error
+
   secrets:
     name: Escaneo de secretos
     runs-on: ubuntu-24.04
