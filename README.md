@@ -85,9 +85,9 @@ Con Supabase en marcha, Studio (el panel de la base de datos) está en <http://1
 - **`supabase/config.jsonc`:** configuración local. Realtime, Storage, Edge Functions, Analytics y el servidor de email de pruebas están desactivados para ahorrar memoria, porque el MVP no los usa.
 - **`supabase/migrations/`:** cambios de esquema en SQL, que se aplican por orden de fecha.
 - **`supabase/seed.sql`:** datos de prueba. Nunca pongas datos reales.
-- **`supabase/tests/database/`:** tests pgTAP del esquema y, desde F2-03, del aislamiento por RLS.
+- **`supabase/tests/database/`:** tests pgTAP. `schema` comprueba tablas, restricciones e índices; `rls`, lo que puede hacer cada rol; `isolation`, que ningún entrenador toca datos de otro y que el cliente solo lee lo suyo. CI los ejecuta en cada PR contra una base de datos creada desde cero con las migraciones.
 
-Todas las tablas tienen RLS activado. Cada migración concede de forma explícita los permisos (`GRANT`) que necesita la API, columna a columna en las escrituras, y las políticas deciden qué filas ve cada rol. Las reglas están en `supabase/migrations/*_rls_policies.sql` y se prueban en `supabase/tests/database/rls.test.sql`.
+Todas las tablas tienen RLS activado. Cada migración concede de forma explícita los permisos (`GRANT`) que necesita la API, columna a columna en las escrituras, y las políticas deciden qué filas ve cada rol. Las reglas están en `supabase/migrations/*_rls_policies.sql` y se prueban en `rls.test.sql` e `isolation.test.sql`. **Si cambias una política o un permiso, añade el test que lo cubre.**
 
 > **Seguridad:** Supabase en local usa una contraseña conocida y sus puertos pueden quedar accesibles para otros dispositivos de la misma red. Usa solo datos ficticios y ejecuta `pnpm supabase stop` antes de conectarte a una wifi pública.
 
@@ -95,6 +95,7 @@ Todas las tablas tienen RLS activado. Cada migración concede de forma explícit
 
 - **Unitarios y de componentes** (Vitest y Testing Library): en `src/`, junto al código que prueban, con nombre `*.test.ts` o `*.test.tsx`.
 - **E2E** (Playwright): en `e2e/`, con nombre `*.spec.ts`. Se ejecutan en Chromium con la pantalla de un móvil (Pixel 7). `pnpm test:e2e` compila la app y la sirve en el puerto 3100, así que no hace falta tener `pnpm dev` en marcha.
+- **Base de datos** (pgTAP): en `supabase/tests/database/`, con nombre `*.test.sql`. Se ejecutan con `pnpm supabase test db` (ver [Supabase en local](#supabase-en-local)).
 
 Vitest no admite Server Components `async`: se prueban con E2E.
 
