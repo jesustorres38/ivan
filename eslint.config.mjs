@@ -6,6 +6,29 @@ import prettier from "eslint-config-prettier/flat";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@supabase/ssr",
+              importNames: ["createBrowserClient"],
+              message:
+                "La sesión vive solo en cookies httpOnly: usa createClient de @/lib/supabase/server desde el servidor.",
+            },
+            {
+              name: "@supabase/supabase-js",
+              importNames: ["createClient"],
+              message:
+                "Usa createClient de @/lib/supabase/server: así la sesión va en cookies httpOnly.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Desactiva las reglas de ESLint que chocan con Prettier. Debe ir después de las demás.
   prettier,
   // Override default ignores of eslint-config-next.
