@@ -76,6 +76,15 @@ jobs:
       - name: Lint del esquema
         if: ${{ !cancelled() && steps.pgtap.outcome != 'skipped' }}
         run: pnpm supabase db lint --fail-on error
+      # Si una migración cambia el esquema, hay que regenerar los tipos con `pnpm db:types`
+      - name: Tipos de TypeScript al día con las migraciones
+        if: ${{ !cancelled() && steps.pgtap.outcome != 'skipped' }}
+        run: |
+          pnpm db:types
+          if ! git diff --exit-code -- src/lib/supabase/database.types.ts; then
+            echo "::error file=src/lib/supabase/database.types.ts::Los tipos no coinciden con las migraciones. Ejecuta 'pnpm db:types' y commitea el resultado."
+            exit 1
+          fi
 
   secrets:
     name: Escaneo de secretos

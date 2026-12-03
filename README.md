@@ -79,6 +79,7 @@ No hace falta una cuenta ni un proyecto en Supabase: todo se ejecuta en Docker. 
 | `pnpm supabase db reset` | **Borra los datos locales**, aplica todas las migraciones y carga `supabase/seed.sql` |
 | `pnpm supabase test db` | Ejecuta los tests de base de datos (pgTAP) de `supabase/tests/database/` |
 | `pnpm supabase db lint` | Revisa el esquema en busca de errores |
+| `pnpm db:types` | Regenera los tipos de TypeScript del esquema (`src/lib/supabase/database.types.ts`). **Ejecútalo después de cada migración y commitea el resultado**: CI falla si no están al día |
 
 Con Supabase en marcha, Studio (el panel de la base de datos) está en <http://127.0.0.1:54323>. Úsalo para consultar datos: los cambios de esquema se hacen siempre con una migración.
 
