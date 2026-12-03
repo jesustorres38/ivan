@@ -19,6 +19,12 @@ const eslintConfig = defineConfig([
                 "La sesión vive solo en cookies httpOnly: usa createClient de @/lib/supabase/server desde el servidor.",
             },
             {
+              name: "cn",
+              importNames: ["cn"],
+              message:
+                "Usa cn de @/lib/utils: conoce la escala tipográfica del design system (text-label-lg…).",
+            },
+            {
               name: "@supabase/supabase-js",
               importNames: ["createClient"],
               message:
