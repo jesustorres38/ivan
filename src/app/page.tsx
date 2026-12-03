@@ -1,37 +1,13 @@
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { redirect } from "next/navigation";
 
-// Página provisional (F0-04). Los textos pasarán a next-intl en F5-02.
-export default function Home() {
-  return (
-    <main className="flex flex-1 items-center justify-center p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>
-            <h1>ivanbcn</h1>
-          </CardTitle>
-          <CardDescription>
-            Sesiones y notas de tus clientes de boxeo en menos de 30 segundos.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Estamos construyendo la app. Muy pronto podrás iniciar sesión.
-          </p>
-        </CardContent>
-        <CardFooter>
-          <Button className="w-full" disabled>
-            Iniciar sesión
-          </Button>
-        </CardFooter>
-      </Card>
-    </main>
-  );
+import { homePathByRole } from "@/lib/auth/roles";
+import { getCurrentProfile } from "@/lib/auth/session";
+
+// Depende de la sesión: siempre se resuelve en el servidor al recibir la petición.
+export const instant = false;
+
+/** La raíz lleva a la pantalla de inicio de cada rol, o al login si no hay sesión. */
+export default async function RootPage() {
+  const profile = await getCurrentProfile();
+  redirect(profile ? homePathByRole[profile.role] : "/login");
 }

@@ -183,11 +183,18 @@ pnpm supabase db push
 | `SUPABASE_PROJECT_REF` | Variable (no es secreto: aparece en la URL pública) | Supabase → Project Settings → General (Project ID) |
 | `SUPABASE_DB_PASSWORD` | Secreto | La contraseña elegida al crear el proyecto |
 
+### Textos e idiomas
+
+- **Ningún texto de la interfaz va escrito en los componentes**: todos están en `messages/es.json` y `messages/en.json` y se usan con next-intl (`useTranslations` en el cliente, `getTranslations` en el servidor).
+- Un test comprueba que los dos archivos tienen las mismas claves.
+- Por ahora el idioma es siempre español. Las rutas `/es` y `/en` y la detección del idioma del navegador llegan con [#67](https://github.com/jesustorres38/ivan/issues/67).
+
 ### Sesión y cliente de Supabase
 
 - **La sesión vive solo en cookies httpOnly.** El JavaScript del navegador no puede leer los tokens, así que no hay cliente de Supabase en el navegador: todo el acceso a datos pasa por Server Components y Server Actions con `createClient` de `src/lib/supabase/server.ts`. ESLint bloquea `createBrowserClient`.
 - **El proxy (`src/proxy.ts`, el antiguo middleware de Next.js) renueva la sesión en cada petición.** El token de acceso dura 1 hora. El de refresco rota en cada renovación y la cookie dura 400 días, así que mientras se abra la app de vez en cuando no hay que volver a iniciar sesión.
 - **En producción las cookies son `Secure`**: solo viajan por https.
+- **Inicio de sesión** en `/login`. Tras entrar, cada rol va a su pantalla de inicio (`src/lib/auth/roles.ts`): admin a `/admin`, entrenador a `/clients` y cliente a `/home`. La raíz `/` hace lo mismo si ya hay sesión, o lleva al login.
 
 ### Configuración de Supabase Auth
 
