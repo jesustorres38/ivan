@@ -77,12 +77,17 @@ No hace falta una cuenta ni un proyecto en Supabase: todo se ejecuta en Docker. 
 | `pnpm supabase stop` | Para Supabase y conserva los datos |
 | `pnpm supabase migration new <nombre>` | Crea una migración vacía en `supabase/migrations/` |
 | `pnpm supabase db reset` | **Borra los datos locales**, aplica todas las migraciones y carga `supabase/seed.sql` |
+| `pnpm supabase test db` | Ejecuta los tests de base de datos (pgTAP) de `supabase/tests/database/` |
+| `pnpm supabase db lint` | Revisa el esquema en busca de errores |
 
 Con Supabase en marcha, Studio (el panel de la base de datos) está en <http://127.0.0.1:54323>. Úsalo para consultar datos: los cambios de esquema se hacen siempre con una migración.
 
 - **`supabase/config.jsonc`:** configuración local. Realtime, Storage, Edge Functions, Analytics y el servidor de email de pruebas están desactivados para ahorrar memoria, porque el MVP no los usa.
 - **`supabase/migrations/`:** cambios de esquema en SQL, que se aplican por orden de fecha.
 - **`supabase/seed.sql`:** datos de prueba. Nunca pongas datos reales.
+- **`supabase/tests/database/`:** tests pgTAP del esquema y, desde F2-03, del aislamiento por RLS.
+
+Las tablas tienen RLS activado y no se exponen a la API hasta que una migración concede los permisos (`GRANT`) y define sus políticas.
 
 > **Seguridad:** Supabase en local usa una contraseña conocida y sus puertos pueden quedar accesibles para otros dispositivos de la misma red. Usa solo datos ficticios y ejecuta `pnpm supabase stop` antes de conectarte a una wifi pública.
 
@@ -141,6 +146,14 @@ Si se sube una clave por error, borrarla en otro commit no basta, porque sigue e
 | Local | Docker (`pnpm supabase start`) | `pnpm dev` |
 | Staging | Proyecto `ivanbcn-staging` (Fráncfort, `eu-central-1`) | Deploy previews de Netlify |
 | Producción | Proyecto `ivanbcn-prod` (Fráncfort, `eu-central-1`) | <https://ivanbcn.netlify.app> (cada merge a `main`, ver [ADR-004](docs/adr/004-produccion-en-cada-merge.md)) |
+
+Hasta que la fase 6 automatice las migraciones ([#80](https://github.com/jesustorres38/ivan/issues/80)), se aplican a staging a mano, después de probarlas en local y con el PR ya revisado. Pide la contraseña de la base de datos de staging:
+
+```bash
+pnpm supabase link --project-ref <Project ID de staging>
+pnpm supabase db push --dry-run   # muestra qué migraciones faltan
+pnpm supabase db push
+```
 
 **Netlify** (Project configuration → Environment variables), con un valor distinto por contexto de despliegue: el de producción en _Production_ y el de staging en _Deploy Previews_ y _Branch deploys_.
 
