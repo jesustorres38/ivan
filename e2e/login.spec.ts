@@ -9,7 +9,10 @@ test("sin sesión, la raíz lleva al login", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/login$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Inicia sesión" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Inicia sesión en tu cuadrilátero",
+    }),
   ).toBeVisible();
 });
 
@@ -26,9 +29,15 @@ test("el login cabe en un móvil y se puede usar con teclado", async ({
   }));
   expect(contentWidth).toBeLessThanOrEqual(deviceWidth);
 
-  await page.getByLabel("Email").focus();
+  await page.getByLabel("Correo electrónico").focus();
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Contraseña")).toBeFocused();
+  await expect(page.getByLabel("Contraseña", { exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Mostrar contraseña" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByText("¿Has olvidado tu contraseña?")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Entrar" })).toBeFocused();
 });

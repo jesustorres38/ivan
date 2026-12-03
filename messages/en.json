@@ -3,14 +3,19 @@
     "description": "Training session and notes log for personal boxing trainers"
   },
   "Login": {
-    "title": "Sign in",
-    "description": "Use the email and password of your account.",
+    "title": "Sign in to your ring",
+    "description": "Log in as a trainer or check your history of sessions and notes.",
     "email": "Email",
+    "emailPlaceholder": "you@email.com",
     "password": "Password",
+    "passwordPlaceholder": "At least 12 characters",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "submit": "Sign in",
     "submitting": "Signing in…",
     "forgotPassword": "Forgot your password?",
-    "forgotPasswordHelp": "Ask your trainer for a link to create a new one. If you are a trainer, ask the administrator.",
+    "forgotPasswordHelp": "Ask your trainer for a link on WhatsApp to create a new one. If you are a trainer, ask the administrator.",
+    "tagline": "Installable app · No downloads or app stores",
     "errors": {
       "invalidCredentials": "Incorrect email or password.",
       "rateLimited": "Too many attempts. Wait a few minutes and try again.",

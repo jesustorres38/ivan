@@ -3,14 +3,19 @@
     "description": "Registro de sesiones y notas para entrenadores personales de boxeo"
   },
   "Login": {
-    "title": "Inicia sesión",
-    "description": "Entra con el email y la contraseña de tu cuenta.",
-    "email": "Email",
+    "title": "Inicia sesión en tu cuadrilátero",
+    "description": "Accede como entrenador o consulta tu historial de sesiones y notas.",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "tu@email.com",
     "password": "Contraseña",
+    "passwordPlaceholder": "Mínimo 12 caracteres",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
     "submit": "Entrar",
     "submitting": "Entrando…",
     "forgotPassword": "¿Has olvidado tu contraseña?",
-    "forgotPasswordHelp": "Pide a tu entrenador un enlace para crear una nueva. Si eres entrenador, pídeselo al administrador.",
+    "forgotPasswordHelp": "Pide a tu entrenador un enlace por WhatsApp para crear una nueva. Si eres entrenador, pídeselo al administrador.",
+    "tagline": "App instalable · Sin descargas ni tiendas",
     "errors": {
       "invalidCredentials": "Email o contraseña incorrectos.",
       "rateLimited": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
