@@ -49,7 +49,7 @@ cp .env.example .env.local   # rellena las variables con los valores de `pnpm su
 pnpm dev                     # http://localhost:3000
 ```
 
-La app todavía no se conecta a Supabase, así que hoy basta con `pnpm install` y `pnpm dev`. Las variables se usarán a partir de la fase 2.
+Sin `.env.local` la app no arranca: el proxy necesita `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en cada petición.
 
 ### Scripts
 
@@ -182,6 +182,12 @@ pnpm supabase db push
 | `SUPABASE_ACCESS_TOKEN` | Secreto | Supabase → Account → Access Tokens. Se crea en F6-02 ([#80](https://github.com/jesustorres38/ivan/issues/80)), uno por entorno, con acceso solo a su proyecto y los permisos mínimos que necesite el workflow |
 | `SUPABASE_PROJECT_REF` | Variable (no es secreto: aparece en la URL pública) | Supabase → Project Settings → General (Project ID) |
 | `SUPABASE_DB_PASSWORD` | Secreto | La contraseña elegida al crear el proyecto |
+
+### Sesión y cliente de Supabase
+
+- **La sesión vive solo en cookies httpOnly.** El JavaScript del navegador no puede leer los tokens, así que no hay cliente de Supabase en el navegador: todo el acceso a datos pasa por Server Components y Server Actions con `createClient` de `src/lib/supabase/server.ts`. ESLint bloquea `createBrowserClient`.
+- **El proxy (`src/proxy.ts`, el antiguo middleware de Next.js) renueva la sesión en cada petición.** El token de acceso dura 1 hora. El de refresco rota en cada renovación y la cookie dura 400 días, así que mientras se abra la app de vez en cuando no hay que volver a iniciar sesión.
+- **En producción las cookies son `Secure`**: solo viajan por https.
 
 ### Configuración de Supabase Auth
 
