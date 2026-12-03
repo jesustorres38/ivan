@@ -115,6 +115,12 @@ jobs:
     name: Build y E2E
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # La app necesita las variables de Supabase para arrancar. Sin sesión, el proxy no llama a
+    # Supabase, así que bastan valores de relleno. Los E2E contra Supabase local llegan con
+    # F2-14 (#42), que leerá las claves reales de `supabase status`.
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sin-supabase-en-este-job
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
