@@ -84,7 +84,17 @@ Con Supabase en marcha, Studio (el panel de la base de datos) está en <http://1
 
 - **`supabase/config.jsonc`:** configuración local. Realtime, Storage, Edge Functions, Analytics y el servidor de email de pruebas están desactivados para ahorrar memoria, porque el MVP no los usa.
 - **`supabase/migrations/`:** cambios de esquema en SQL, que se aplican por orden de fecha.
-- **`supabase/seed.sql`:** datos de prueba. Nunca pongas datos reales.
+- **`supabase/seed.sql`:** datos de prueba ficticios (nunca reales): un admin, 2 entrenadores y 6 clientes con sesiones, notas e invitaciones en todos los estados. Los detalles están en la cabecera del archivo.
+
+Cuentas del seed, todas con la contraseña `ivanbcn-local-1234` (solo existe en local):
+
+| Email | Rol | Para probar |
+| --- | --- | --- |
+| `admin@ivanbcn.test` | Admin | Administración de entrenadores |
+| `marta@ivanbcn.test` | Entrenadora | 4 clientes: con acceso, con invitación pendiente, con invitación caducada y archivado |
+| `leo@ivanbcn.test` | Entrenador | 2 clientes, para comprobar que no ve los de Marta |
+| `lucia@ivanbcn.test` | Clienta de Marta | Área del cliente en español |
+| `sara@ivanbcn.test` | Clienta de Leo | Área del cliente en inglés |
 - **`supabase/tests/database/`:** tests pgTAP. `schema` comprueba tablas, restricciones e índices; `rls`, lo que puede hacer cada rol; `isolation`, que ningún entrenador toca datos de otro y que el cliente solo lee lo suyo. CI los ejecuta en cada PR contra una base de datos creada desde cero con las migraciones.
 
 Todas las tablas tienen RLS activado. Cada migración concede de forma explícita los permisos (`GRANT`) que necesita la API, columna a columna en las escrituras, y las políticas deciden qué filas ve cada rol. Las reglas están en `supabase/migrations/*_rls_policies.sql` y se prueban en `rls.test.sql` e `isolation.test.sql`. **Si cambias una política o un permiso, añade el test que lo cubre.**
