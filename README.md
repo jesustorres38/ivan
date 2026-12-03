@@ -87,7 +87,7 @@ Con Supabase en marcha, Studio (el panel de la base de datos) está en <http://1
 - **`supabase/seed.sql`:** datos de prueba. Nunca pongas datos reales.
 - **`supabase/tests/database/`:** tests pgTAP del esquema y, desde F2-03, del aislamiento por RLS.
 
-Las tablas tienen RLS activado y no se exponen a la API hasta que una migración concede los permisos (`GRANT`) y define sus políticas.
+Todas las tablas tienen RLS activado. Cada migración concede de forma explícita los permisos (`GRANT`) que necesita la API, columna a columna en las escrituras, y las políticas deciden qué filas ve cada rol. Las reglas están en `supabase/migrations/*_rls_policies.sql` y se prueban en `supabase/tests/database/rls.test.sql`.
 
 > **Seguridad:** Supabase en local usa una contraseña conocida y sus puertos pueden quedar accesibles para otros dispositivos de la misma red. Usa solo datos ficticios y ejecuta `pnpm supabase stop` antes de conectarte a una wifi pública.
 
