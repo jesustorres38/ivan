@@ -194,7 +194,7 @@ La configuración de Auth no va en migraciones. En local está en `supabase/conf
 | Confirmación de email | Desactivada | Authentication → Sign In / Providers → _Confirm email_ | `auth.email.enable_confirmations` |
 | Longitud mínima de contraseña | 12 | Authentication → Sign In / Providers → Email → _Minimum password length_ | `auth.minimum_password_length` |
 | Requisitos de composición | Ninguno | Authentication → Sign In / Providers → Email → _Password requirements_ | `auth.password_requirements` |
-| Inicios de sesión por IP | 15 cada 5 minutos | Authentication → Rate Limits → _Sign-ups and sign-ins_ | `auth.rate_limit.sign_in_sign_ups` |
+| Inicios de sesión por IP | 5 cada 5 minutos | Authentication → Rate Limits → _Sign-ups and sign-ins_ | `auth.rate_limit.sign_in_sign_ups` |
 
 Con el registro desactivado, las cuentas solo se crean desde el servidor con la API de administración (invitaciones y altas del admin). En local, el límite de inicios de sesión no se aplica al login con contraseña: solo se puede comprobar en staging.
 
