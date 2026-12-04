@@ -27,5 +27,14 @@
     "trainer": "Tus clientes",
     "client": "Tus entrenamientos",
     "comingSoon": "Has iniciado sesión. Esta pantalla llega en una próxima versión."
+  },
+  "SignOut": {
+    "signOut": "Cerrar sesión",
+    "signingOut": "Cerrando sesión…",
+    "signOutEverywhere": "Cerrar sesión en todos los dispositivos",
+    "signOutEverywhereHelp": "Si has perdido el móvil o has entrado desde un dispositivo ajeno. Tendrás que volver a entrar también aquí.",
+    "errors": {
+      "unexpected": "No se ha podido cerrar la sesión en todos los dispositivos. Inténtalo de nuevo en unos minutos."
+    }
   }
 }

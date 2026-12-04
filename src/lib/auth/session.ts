@@ -16,9 +16,14 @@ export type CurrentProfile = {
 };
 
 /**
- * Perfil del usuario con sesión, o null si no hay sesión o no tiene perfil.
- * getClaims valida la firma del token, así que el id es de fiar. El rol se lee de la base de
- * datos, no del token. Con cache, se consulta una sola vez por renderizado.
+ * Perfil del usuario con sesión, o null si no hay sesión, se ha cerrado o no tiene perfil.
+ * El rol se lee de la base de datos, no del token. Con cache, se consulta una sola vez por
+ * renderizado.
+ *
+ * getClaims valida la firma del token, pero sin preguntar al servidor: un token de una sesión
+ * cerrada desde otro dispositivo ("cerrar sesión en todos los dispositivos") sigue siendo válido
+ * hasta que caduca (1 h). Por eso también se llama a getUser, que pregunta al servidor de Auth si
+ * la sesión sigue viva. Va en paralelo con la consulta del perfil para no sumar latencia.
  */
 export const getCurrentProfile = cache(
   async (): Promise<CurrentProfile | null> => {
@@ -30,12 +35,15 @@ export const getCurrentProfile = cache(
     const userId = claims?.claims.sub;
     if (!userId) return null;
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("id, role, display_name")
-      .eq("id", userId)
-      .maybeSingle();
-    if (!profile) return null;
+    const [{ data: auth }, { data: profile }] = await Promise.all([
+      supabase.auth.getUser(),
+      supabase
+        .from("profiles")
+        .select("id, role, display_name")
+        .eq("id", userId)
+        .maybeSingle(),
+    ]);
+    if (auth.user?.id !== userId || !profile) return null;
 
     return {
       id: profile.id,
