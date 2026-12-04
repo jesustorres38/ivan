@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // Un enlace mal formado se rechaza sin consultar Supabase, así que no hace falta la base de datos.
-// Los enlaces válidos, caducados y usados se prueban contra Supabase local con F2-14 (#42).
+// El alta con un enlace válido y el enlace ya usado se prueban en auth-flow.spec.ts.
 
 test("un enlace no válido explica qué pasa y lleva al login, sin sesión", async ({
   page,
