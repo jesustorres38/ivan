@@ -106,6 +106,23 @@
       "unexpected": "No se ha podido guardar. Inténtalo de nuevo en unos minutos."
     }
   },
+  "ClientStatus": {
+    "archive": {
+      "title": "Archivar cliente",
+      "description": "Oculta al cliente de la lista activa sin borrar su historial",
+      "button": "Archivar"
+    },
+    "reactivate": {
+      "title": "Reactivar cliente",
+      "description": "Vuelve a aparecer en la lista de activos, con todo su historial",
+      "button": "Reactivar"
+    },
+    "saving": "Guardando…",
+    "errors": {
+      "notFound": "Este cliente ya no existe.",
+      "unexpected": "No se ha podido guardar. Inténtalo de nuevo en unos minutos."
+    }
+  },
   "AccessLink": {
     "pageTitle": "Crear contraseña",
     "account": "Tu cuenta",

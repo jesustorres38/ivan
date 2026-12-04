@@ -31,10 +31,10 @@ const clients: ClientListItem[] = [
   },
 ];
 
-function renderList(items = clients) {
+function renderList(items = clients, initialStatus?: "active" | "archived") {
   return render(
     <NextIntlClientProvider locale="es" messages={es}>
-      <ClientList clients={items} />
+      <ClientList clients={items} initialStatus={initialStatus} />
     </NextIntlClientProvider>,
   );
 }
@@ -126,5 +126,25 @@ describe("ClientList", () => {
       "/clients/new",
     );
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+  });
+
+  it("entra con el filtro de archivados si se pide (p. ej. justo después de archivar)", () => {
+    renderList(clients, "archived");
+
+    expect(names()).toEqual(["Pablo Luque"]);
+    expect(
+      screen.getByRole("button", { name: "Archivados (1)" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("guarda el filtro en la URL para volver atrás a la misma vista", async () => {
+    const user = userEvent.setup();
+    renderList();
+
+    await user.click(screen.getByRole("button", { name: "Archivados (1)" }));
+    expect(window.location.search).toBe("?status=archived");
+
+    await user.click(screen.getByRole("button", { name: /^Activos/ }));
+    expect(window.location.search).toBe("");
   });
 });

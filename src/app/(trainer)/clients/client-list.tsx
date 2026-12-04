@@ -43,14 +43,17 @@ function normalize(text: string) {
 export function ClientList({
   clients,
   heading,
+  initialStatus = "active",
 }: {
   clients: ClientListItem[];
+  /** Filtro al entrar: viene de ?status=archived (p. ej. justo después de archivar). */
+  initialStatus?: Status;
   /** Título de la pantalla: en escritorio va a la izquierda del buscador y el filtro. */
   heading?: ReactNode;
 }) {
   const t = useTranslations("Clients");
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<Status>("active");
+  const [status, setStatus] = useState<Status>(initialStatus);
   const searchId = useId();
 
   if (clients.length === 0) {
@@ -114,7 +117,15 @@ export function ClientList({
               key={option}
               type="button"
               aria-pressed={status === option}
-              onClick={() => setStatus(option)}
+              onClick={() => {
+                setStatus(option);
+                // En la URL, para que al volver atrás se vea el mismo filtro
+                const url = new URL(window.location.href);
+                if (option === "archived")
+                  url.searchParams.set("status", "archived");
+                else url.searchParams.delete("status");
+                window.history.replaceState(null, "", url);
+              }}
               className={cn(
                 buttonVariants({
                   variant: status === option ? "default" : "outline",

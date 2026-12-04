@@ -58,11 +58,41 @@ export async function getClientForEdit(
 ) {
   const { data, error } = await supabase
     .from("clients")
-    .select("id, name, email, level, goal")
+    .select("id, name, email, level, goal, status")
     .eq("id", clientId)
     .eq("trainer_id", trainerId)
     .maybeSingle();
   if (error)
     throw new Error("No se ha podido leer el cliente", { cause: error });
   return data;
+}
+
+export type ClientStatus = Database["public"]["Enums"]["client_status"];
+
+/**
+ * Archiva o reactiva un cliente del entrenador. Solo cambia el estado: sus sesiones, notas e
+ * invitaciones se quedan como estaban, y vuelve a la lista de activos tal cual al reactivarlo.
+ */
+export async function setClientStatus(
+  supabase: Db,
+  trainerId: string,
+  clientId: string,
+  status: ClientStatus,
+): Promise<{ ok: true } | { ok: false; error: "notFound" | "unexpected" }> {
+  const { data, error } = await supabase
+    .from("clients")
+    .update({ status })
+    .eq("id", clientId)
+    .eq("trainer_id", trainerId)
+    .select("id")
+    .maybeSingle();
+  if (error) {
+    console.error("No se ha podido cambiar el estado del cliente", {
+      clientId,
+      status,
+      code: error.code,
+    });
+    return { ok: false, error: "unexpected" };
+  }
+  return data ? { ok: true } : { ok: false, error: "notFound" };
 }

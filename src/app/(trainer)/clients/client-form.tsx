@@ -4,7 +4,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { startTransition, useActionState, useEffect } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useId,
+  type ReactNode,
+} from "react";
 import { useForm } from "react-hook-form";
 
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -33,6 +39,8 @@ type Props = {
     state: ClientFormState,
     formData: FormData,
   ) => Promise<ClientFormState>;
+  /** Contenido bajo el formulario, fuera de él (p. ej. archivar, con su propio formulario). */
+  children?: ReactNode;
 };
 
 const initialState: ClientFormState = {};
@@ -42,7 +50,8 @@ const initialState: ClientFormState = {};
  * en el navegador con el mismo esquema que la Server Action; sin JavaScript, el formulario se
  * envía igual y valida el servidor. El botón de guardar queda abajo, en la zona del pulgar.
  */
-export function ClientForm({ mode, defaultValues, action }: Props) {
+export function ClientForm({ mode, defaultValues, action, children }: Props) {
+  const formId = useId();
   const t = useTranslations("ClientForm");
   const [state, formAction, isPending] = useActionState(action, initialState);
   const {
@@ -91,18 +100,7 @@ export function ClientForm({ mode, defaultValues, action }: Props) {
   }
 
   return (
-    <form
-      action={formAction}
-      noValidate
-      onSubmit={(event) => {
-        const form = event.currentTarget;
-        void handleSubmit(() => {
-          // Ya validado: se envía el formulario tal cual, como haría el navegador sin JavaScript
-          startTransition(() => formAction(new FormData(form)));
-        })(event);
-      }}
-      className="flex min-h-dvh flex-col"
-    >
+    <div className="flex min-h-dvh flex-col">
       <header className="border-b border-border">
         <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3">
           <Link
@@ -120,104 +118,125 @@ export function ClientForm({ mode, defaultValues, action }: Props) {
 
       {/* Abajo queda sitio para la barra fija de "Guardar cliente" */}
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-4 pb-28">
-        <div className="flex flex-col gap-5 rounded-lg border border-border bg-card p-4">
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="name">{t("name")}</Label>
-            <Input
-              id="name"
-              autoComplete="off"
-              maxLength={CLIENT_NAME_MAX}
-              placeholder={t("namePlaceholder")}
-              aria-invalid={errors.name ? true : undefined}
-              aria-describedby={describedBy("name")}
-              {...register("name")}
-            />
-            {fieldError("name")}
+        {/* El botón de guardar está en la barra fija de abajo y envía este formulario (form=…) */}
+        <form
+          id={formId}
+          action={formAction}
+          noValidate
+          onSubmit={(event) => {
+            const form = event.currentTarget;
+            void handleSubmit(() => {
+              // Ya validado: se envía el formulario tal cual, como haría el navegador sin JavaScript
+              startTransition(() => formAction(new FormData(form)));
+            })(event);
+          }}
+          className="flex flex-col gap-4"
+        >
+          <div className="flex flex-col gap-5 rounded-lg border border-border bg-card p-4">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="name">{t("name")}</Label>
+              <Input
+                id="name"
+                autoComplete="off"
+                maxLength={CLIENT_NAME_MAX}
+                placeholder={t("namePlaceholder")}
+                aria-invalid={errors.name ? true : undefined}
+                aria-describedby={describedBy("name")}
+                {...register("name")}
+              />
+              {fieldError("name")}
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <div className="flex items-baseline justify-between gap-2">
+                <Label htmlFor="email">{t("email")}</Label>
+                <span className="text-label-sm text-muted-foreground">
+                  {t("optional")}
+                </span>
+              </div>
+              <Input
+                id="email"
+                type="email"
+                inputMode="email"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder={t("emailPlaceholder")}
+                aria-invalid={errors.email ? true : undefined}
+                aria-describedby={describedBy("email", "email-hint")}
+                {...register("email")}
+              />
+              <p
+                id="email-hint"
+                className="text-label-sm text-muted-foreground"
+              >
+                {t("emailHint")}
+              </p>
+              {fieldError("email")}
+            </div>
+
+            <fieldset
+              className="flex flex-col gap-2"
+              aria-describedby={describedBy("level")}
+            >
+              <legend className="mb-2 text-label-lg">{t("level")}</legend>
+              <div className="flex flex-wrap gap-2">
+                {clientLevels.map((level) => (
+                  <label
+                    key={level}
+                    className={cn(
+                      buttonVariants({ variant: "outline" }),
+                      "cursor-pointer has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      value={level}
+                      className="sr-only"
+                      {...register("level")}
+                    />
+                    {t(`levels.${level}`)}
+                  </label>
+                ))}
+              </div>
+              {fieldError("level")}
+            </fieldset>
+
+            <div className="flex flex-col gap-1">
+              <div className="flex items-baseline justify-between gap-2">
+                <Label htmlFor="goal">{t("goal")}</Label>
+                <span className="text-label-sm text-muted-foreground">
+                  {t("optional")}
+                </span>
+              </div>
+              <Textarea
+                id="goal"
+                rows={3}
+                maxLength={CLIENT_GOAL_MAX}
+                placeholder={t("goalPlaceholder")}
+                aria-invalid={errors.goal ? true : undefined}
+                aria-describedby={describedBy("goal")}
+                {...register("goal")}
+              />
+              {fieldError("goal")}
+            </div>
           </div>
 
-          <div className="flex flex-col gap-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <Label htmlFor="email">{t("email")}</Label>
-              <span className="text-label-sm text-muted-foreground">
-                {t("optional")}
-              </span>
-            </div>
-            <Input
-              id="email"
-              type="email"
-              inputMode="email"
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder={t("emailPlaceholder")}
-              aria-invalid={errors.email ? true : undefined}
-              aria-describedby={describedBy("email", "email-hint")}
-              {...register("email")}
-            />
-            <p id="email-hint" className="text-label-sm text-muted-foreground">
-              {t("emailHint")}
+          {state.error ? (
+            <p role="alert" className="text-label-md text-destructive">
+              {t(`errors.${state.error}`)}
             </p>
-            {fieldError("email")}
-          </div>
+          ) : null}
+        </form>
 
-          <fieldset
-            className="flex flex-col gap-2"
-            aria-describedby={describedBy("level")}
-          >
-            <legend className="mb-2 text-label-lg">{t("level")}</legend>
-            <div className="flex flex-wrap gap-2">
-              {clientLevels.map((level) => (
-                <label
-                  key={level}
-                  className={cn(
-                    buttonVariants({ variant: "outline" }),
-                    "cursor-pointer has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    value={level}
-                    className="sr-only"
-                    {...register("level")}
-                  />
-                  {t(`levels.${level}`)}
-                </label>
-              ))}
-            </div>
-            {fieldError("level")}
-          </fieldset>
-
-          <div className="flex flex-col gap-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <Label htmlFor="goal">{t("goal")}</Label>
-              <span className="text-label-sm text-muted-foreground">
-                {t("optional")}
-              </span>
-            </div>
-            <Textarea
-              id="goal"
-              rows={3}
-              maxLength={CLIENT_GOAL_MAX}
-              placeholder={t("goalPlaceholder")}
-              aria-invalid={errors.goal ? true : undefined}
-              aria-describedby={describedBy("goal")}
-              {...register("goal")}
-            />
-            {fieldError("goal")}
-          </div>
-        </div>
-
-        {state.error ? (
-          <p role="alert" className="text-label-md text-destructive">
-            {t(`errors.${state.error}`)}
-          </p>
-        ) : null}
+        {children}
       </main>
 
       <footer className="fixed inset-x-0 bottom-0 border-t border-border bg-background p-4">
         <div className="mx-auto w-full max-w-2xl">
           <Button
             type="submit"
+            form={formId}
             size="lg"
             className="w-full"
             disabled={isPending}
@@ -226,6 +245,6 @@ export function ClientForm({ mode, defaultValues, action }: Props) {
           </Button>
         </div>
       </footer>
-    </form>
+    </div>
   );
 }

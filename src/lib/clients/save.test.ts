@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Database } from "@/lib/supabase/database.types";
 
-import { saveClient } from "./save";
+import { saveClient, setClientStatus } from "./save";
 
 vi.mock("server-only", () => ({}));
 
@@ -76,5 +76,32 @@ describe("saveClient", () => {
       ok: false,
       error: "unexpected",
     });
+  });
+});
+
+describe("setClientStatus", () => {
+  it("cambia solo el estado de un cliente del entrenador", async () => {
+    await expect(
+      setClientStatus(fakeDb(), "t1", "c1", "archived"),
+    ).resolves.toEqual({ ok: true });
+    expect(calls).toEqual([
+      ["update", { status: "archived" }],
+      ["eq", "id", "c1"],
+      ["eq", "trainer_id", "t1"],
+    ]);
+  });
+
+  it("uno que no existe o no es suyo es notFound", async () => {
+    result = { data: null, error: null };
+    await expect(
+      setClientStatus(fakeDb(), "t1", "c9", "active"),
+    ).resolves.toEqual({ ok: false, error: "notFound" });
+  });
+
+  it("un error de la base de datos es unexpected", async () => {
+    result = { data: null, error: { code: "42501" } };
+    await expect(
+      setClientStatus(fakeDb(), "t1", "c1", "archived"),
+    ).resolves.toEqual({ ok: false, error: "unexpected" });
   });
 });

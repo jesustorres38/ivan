@@ -27,7 +27,9 @@ export async function generateMetadata(): Promise<Metadata> {
  * Lista de clientes, la pantalla de inicio del entrenador (diseño: docs/designs/04-lista-de-clientes).
  * El layout de (trainer) ya exige el rol; aquí se vuelve a pedir para saber qué entrenador es.
  */
-export default async function ClientsPage() {
+export default async function ClientsPage({
+  searchParams,
+}: PageProps<"/clients">) {
   const trainer = await requireRole("trainer");
   const [t, tLevel, format, locale, clients] = await Promise.all([
     getTranslations("Clients"),
@@ -37,6 +39,7 @@ export default async function ClientsPage() {
     listClients(await createClient(), trainer.id),
   ]);
 
+  const { status } = await searchParams;
   const today = todayIn(appTimeZone);
   function lastSessionText(date: string | null) {
     const last = describeLastSession(date, today);
@@ -114,6 +117,7 @@ export default async function ClientsPage() {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 pt-4 pb-28 md:pt-6 md:pb-6">
         <ClientList
           clients={items}
+          initialStatus={status === "archived" ? "archived" : "active"}
           heading={
             <h1 className="hidden font-heading text-headline-lg tracking-tight md:block">
               {t("title")}

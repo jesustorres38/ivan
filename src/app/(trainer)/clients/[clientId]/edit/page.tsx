@@ -7,8 +7,10 @@ import { requireRole } from "@/lib/auth/session";
 import { getClientForEdit } from "@/lib/clients/save";
 import { createClient } from "@/lib/supabase/server";
 
-import { saveClientAction } from "../../actions";
+import { saveClientAction, setClientStatusAction } from "../../actions";
 import { ClientForm } from "../../client-form";
+
+import { ClientStatusSection } from "./client-status-section";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("ClientForm");
@@ -40,6 +42,15 @@ export default async function EditClientPage({
         level: client.level,
         goal: client.goal ?? "",
       }}
-    />
+    >
+      <ClientStatusSection
+        status={client.status}
+        action={setClientStatusAction.bind(
+          null,
+          client.id,
+          client.status === "active" ? "archived" : "active",
+        )}
+      />
+    </ClientForm>
   );
 }
