@@ -216,6 +216,8 @@ Con el registro desactivado, las cuentas solo se crean desde el servidor con la 
 - **Plan:** [`docs/plan.md`](docs/plan.md)
 - **Backlog:** [`docs/backlog.md`](docs/backlog.md) y [issues](https://github.com/jesustorres38/ivan/issues)
 - **Brief de diseño:** [`docs/design-brief.md`](docs/design-brief.md)
+- **Design system:** [`docs/design-system.md`](docs/design-system.md) y [`docs/design-tokens.json`](docs/design-tokens.json). En el código, los tokens están en `src/app/globals.css`, tanto con los nombres de shadcn/ui (`bg-primary`, `text-muted-foreground`) como con los del design system (`bg-surface-container-low`, `text-on-surface-variant`, `text-label-lg`…)
+- **Pantallas:** [`docs/designs/`](docs/designs/README.md), con una captura y el HTML de Stitch de cada una y la issue que la construye
 - **Guía para trabajar en el repo (también para Claude Code):** [`CLAUDE.md`](CLAUDE.md)
 
 ## Licencia

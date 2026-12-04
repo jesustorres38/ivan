@@ -2,119 +2,177 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/*
+ * Tema de ivanbcn: tokens de docs/design-tokens.json (design system en docs/design-system.md).
+ *
+ * Dos capas:
+ * 1. Variables de shadcn/ui (--primary, --muted, --border…), para que los componentes de
+ *    src/components/ui usen el design system sin tocarlos uno a uno.
+ * 2. Nombres del design system (surface-container, on-surface-variant, outline…), los mismos
+ *    que usan los diseños de docs/designs/, para trasladar cada pantalla sin traducir nombres.
+ *
+ * Solo modo claro en el MVP.
+ */
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Tipografía: las fuentes las carga next/font en src/app/layout.tsx */
+  --font-sans: var(--font-commissioner);
+  --font-heading: var(--font-barlow-condensed);
+  --font-mono: var(--font-reddit-mono);
+
+  /* shadcn/ui */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Design system */
+  --color-primary-container: var(--ds-primary-container);
+  --color-on-primary-container: var(--ds-on-primary-container);
+  /* Rincón rojo: "Nuevo cliente" y acciones destacadas secundarias */
+  --color-red-corner: var(--ds-secondary);
+  --color-on-red-corner: var(--ds-on-secondary);
+  --color-red-corner-container: var(--ds-secondary-container);
+  --color-success: var(--ds-success);
+  --color-on-success: var(--ds-on-success);
+  --color-success-container: var(--ds-success-container);
+  --color-on-success-container: var(--ds-on-success-container);
+  --color-error: var(--ds-error);
+  --color-error-container: var(--ds-error-container);
+  --color-on-error-container: var(--ds-on-error-container);
+  --color-surface: var(--ds-surface);
+  --color-surface-container-lowest: var(--ds-surface-container-lowest);
+  --color-surface-container-low: var(--ds-surface-container-low);
+  --color-surface-container: var(--ds-surface-container);
+  --color-surface-container-high: var(--ds-surface-container-high);
+  --color-surface-container-highest: var(--ds-surface-container-highest);
+  --color-on-surface: var(--ds-on-surface);
+  --color-on-surface-variant: var(--ds-on-surface-variant);
+  --color-outline: var(--ds-outline);
+  --color-outline-variant: var(--ds-outline-variant);
+
+  /* Radios del design system */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-4xl: 28px;
+
+  /* Escala tipográfica: text-display-lg, text-headline-md, text-body-md, text-label-lg… */
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 44px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-headline-lg: 34px;
+  --text-headline-lg--line-height: 38px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-lg-mobile: 28px;
+  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile--font-weight: 700;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--font-weight: 600;
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 26px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 18px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 25px;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-label-lg: 16px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 14px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--letter-spacing: 0.1px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 13px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
+  --text-mono-md: 15px;
+  --text-mono-md--line-height: 20px;
+  --text-mono-md--font-weight: 500;
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  /* Tokens del design system (docs/design-tokens.json) */
+  --ds-primary: #0037b0;
+  --ds-on-primary: #ffffff;
+  --ds-primary-container: #1d4ed8;
+  --ds-on-primary-container: #cad3ff;
+  --ds-secondary: #b6191a;
+  --ds-on-secondary: #ffffff;
+  --ds-secondary-container: #d9352f;
+  --ds-success: #15803d;
+  --ds-on-success: #ffffff;
+  --ds-success-container: #dcfce7;
+  --ds-on-success-container: #14532d;
+  --ds-error: #ba1a1a;
+  --ds-error-container: #ffdad6;
+  --ds-on-error-container: #93000a;
+  --ds-surface: #f7f9fb;
+  --ds-surface-container-lowest: #ffffff;
+  --ds-surface-container-low: #f2f4f6;
+  --ds-surface-container: #eceef0;
+  --ds-surface-container-high: #e6e8ea;
+  --ds-surface-container-highest: #e0e3e5;
+  --ds-on-surface: #191c1e;
+  --ds-on-surface-variant: #434655;
+  /* #747686 en el design system; un punto más oscuro para que el texto de los placeholders
+     llegue a 4,5:1 (WCAG AA) sobre blanco y sobre el fondo */
+  --ds-outline: #707282;
+  --ds-outline-variant: #c4c5d7;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* shadcn/ui, a partir de los tokens */
+  --background: var(--ds-surface);
+  --foreground: var(--ds-on-surface);
+  --card: var(--ds-surface-container-lowest);
+  --card-foreground: var(--ds-on-surface);
+  --popover: var(--ds-surface-container-lowest);
+  --popover-foreground: var(--ds-on-surface);
+  --primary: var(--ds-primary);
+  --primary-foreground: var(--ds-on-primary);
+  /* En shadcn, "secondary" es un botón neutro. El rojo del design system es red-corner. */
+  --secondary: var(--ds-surface-container);
+  --secondary-foreground: var(--ds-on-surface);
+  --muted: var(--ds-surface-container-low);
+  --muted-foreground: var(--ds-on-surface-variant);
+  --accent: var(--ds-surface-container);
+  --accent-foreground: var(--ds-on-surface);
+  --destructive: var(--ds-error);
+  --border: var(--ds-outline-variant);
+  /* Bordes de los campos con outline y no outline-variant: un control necesita 3:1 de contraste
+     con lo que lo rodea (WCAG 1.4.11) y outline-variant se queda en 1,7:1 */
+  --input: var(--ds-outline);
+  --ring: var(--ds-primary);
+  --radius: 10px;
 }
 
 @layer base {
@@ -122,9 +180,14 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-body-md text-foreground;
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
   }
 }

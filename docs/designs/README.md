@@ -1,0 +1,31 @@
+# Diseños de las pantallas
+
+Pantallas en alta fidelidad de la fase 1 (F1-06, [#23](https://github.com/jesustorres38/ivan/issues/23)), exportadas de Stitch. Cada carpeta tiene:
+
+- **`screen.png`:** captura para verla en GitHub sin abrir nada (móvil a 412 px de ancho; escritorio a 1280 px).
+- **`code.html`:** la exportación de Stitch. Ábrela en el navegador para ver la pantalla interactiva. Es una **referencia visual**, no código para copiar: carga Tailwind y Lucide desde CDN y usa nombres de clase como `bg-light-primary`. En la app, los mismos tokens están en `src/app/globals.css` sin el prefijo `light-` (por ejemplo, `bg-primary`, `bg-surface-container-low` o `text-on-surface-variant`).
+
+Los tokens (colores, tipografía, espaciado y radios) están en [`../design-system.md`](../design-system.md) y [`../design-tokens.json`](../design-tokens.json).
+
+| Pantalla | Rol | Issue que la construye |
+| --- | --- | --- |
+| [01 · Inicio de sesión](01-inicio-de-sesion/screen.png) | Todos | [#35](https://github.com/jesustorres38/ivan/issues/35) (el selector ES/EN, con [#67](https://github.com/jesustorres38/ivan/issues/67)) |
+| [02 · Restablecer contraseña](02-restablecer-contrasena/screen.png) | Todos | [#40](https://github.com/jesustorres38/ivan/issues/40) |
+| [03 · Aceptar invitación](03-aceptar-invitacion/screen.png) | Cliente | [#40](https://github.com/jesustorres38/ivan/issues/40) |
+| [04 · Lista de clientes](04-lista-de-clientes/screen.png) · [escritorio](04-lista-de-clientes-escritorio/screen.png) | Entrenador | [#44](https://github.com/jesustorres38/ivan/issues/44) |
+| [05 · Detalle del cliente](05-detalle-del-cliente/screen.png) · [escritorio](05-detalle-del-cliente-escritorio/screen.png) | Entrenador | [#47](https://github.com/jesustorres38/ivan/issues/47) |
+| [06 · Nueva / editar sesión](06-nueva-editar-sesion/screen.png) | Entrenador | [#49](https://github.com/jesustorres38/ivan/issues/49), [#52](https://github.com/jesustorres38/ivan/issues/52) |
+| [07 · Detalle de sesión](07-detalle-de-sesion/screen.png) | Entrenador y cliente | [#52](https://github.com/jesustorres38/ivan/issues/52), [#64](https://github.com/jesustorres38/ivan/issues/64) |
+| [08 · Nueva / editar nota general](08-nueva-editar-nota-general/screen.png) | Entrenador | [#55](https://github.com/jesustorres38/ivan/issues/55) |
+| [09 · Crear / editar cliente](09-crear-editar-cliente/screen.png) | Entrenador | [#45](https://github.com/jesustorres38/ivan/issues/45) |
+| [10 · Acceso del cliente](10-acceso-del-cliente/screen.png) | Entrenador | [#58](https://github.com/jesustorres38/ivan/issues/58), [#59](https://github.com/jesustorres38/ivan/issues/59), [#61](https://github.com/jesustorres38/ivan/issues/61) |
+| [11 · Inicio del cliente](11-inicio-del-cliente/screen.png) | Cliente | [#63](https://github.com/jesustorres38/ivan/issues/63) |
+| [12 · Ajustes](12-ajustes/screen.png) | Todos | [#71](https://github.com/jesustorres38/ivan/issues/71) |
+| [13 · Administración](13-administracion/screen.png) | Admin | [#41](https://github.com/jesustorres38/ivan/issues/41) |
+
+## Cambios respecto al diseño
+
+Se aplican al construir cada pantalla:
+
+- **Contraste:** el color `outline` pasa de `#747686` a `#707282`, para que los placeholders lleguen a 4,5:1. Los bordes de los campos usan `outline` en vez de `outline-variant`, para llegar a 3:1 (WCAG 1.4.11).
+- **06 · Nueva sesión:** la barra fija de "Guardar sesión" tapa el último campo. Hay que dejar espacio debajo del formulario.

@@ -5,3 +5,6 @@ pnpm-lock.yaml
 
 # Markdown se formatea a mano: Prettier reescribiría todas las tablas
 *.md
+
+# Exportaciones de Stitch: referencia visual, se guardan tal cual
+docs/designs/**/*.html

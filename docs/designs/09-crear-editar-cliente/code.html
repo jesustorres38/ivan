@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>9. Crear / editar cliente — ivanbcn</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#B6191A',
+        'on-accent': '#FFFFFF',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#B6191A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D9352F',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F9FB',
+        'light-on-background': '#191C1E',
+        'light-surface': '#F7F9FB',
+        'light-surface-dim': '#D8DADC',
+        'light-surface-bright': '#F7F9FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F6',
+        'light-surface-container': '#ECEEF0',
+        'light-surface-container-high': '#E6E8EA',
+        'light-surface-container-highest': '#E0E3E5',
+        'light-on-surface': '#191C1E',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2D3133',
+        'light-inverse-on-surface': '#EFF1F3',
+        'light-inverse-primary': '#B7C4FF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Reddit+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <!-- COMPONENT: button-icon -->
+        <a data-component-id="button-icon" data-component-type="button" data-component-variant="icon" href="../04-lista-de-clientes/ListaDeClientes.html" aria-label="Cerrar" class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </a>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface truncate">
+          Nuevo cliente
+        </h1>
+      </div>
+    </header>
+
+    <!-- Main Form -->
+    <main class="flex-1 flex flex-col gap-gutter-xl px-page-margin pt-gutter-lg pb-32">
+
+      <section class="flex flex-col gap-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg">
+        <!-- Nombre -->
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Nombre completo</span>
+          <input type="text" placeholder="Ej. Elena Morales" class="w-full min-h-12 px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        </label>
+
+        <!-- Email opcional -->
+        <label class="flex flex-col gap-gutter-xs">
+          <div class="flex items-baseline justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Correo electrónico</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Opcional</span>
+          </div>
+          <input type="email" inputmode="email" placeholder="elena@correo.es" aria-describedby="email-opt-hint" class="w-full min-h-12 px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+          <span id="email-opt-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Necesario solo si el cliente consultará su historial</span>
+        </label>
+
+        <!-- Nivel -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Nivel</span>
+          <div class="flex flex-wrap gap-gutter-sm" role="group" aria-label="Nivel del cliente" data-level-group>
+            <button type="button" data-level-opt aria-pressed="true" class="min-h-11 px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary border border-light-primary font-label text-label-lg">Principiante</button>
+            <button type="button" data-level-opt aria-pressed="false" class="min-h-11 px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg">Intermedio</button>
+            <button type="button" data-level-opt aria-pressed="false" class="min-h-11 px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg">Avanzado</button>
+          </div>
+        </div>
+
+        <!-- Objetivo general -->
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Objetivo general</span>
+          <textarea rows="3" placeholder="Ej. Aprender guardia básica, coordinación de pies y resistencia..." class="w-full p-gutter-md rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border border-light-outline-variant placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"></textarea>
+        </label>
+      </section>
+
+      <!-- Archive Option (for editing existing clients) -->
+      <section class="flex items-center justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Archivar cliente</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Oculta al cliente de la lista activa sin borrar su historial</span>
+        </div>
+        <button type="button" class="min-h-11 px-gutter-md rounded bg-light-surface-container-lowest text-light-error border border-light-outline-variant font-label text-label-md shrink-0">
+          Archivar
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Thumb-zone Bottom CTA -->
+    <div class="fixed bottom-0 inset-x-0 z-20 bg-light-surface border-t border-light-outline-variant px-page-margin py-gutter-md max-w-md mx-auto">
+      <!-- COMPONENT: button-primary -->
+      <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../04-lista-de-clientes/ListaDeClientes.html" class="w-full inline-flex items-center justify-center min-h-12 px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Guardar cliente</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('[data-level-opt]');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((other) => {
+            const active = other === btn;
+            other.setAttribute('aria-pressed', String(active));
+            other.classList.toggle('bg-light-primary', active);
+            other.classList.toggle('text-light-on-primary', active);
+            other.classList.toggle('border-light-primary', active);
+            other.classList.toggle('bg-light-surface-container-lowest', !active);
+            other.classList.toggle('text-light-on-surface', !active);
+            other.classList.toggle('border-light-outline-variant', !active);
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
