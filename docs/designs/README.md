@@ -36,3 +36,8 @@ Se aplican al construir cada pantalla:
   - El enlace generado aparece debajo, con los botones **Copiar** y **Compartir por WhatsApp**, y el mensaje va en el idioma del entrenador.
   - Hay un tercer estado, **"Invitación caducada"**, para quien no usó su enlace a tiempo.
   - En el móvil, la tabla pasa a una lista: nombre y estado arriba, el correo debajo y el botón a todo el ancho.
+- **04 · Lista de clientes** ([#44](https://github.com/jesustorres38/ivan/issues/44)):
+  - Los contadores de **Activos** y **Archivados** siguen la búsqueda: si alguien está archivado, se ve al buscarlo aunque el filtro esté en Activos.
+  - Una persona sin sesiones muestra **"Sin sesiones"** en vez de la fecha. Si la última sesión es de otro año, la fecha lleva el año.
+  - Hay estados vacíos que el diseño no tiene: sin clientes (con el botón "Nuevo cliente"), sin activos, sin archivados y sin resultados al buscar.
+  - El engranaje lleva a unos **Ajustes provisionales** que solo tienen "Cerrar sesión", hasta [#71](https://github.com/jesustorres38/ivan/issues/71).
