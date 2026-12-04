@@ -36,5 +36,59 @@
     "errors": {
       "unexpected": "Could not sign out of all devices. Please try again in a few minutes."
     }
+  },
+  "AccessLink": {
+    "pageTitle": "Create password",
+    "account": "Your account",
+    "createPassword": "Create your password",
+    "newPassword": "New password",
+    "passwordPlaceholder": "At least 12 characters",
+    "passwordHint": "Mix letters, numbers or use an easy-to-remember phrase",
+    "confirmPassword": "Confirm password",
+    "confirmPlaceholder": "Repeat the password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "showConfirmation": "Show confirmation",
+    "hideConfirmation": "Hide confirmation",
+    "submitInvite": "Activate my account",
+    "submitRecovery": "Save password",
+    "saving": "Saving…",
+    "invite": {
+      "badge": "Active invitation",
+      "title": "Hi, {name}",
+      "trainerDescription": "Your trainer account on ivanbcn is ready. Create your password to start logging your clients' sessions.",
+      "description": "Your ivanbcn account is ready. Create your password to sign in."
+    },
+    "recovery": {
+      "badge": "Secure link",
+      "title": "Create a new password",
+      "description": "Use at least 12 characters to protect your account and get back into ivanbcn. You will be signed out on your other devices."
+    },
+    "errors": {
+      "tooShort": "The password must be at least 12 characters long.",
+      "tooLong": "The password is too long. Use a shorter one.",
+      "mismatch": "The passwords do not match.",
+      "unexpected": "Could not save the password. Please try again in a few minutes; the link is still valid."
+    },
+    "problems": {
+      "invalid": {
+        "title": "This link is not valid",
+        "description": "It may not have been copied in full. Open it again from the message you received."
+      },
+      "expired": {
+        "title": "This link has expired",
+        "description": "For security, links expire: sign-up links after 7 days and recovery links after 24 hours."
+      },
+      "used": {
+        "title": "This link has already been used",
+        "description": "Each link works only once. If you already created your password, sign in with it."
+      },
+      "revoked": {
+        "title": "This link is no longer valid",
+        "description": "It was cancelled or a newer one was generated. Use the latest one you were sent."
+      },
+      "askForNewLink": "Need a new link? Ask your trainer. If you are a trainer, ask the administrator.",
+      "goToLogin": "Go to sign in"
+    }
   }
 }
