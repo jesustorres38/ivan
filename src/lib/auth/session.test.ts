@@ -1,0 +1,77 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { homePathByRole, type UserRole } from "./roles";
+import { requireRole } from "./session";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/server", () => ({ connection: async () => {} }));
+
+const getClaims = vi.fn();
+const maybeSingle = vi.fn();
+
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    auth: { getClaims },
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle }) }) }),
+  }),
+}));
+
+// redirect() de Next.js lanza una excepción para cortar el renderizado; aquí la imitamos.
+vi.mock("next/navigation", () => ({
+  redirect: (path: string) => {
+    throw new Error(`REDIRECT:${path}`);
+  },
+}));
+
+const roles: UserRole[] = ["admin", "trainer", "client"];
+
+function signedInAs(role: UserRole) {
+  getClaims.mockResolvedValue({ data: { claims: { sub: "user-id" } } });
+  maybeSingle.mockResolvedValue({
+    data: { id: "user-id", role, display_name: "Nombre" },
+  });
+}
+
+describe("requireRole", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe.each(roles)("en la zona de %s", (zone) => {
+    it("deja pasar a su rol", async () => {
+      signedInAs(zone);
+
+      await expect(requireRole(zone)).resolves.toEqual({
+        id: "user-id",
+        role: zone,
+        displayName: "Nombre",
+      });
+    });
+
+    it.each(roles.filter((role) => role !== zone))(
+      "manda al %s a su pantalla de inicio",
+      async (role) => {
+        signedInAs(role);
+
+        await expect(requireRole(zone)).rejects.toThrow(
+          `REDIRECT:${homePathByRole[role]}`,
+        );
+      },
+    );
+
+    it("manda al login a quien no tiene sesión", async () => {
+      getClaims.mockResolvedValue({ data: null });
+
+      await expect(requireRole(zone)).rejects.toThrow("REDIRECT:/login");
+      expect(maybeSingle).not.toHaveBeenCalled();
+    });
+
+    it("manda al login a una cuenta sin perfil", async () => {
+      getClaims.mockResolvedValue({ data: { claims: { sub: "user-id" } } });
+      maybeSingle.mockResolvedValue({ data: null });
+
+      await expect(requireRole(zone)).rejects.toThrow("REDIRECT:/login");
+    });
+  });
+});
