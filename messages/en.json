@@ -23,7 +23,6 @@
     }
   },
   "Placeholder": {
-    "admin": "Administration",
     "trainer": "Your clients",
     "client": "Your training",
     "comingSoon": "You are signed in. This screen is coming in a future release."
@@ -90,5 +89,61 @@
       "askForNewLink": "Need a new link? Ask your trainer. If you are a trainer, ask the administrator.",
       "goToLogin": "Go to sign in"
     }
+  },
+  "AdminTrainers": {
+    "title": "Administration",
+    "admin": "Admin",
+    "signOut": "Sign out",
+    "createTitle": "Add a trainer",
+    "name": "Name",
+    "namePlaceholder": "E.g. Iván García",
+    "email": "Email",
+    "emailPlaceholder": "ivan@example.com",
+    "create": "Create trainer",
+    "creating": "Creating…",
+    "listTitle": "Registered trainers",
+    "activeCount": "{count, plural, =0 {None active} one {# active} other {# active}}",
+    "empty": "There are no trainers yet. Add the first one above.",
+    "columns": {
+      "trainer": "Trainer",
+      "email": "Email",
+      "status": "Status",
+      "link": "Access link"
+    },
+    "access": {
+      "active": "Has access",
+      "pending": "Pending",
+      "expired": "Invitation expired"
+    },
+    "generateRecovery": "Generate recovery link",
+    "generateInvite": "New sign-up link",
+    "generating": "Generating…",
+    "linkTitle": {
+      "invite": "Sign-up link for {name}",
+      "recovery": "Recovery link for {name}"
+    },
+    "expiry": {
+      "invite": "Expires in 7 days",
+      "recovery": "Expires in 24 hours"
+    },
+    "errors": {
+      "invalid": "Check the name and the email.",
+      "emailTaken": "There is already an account with that email.",
+      "unexpected": "Could not complete the action. Please try again in a few minutes."
+    },
+    "share": {
+      "invite": "Hi {name}, here is your link to activate your trainer account on ivanbcn: {link} (expires in 7 days)",
+      "recovery": "Hi {name}, here is your link to set a new password on ivanbcn: {link} (expires in 24 hours)"
+    }
+  },
+  "ShareLink": {
+    "link": "Link",
+    "onlyOnce": "It is only shown now: if you lose it, generate another one.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copiedStatus": "Link copied. Paste it in the chat.",
+    "copyFailed": "Could not copy. Select the link and copy it by hand.",
+    "whatsapp": "Share on WhatsApp",
+    "opensInNewTab": "(opens in a new tab)"
   }
 }

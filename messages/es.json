@@ -23,7 +23,6 @@
     }
   },
   "Placeholder": {
-    "admin": "Administración",
     "trainer": "Tus clientes",
     "client": "Tus entrenamientos",
     "comingSoon": "Has iniciado sesión. Esta pantalla llega en una próxima versión."
@@ -90,5 +89,61 @@
       "askForNewLink": "¿Necesitas un enlace nuevo? Pídeselo a tu entrenador. Si eres entrenador, pídeselo al administrador.",
       "goToLogin": "Ir a iniciar sesión"
     }
+  },
+  "AdminTrainers": {
+    "title": "Administración",
+    "admin": "Admin",
+    "signOut": "Cerrar sesión",
+    "createTitle": "Dar de alta entrenador",
+    "name": "Nombre",
+    "namePlaceholder": "Ej. Iván García",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "ivan@ejemplo.com",
+    "create": "Crear entrenador",
+    "creating": "Creando…",
+    "listTitle": "Entrenadores registrados",
+    "activeCount": "{count, plural, =0 {Ninguno activo} one {# activo} other {# activos}}",
+    "empty": "Todavía no hay entrenadores. Da de alta el primero arriba.",
+    "columns": {
+      "trainer": "Entrenador",
+      "email": "Correo",
+      "status": "Estado",
+      "link": "Enlace de acceso"
+    },
+    "access": {
+      "active": "Con acceso",
+      "pending": "Pendiente",
+      "expired": "Invitación caducada"
+    },
+    "generateRecovery": "Generar recuperación",
+    "generateInvite": "Nuevo enlace de alta",
+    "generating": "Generando…",
+    "linkTitle": {
+      "invite": "Enlace de alta de {name}",
+      "recovery": "Enlace de recuperación de {name}"
+    },
+    "expiry": {
+      "invite": "Caduca en 7 días",
+      "recovery": "Caduca en 24 horas"
+    },
+    "errors": {
+      "invalid": "Revisa el nombre y el correo electrónico.",
+      "emailTaken": "Ya hay una cuenta con ese correo electrónico.",
+      "unexpected": "No se ha podido completar. Inténtalo de nuevo en unos minutos."
+    },
+    "share": {
+      "invite": "Hola {name}, aquí tienes tu enlace para activar tu cuenta de entrenador en ivanbcn: {link} (caduca en 7 días)",
+      "recovery": "Hola {name}, aquí tienes tu enlace para crear una nueva contraseña en ivanbcn: {link} (caduca en 24 horas)"
+    }
+  },
+  "ShareLink": {
+    "link": "Enlace",
+    "onlyOnce": "Solo se muestra ahora: si lo pierdes, genera otro.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "copiedStatus": "Enlace copiado. Pégalo en el chat.",
+    "copyFailed": "No se ha podido copiar. Selecciona el enlace y cópialo a mano.",
+    "whatsapp": "Compartir por WhatsApp",
+    "opensInNewTab": "(se abre en una pestaña nueva)"
   }
 }
