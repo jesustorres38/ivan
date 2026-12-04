@@ -3,7 +3,7 @@
 -- Los tests de aislamiento por RLS llegan con F2-03 (#29).
 
 begin;
-select plan(30);
+select plan(34);
 
 -- Tablas, con RLS activado
 select tables_are(
@@ -104,6 +104,30 @@ select throws_ok(
   $$insert into public.notes (client_id, trainer_id, body)
     values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000000a', '   ')$$,
   '23514', null, 'Una nota no puede estar vacía'
+);
+
+-- Email del cliente: opcional, único por entrenador y sin distinguir mayúsculas
+select lives_ok(
+  $$insert into public.clients (trainer_id, name, email) values
+    ('00000000-0000-0000-0000-00000000000a', 'Sin email 1', null),
+    ('00000000-0000-0000-0000-00000000000a', 'Sin email 2', null),
+    ('00000000-0000-0000-0000-00000000000a', 'Ana', 'ana@example.com')$$,
+  'Varios clientes sin email y uno con email'
+);
+select throws_ok(
+  $$insert into public.clients (trainer_id, name, email)
+    values ('00000000-0000-0000-0000-00000000000a', 'Ana otra vez', 'ana@example.com')$$,
+  '23505', null, 'Un entrenador no puede tener dos clientes con el mismo email'
+);
+select throws_ok(
+  $$insert into public.clients (trainer_id, name, email)
+    values ('00000000-0000-0000-0000-00000000000a', 'ANA', 'ANA@example.com')$$,
+  '23505', null, 'El email es único aunque cambien las mayúsculas'
+);
+select lives_ok(
+  $$insert into public.clients (trainer_id, name, email)
+    values ('00000000-0000-0000-0000-00000000000b', 'Ana', 'ana@example.com')$$,
+  'Dos entrenadores pueden tener un cliente con el mismo email'
 );
 
 -- Invitaciones
