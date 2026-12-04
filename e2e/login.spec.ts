@@ -16,6 +16,14 @@ test("sin sesión, la raíz lleva al login", async ({ page }) => {
   ).toBeVisible();
 });
 
+for (const path of ["/clients", "/home", "/admin"]) {
+  test(`sin sesión, ${path} lleva al login`, async ({ page }) => {
+    await page.goto(path);
+
+    await expect(page).toHaveURL(/\/login$/);
+  });
+}
+
 test("el login cabe en un móvil y se puede usar con teclado", async ({
   page,
   isMobile,
