@@ -106,6 +106,23 @@
       "unexpected": "Couldn't save. Please try again in a few minutes."
     }
   },
+  "ClientStatus": {
+    "archive": {
+      "title": "Archive client",
+      "description": "Hides the client from the active list without deleting their history",
+      "button": "Archive"
+    },
+    "reactivate": {
+      "title": "Reactivate client",
+      "description": "Brings them back to the active list, with all their history",
+      "button": "Reactivate"
+    },
+    "saving": "Saving…",
+    "errors": {
+      "notFound": "This client no longer exists.",
+      "unexpected": "Couldn't save. Please try again in a few minutes."
+    }
+  },
   "AccessLink": {
     "pageTitle": "Create password",
     "account": "Your account",
