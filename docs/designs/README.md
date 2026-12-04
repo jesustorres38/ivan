@@ -29,3 +29,5 @@ Se aplican al construir cada pantalla:
 
 - **Contraste:** el color `outline` pasa de `#747686` a `#707282`, para que los placeholders lleguen a 4,5:1. Los bordes de los campos usan `outline` en vez de `outline-variant`, para llegar a 3:1 (WCAG 1.4.11).
 - **06 · Nueva sesión:** la barra fija de "Guardar sesión" tapa el último campo. Hay que dejar espacio debajo del formulario.
+- **03 · Aceptar invitación:** el saludo es "Hola, {nombre}" en vez de "Bienvenido, {nombre}", porque no sabemos el género de cada persona. El texto de debajo cambia según la cuenta: el alta de un entrenador ([#40](https://github.com/jesustorres38/ivan/issues/40)) no menciona a ningún entrenador; el de un cliente llega con [#60](https://github.com/jesustorres38/ivan/issues/60).
+- **02 · Restablecer contraseña:** el texto avisa de que se cerrará la sesión en los demás dispositivos, que es lo que ocurre al guardar.

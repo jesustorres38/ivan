@@ -183,7 +183,17 @@ insert into public.notes (client_id, trainer_id, session_id, body, created_at) v
    'Remember to bring your own hand wraps.', now() - interval '6 days');
 
 -- ---------------------------------------------------------------------------------------------
--- Invitaciones. Los tokens de ejemplo no sirven para entrar: solo se guarda su hash.
+-- Enlaces de acceso (invitaciones y recuperaciones). Como en producción, solo se guarda el hash
+-- del token. Los tokens tienen el formato real (43 caracteres), así que en local se pueden abrir
+-- en http://localhost:3000/access/<token> para ver cada estado:
+--
+-- | Token                                         | Enlace                  | Estado    |
+-- | --------------------------------------------- | ----------------------- | --------- |
+-- | seed-leo-recovery-0000000000000000000000000   | Recuperación de Leo     | Pendiente |
+-- | seed-javier-invite-000000000000000000000000   | Invitación de Javier    | Pendiente (sin cuenta: F4-03, #60) |
+-- | seed-nora-invite-00000000000000000000000000   | Invitación de Nora      | Caducada  |
+-- | seed-lucia-invite-0000000000000000000000000   | Invitación de Lucía     | Usada     |
+-- | seed-sara-recovery-000000000000000000000000   | Recuperación de Sara    | Revocada  |
 -- ---------------------------------------------------------------------------------------------
 
 insert into public.invitations
@@ -191,18 +201,22 @@ insert into public.invitations
 values
   -- Javier: invitación pendiente
   ('b0000000-0000-4000-8000-000000000002', null, 'invite', 'javier@ivanbcn.test',
-   encode(extensions.digest('seed-javier-invite', 'sha256'), 'hex'), 'pending',
+   encode(extensions.digest('seed-javier-invite-000000000000000000000000', 'sha256'), 'hex'), 'pending',
    now() + interval '5 days', null, now() - interval '2 days'),
   -- Nora: invitación caducada (pendiente con la fecha pasada)
   ('b0000000-0000-4000-8000-000000000003', null, 'invite', 'nora@ivanbcn.test',
-   encode(extensions.digest('seed-nora-invite', 'sha256'), 'hex'), 'pending',
+   encode(extensions.digest('seed-nora-invite-00000000000000000000000000', 'sha256'), 'hex'), 'pending',
    now() - interval '3 days', null, now() - interval '10 days'),
   -- Lucía: invitación usada (así consiguió el acceso)
   ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000021', 'invite',
-   'lucia@ivanbcn.test', encode(extensions.digest('seed-lucia-invite', 'sha256'), 'hex'), 'used',
+   'lucia@ivanbcn.test', encode(extensions.digest('seed-lucia-invite-0000000000000000000000000', 'sha256'), 'hex'), 'used',
    now() - interval '163 days', now() - interval '170 days' + interval '1 hour',
    now() - interval '170 days'),
   -- Sara: recuperación revocada
   ('b0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000022', 'recovery',
-   'sara@ivanbcn.test', encode(extensions.digest('seed-sara-recovery', 'sha256'), 'hex'),
-   'revoked', now() - interval '29 days', null, now() - interval '30 days');
+   'sara@ivanbcn.test', encode(extensions.digest('seed-sara-recovery-000000000000000000000000', 'sha256'), 'hex'),
+   'revoked', now() - interval '29 days', null, now() - interval '30 days'),
+  -- Leo: recuperación pendiente (un entrenador: sin cliente)
+  (null, 'a0000000-0000-4000-8000-000000000012', 'recovery', 'leo@ivanbcn.test',
+   encode(extensions.digest('seed-leo-recovery-0000000000000000000000000', 'sha256'), 'hex'),
+   'pending', now() + interval '20 hours', null, now() - interval '4 hours');

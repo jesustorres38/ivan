@@ -206,3 +206,20 @@ export async function revokeAccessLink(db: Db, id: string): Promise<boolean> {
   }
   return data.length > 0;
 }
+
+/**
+ * Devuelve a pendiente un enlace que se acaba de gastar, si el paso siguiente (crear la cuenta o
+ * cambiar la contraseña) ha fallado. Así la persona puede volver a intentarlo con el mismo enlace.
+ */
+export async function releaseAccessLink(db: Db, id: string): Promise<void> {
+  const { error } = await db
+    .from("invitations")
+    .update({ status: "pending", used_at: null })
+    .eq("id", id)
+    .eq("status", "used");
+  if (error) {
+    throw new AccessLinkError("No se ha podido liberar el enlace", {
+      cause: error,
+    });
+  }
+}

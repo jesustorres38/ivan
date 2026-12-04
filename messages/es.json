@@ -36,5 +36,59 @@
     "errors": {
       "unexpected": "No se ha podido cerrar la sesión en todos los dispositivos. Inténtalo de nuevo en unos minutos."
     }
+  },
+  "AccessLink": {
+    "pageTitle": "Crear contraseña",
+    "account": "Tu cuenta",
+    "createPassword": "Crea tu contraseña",
+    "newPassword": "Nueva contraseña",
+    "passwordPlaceholder": "Mínimo 12 caracteres",
+    "passwordHint": "Combina letras, números o una frase fácil de recordar",
+    "confirmPassword": "Confirmar contraseña",
+    "confirmPlaceholder": "Repite la contraseña",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "showConfirmation": "Mostrar confirmación",
+    "hideConfirmation": "Ocultar confirmación",
+    "submitInvite": "Activar mi cuenta",
+    "submitRecovery": "Guardar contraseña",
+    "saving": "Guardando…",
+    "invite": {
+      "badge": "Invitación activa",
+      "title": "Hola, {name}",
+      "trainerDescription": "Ya tienes tu cuenta de entrenador en ivanbcn. Crea tu contraseña para empezar a registrar las sesiones de tus clientes.",
+      "description": "Ya tienes tu cuenta en ivanbcn. Crea tu contraseña para entrar."
+    },
+    "recovery": {
+      "badge": "Enlace seguro",
+      "title": "Crea una nueva contraseña",
+      "description": "Usa al menos 12 caracteres para proteger tu cuenta y volver a entrar en ivanbcn. Se cerrará la sesión en tus otros dispositivos."
+    },
+    "errors": {
+      "tooShort": "La contraseña debe tener al menos 12 caracteres.",
+      "tooLong": "La contraseña es demasiado larga. Usa una más corta.",
+      "mismatch": "Las contraseñas no coinciden.",
+      "unexpected": "No se ha podido guardar la contraseña. Inténtalo de nuevo en unos minutos; el enlace sigue valiendo."
+    },
+    "problems": {
+      "invalid": {
+        "title": "Este enlace no es válido",
+        "description": "Puede que no se haya copiado entero. Ábrelo de nuevo desde el mensaje que recibiste."
+      },
+      "expired": {
+        "title": "Este enlace ha caducado",
+        "description": "Por seguridad, los enlaces caducan: el de alta a los 7 días y el de recuperación a las 24 horas."
+      },
+      "used": {
+        "title": "Este enlace ya se ha usado",
+        "description": "Cada enlace sirve una sola vez. Si ya creaste tu contraseña, inicia sesión con ella."
+      },
+      "revoked": {
+        "title": "Este enlace ya no vale",
+        "description": "Se ha anulado o se ha generado uno más reciente. Usa el último que te hayan enviado."
+      },
+      "askForNewLink": "¿Necesitas un enlace nuevo? Pídeselo a tu entrenador. Si eres entrenador, pídeselo al administrador.",
+      "goToLogin": "Ir a iniciar sesión"
+    }
   }
 }

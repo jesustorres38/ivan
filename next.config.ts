@@ -5,6 +5,15 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  async headers() {
+    return [
+      {
+        // La URL lleva el token del enlace de acceso: que no llegue a otras webs en el Referer.
+        source: "/access/:token",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

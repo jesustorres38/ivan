@@ -7,6 +7,7 @@ import {
   consumeAccessLink,
   createAccessLink,
   findAccessLink,
+  releaseAccessLink,
   revokeAccessLink,
 } from "./service";
 import { hashToken } from "./token";
@@ -280,5 +281,26 @@ describe("revokeAccessLink", () => {
 
   it("devuelve false si el enlace no existe", async () => {
     expect(await revokeAccessLink(fake.db, "no-existe")).toBe(false);
+  });
+});
+
+describe("releaseAccessLink", () => {
+  it("devuelve a pendiente un enlace recién gastado", async () => {
+    const { id, token } = await createAccessLink(fake.db, clientInvite, now);
+    await consumeAccessLink(fake.db, token, now);
+
+    await releaseAccessLink(fake.db, id);
+
+    expect(fake.rows[0]).toMatchObject({ status: "pending", used_at: null });
+    expect((await findAccessLink(fake.db, token, now)).state).toBe("valid");
+  });
+
+  it("no resucita un enlace revocado", async () => {
+    const { id, token } = await createAccessLink(fake.db, clientInvite, now);
+    await revokeAccessLink(fake.db, id);
+
+    await releaseAccessLink(fake.db, id);
+
+    expect((await findAccessLink(fake.db, token, now)).state).toBe("revoked");
   });
 });
