@@ -41,3 +41,7 @@ Se aplican al construir cada pantalla:
   - Una persona sin sesiones muestra **"Sin sesiones"** en vez de la fecha. Si la última sesión es de otro año, la fecha lleva el año.
   - Hay estados vacíos que el diseño no tiene: sin clientes (con el botón "Nuevo cliente"), sin activos, sin archivados y sin resultados al buscar.
   - El engranaje lleva a unos **Ajustes provisionales** que solo tienen "Cerrar sesión", hasta [#71](https://github.com/jesustorres38/ivan/issues/71).
+- **09 · Crear / editar cliente** ([#45](https://github.com/jesustorres38/ivan/issues/45)):
+  - El bloque **"Archivar cliente"** solo tiene sentido al editar y llega con [#46](https://github.com/jesustorres38/ivan/issues/46).
+  - El **objetivo general** también lleva la marca "Opcional", igual que el correo.
+  - Al guardar se vuelve a la lista de clientes. Cuando exista el detalle del cliente ([#47](https://github.com/jesustorres38/ivan/issues/47)), la edición volverá allí.
