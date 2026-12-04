@@ -114,13 +114,7 @@ jobs:
   e2e:
     name: Build y E2E
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    # La app necesita las variables de Supabase para arrancar. Sin sesión, el proxy no llama a
-    # Supabase, así que bastan valores de relleno. Los E2E contra Supabase local llegan con
-    # F2-14 (#42), que leerá las claves reales de `supabase status`.
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sin-supabase-en-este-job
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -132,6 +126,20 @@ jobs:
           cache: pnpm
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
+      # Los E2E entran con las cuentas del seed: hace falta Auth y la API, no todo el stack
+      - name: Arrancar Supabase local
+        run: pnpm supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,mailpit,postgres-meta,supavisor
+      # Claves del Supabase local (fijas y públicas en la CLI, no son secretos del proyecto).
+      # Van antes del build: las NEXT_PUBLIC_ se incrustan al compilar.
+      - name: Pasar las claves de Supabase local a la app
+        run: |
+          eval "$(pnpm -s supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=')"
+          echo "::add-mask::$SECRET_KEY"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
+          } >> "$GITHUB_ENV"
       - name: Build
         run: pnpm build
       - name: Instalar Chromium

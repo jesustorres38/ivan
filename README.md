@@ -106,6 +106,7 @@ Todas las tablas tienen RLS activado. Cada migración concede de forma explícit
 
 - **Unitarios y de componentes** (Vitest y Testing Library): en `src/`, junto al código que prueban, con nombre `*.test.ts` o `*.test.tsx`.
 - **E2E** (Playwright): en `e2e/`, con nombre `*.spec.ts`. Se ejecutan en Chromium con la pantalla de un móvil (Pixel 7). `pnpm test:e2e` compila la app y la sirve en el puerto 3100, así que no hace falta tener `pnpm dev` en marcha.
+- Los E2E de `e2e/auth-flow.spec.ts` entran con las cuentas del seed y dan de alta un entrenador de prueba, que borran al terminar. Necesitan Supabase local en marcha (`pnpm supabase start`) y sus claves en `.env.local` (ver [`.env.example`](.env.example)).
 - **Base de datos** (pgTAP): en `supabase/tests/database/`, con nombre `*.test.sql`. Se ejecutan con `pnpm supabase test db` (ver [Supabase en local](#supabase-en-local)).
 
 Vitest no admite Server Components `async`: se prueban con E2E.
@@ -123,7 +124,7 @@ Para ver el último informe de los E2E: `pnpm exec playwright show-report`.
 En cada PR, GitHub Actions ejecuta [`.github/workflows/ci.yml`](.github/workflows/ci.yml) con Node 24. Si falla algún paso, su check aparece en rojo:
 
 - **Lint, tipos y tests:** formato, ESLint, TypeScript y tests unitarios y de componentes. Si falla uno, los demás se ejecutan igualmente para ver todos los errores a la vez.
-- **Build y E2E:** build de producción y tests E2E sobre ese build. Si fallan los E2E, el informe de Playwright se guarda 7 días y se puede descargar desde la ejecución, en **Artifacts**.
+- **Build y E2E:** arranca Supabase local (solo base de datos, Auth y API) con las migraciones y el seed, y ejecuta el build de producción y los tests E2E sobre ese build. Si fallan los E2E, el informe de Playwright se guarda 7 días y se puede descargar desde la ejecución, en **Artifacts**.
 - **Escaneo de secretos:** [gitleaks](https://github.com/gitleaks/gitleaks) revisa todo el historial de Git. Si encuentra una clave, el check falla y muestra el archivo y el commit (con el valor oculto).
 
 [Dependabot](.github/dependabot.yml) abre los lunes PRs con las actualizaciones de dependencias y de acciones. Agrupa las versiones menores y los parches, y espera 7 días desde que sale una versión antes de proponerla.
