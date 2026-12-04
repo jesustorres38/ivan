@@ -96,6 +96,48 @@ test("edita el cliente", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("archiva el cliente y lo reactiva", async ({ page }) => {
+  const href = await page
+    .getByRole("listitem")
+    .filter({ hasText: name })
+    .getByRole("link", { name, exact: true })
+    .getAttribute("href");
+  await page.goto(`${href}/edit`);
+
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
+
+  await page.getByRole("button", { name: "Archivar" }).click();
+
+  // Vuelve a la lista con el filtro de archivados, donde ha quedado el cliente
+  await expect(page).toHaveURL(/\/clients\?status=archived$/);
+  await expect(
+    page.getByRole("button", { name: /^Archivados/ }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("listitem").filter({ hasText: name }),
+  ).toBeVisible();
+
+  // Por defecto ya no aparece
+  await page.getByRole("button", { name: /^Activos/ }).click();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: name }),
+  ).toHaveCount(0);
+
+  await page.goto(`${href}/edit`);
+  await page.getByRole("button", { name: "Reactivar" }).click();
+
+  await expect(page).toHaveURL(/\/clients$/);
+  await expect(
+    page
+      .getByRole("listitem")
+      .filter({ hasText: name })
+      .getByText("Avanzado · Sin sesiones"),
+  ).toBeVisible();
+});
+
 test("un cliente de otro entrenador no se puede editar", async ({ page }) => {
   // Tomás es cliente de Leo. La página se envía en streaming, así que el código HTTP ya ha salido
   // como 200 cuando se llega a notFound(): se comprueba lo que se ve.
