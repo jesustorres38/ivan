@@ -27,5 +27,14 @@
     "trainer": "Your clients",
     "client": "Your training",
     "comingSoon": "You are signed in. This screen is coming in a future release."
+  },
+  "SignOut": {
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "signOutEverywhere": "Sign out of all devices",
+    "signOutEverywhereHelp": "If you have lost your phone or signed in on someone else's device. You will also need to sign in again here.",
+    "errors": {
+      "unexpected": "Could not sign out of all devices. Please try again in a few minutes."
+    }
   }
 }
