@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { isPublicPath, loginPath } from "@/lib/auth/routes";
+
 import { getSupabaseEnv, supabaseCookieOptions } from "./config";
 import type { Database } from "./database.types";
 
@@ -8,7 +10,7 @@ import type { Database } from "./database.types";
  * Renueva la sesión de Supabase en cada petición y escribe los tokens nuevos en cookies httpOnly.
  *
  * Mientras el usuario abra la app de vez en cuando, el token de refresco se va renovando y no hay
- * que volver a iniciar sesión. La protección de rutas por rol llega con F2-09 (#36).
+ * que volver a iniciar sesión. Además, manda al login a quien abre una ruta protegida sin sesión.
  */
 export async function updateSession(request: NextRequest) {
   const { url, publishableKey } = getSupabaseEnv();
@@ -40,7 +42,21 @@ export async function updateSession(request: NextRequest) {
 
   // No pongas código entre createServerClient y getClaims: getClaims valida el token y, si ha
   // caducado, lo renueva y llama a setAll.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const hasSession = Boolean(data?.claims.sub);
+
+  // Comprobación rápida, solo con el token: sin sesión, al login. El rol se comprueba en el
+  // layout de cada zona (requireRole), que sí consulta la base de datos.
+  if (!hasSession && !isPublicPath(request.nextUrl.pathname)) {
+    const redirect = NextResponse.redirect(new URL(loginPath, request.url));
+    // Conserva lo que haya escrito setAll (p. ej. el borrado de una sesión caducada).
+    for (const cookie of response.cookies.getAll()) {
+      redirect.cookies.set(cookie);
+    }
+    const cacheControl = response.headers.get("cache-control");
+    if (cacheControl) redirect.headers.set("cache-control", cacheControl);
+    return redirect;
+  }
 
   return response;
 }
