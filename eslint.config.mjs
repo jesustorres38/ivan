@@ -28,7 +28,7 @@ const eslintConfig = defineConfig([
               name: "@supabase/supabase-js",
               importNames: ["createClient"],
               message:
-                "Usa createClient de @/lib/supabase/server: así la sesión va en cookies httpOnly.",
+                "Usa createClient de @/lib/supabase/server (la sesión va en cookies httpOnly) o, para operaciones de administración, createAdminClient de @/lib/supabase/admin.",
             },
           ],
         },
