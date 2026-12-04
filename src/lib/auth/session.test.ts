@@ -8,11 +8,12 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: async () => {} }));
 
 const getClaims = vi.fn();
+const getUser = vi.fn();
 const maybeSingle = vi.fn();
 
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
-    auth: { getClaims },
+    auth: { getClaims, getUser },
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle }) }) }),
   }),
 }));
@@ -28,6 +29,7 @@ const roles: UserRole[] = ["admin", "trainer", "client"];
 
 function signedInAs(role: UserRole) {
   getClaims.mockResolvedValue({ data: { claims: { sub: "user-id" } } });
+  getUser.mockResolvedValue({ data: { user: { id: "user-id" } } });
   maybeSingle.mockResolvedValue({
     data: { id: "user-id", role, display_name: "Nombre" },
   });
@@ -68,8 +70,19 @@ describe("requireRole", () => {
     });
 
     it("manda al login a una cuenta sin perfil", async () => {
-      getClaims.mockResolvedValue({ data: { claims: { sub: "user-id" } } });
+      signedInAs(zone);
       maybeSingle.mockResolvedValue({ data: null });
+
+      await expect(requireRole(zone)).rejects.toThrow("REDIRECT:/login");
+    });
+
+    it("manda al login si la sesión se cerró desde otro dispositivo", async () => {
+      // El token sigue siendo válido (getClaims), pero el servidor de Auth ya no conoce la sesión
+      signedInAs(zone);
+      getUser.mockResolvedValue({
+        data: { user: null },
+        error: { status: 403, code: "session_not_found" },
+      });
 
       await expect(requireRole(zone)).rejects.toThrow("REDIRECT:/login");
     });
