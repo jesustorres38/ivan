@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { saveClientAction } from "./actions";
+import { saveClientAction, setClientStatusAction } from "./actions";
 
 const requireRole = vi.fn();
 vi.mock("@/lib/auth/session", () => ({
@@ -9,8 +9,10 @@ vi.mock("@/lib/auth/session", () => ({
 }));
 
 const saveClient = vi.fn();
+const setClientStatus = vi.fn();
 vi.mock("@/lib/clients/save", () => ({
   saveClient: (...args: unknown[]) => saveClient(...args),
+  setClientStatus: (...args: unknown[]) => setClientStatus(...args),
 }));
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }));
@@ -41,6 +43,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   requireRole.mockResolvedValue({ id: "trainer-1", role: "trainer" });
   saveClient.mockResolvedValue({ ok: true, id: CLIENT_ID });
+  setClientStatus.mockResolvedValue({ ok: true });
 });
 
 describe("saveClientAction", () => {
@@ -89,5 +92,52 @@ describe("saveClientAction", () => {
       error: "notFound",
     });
     expect(saveClient).not.toHaveBeenCalled();
+  });
+});
+
+describe("setClientStatusAction", () => {
+  it("solo la puede usar un entrenador", async () => {
+    requireRole.mockRejectedValue(new Error("REDIRECT:/home"));
+
+    await expect(setClientStatusAction(CLIENT_ID, "archived")).rejects.toThrow(
+      "REDIRECT",
+    );
+    expect(setClientStatus).not.toHaveBeenCalled();
+  });
+
+  it("al archivar vuelve a la lista con el filtro de archivados", async () => {
+    await expect(setClientStatusAction(CLIENT_ID, "archived")).rejects.toThrow(
+      "REDIRECT:/clients?status=archived",
+    );
+    expect(setClientStatus).toHaveBeenCalledWith(
+      {},
+      "trainer-1",
+      CLIENT_ID,
+      "archived",
+    );
+  });
+
+  it("al reactivar vuelve a la lista de activos", async () => {
+    await expect(setClientStatusAction(CLIENT_ID, "active")).rejects.toThrow(
+      /REDIRECT:\/clients$/,
+    );
+  });
+
+  it("rechaza un id o un estado que no son válidos", async () => {
+    await expect(setClientStatusAction("../otro", "archived")).resolves.toEqual(
+      { error: "notFound" },
+    );
+    await expect(
+      setClientStatusAction(CLIENT_ID, "deleted" as "active"),
+    ).resolves.toEqual({ error: "notFound" });
+    expect(setClientStatus).not.toHaveBeenCalled();
+  });
+
+  it("muestra el error si no se ha podido guardar", async () => {
+    setClientStatus.mockResolvedValue({ ok: false, error: "unexpected" });
+
+    await expect(setClientStatusAction(CLIENT_ID, "archived")).resolves.toEqual(
+      { error: "unexpected" },
+    );
   });
 });

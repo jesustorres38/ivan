@@ -4,7 +4,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireRole } from "@/lib/auth/session";
-import { saveClient } from "@/lib/clients/save";
+import {
+  saveClient,
+  setClientStatus,
+  type ClientStatus,
+} from "@/lib/clients/save";
 import {
   clientFieldErrors,
   clientSchema,
@@ -57,4 +61,37 @@ export async function saveClientAction(
 
   // El detalle del cliente llega con F3-04 (#47); de momento se vuelve a la lista
   redirect(clientsPath);
+}
+
+export type ClientStatusState = { error?: "notFound" | "unexpected" };
+
+/**
+ * Archiva o reactiva un cliente y vuelve a la lista, con el filtro donde ha quedado. No se pide
+ * confirmación: no se pierde nada y se deshace con un toque.
+ */
+export async function setClientStatusAction(
+  clientId: string,
+  status: ClientStatus,
+): Promise<ClientStatusState> {
+  const trainer = await requireRole("trainer");
+
+  // Los argumentos enlazados llegan del navegador
+  if (
+    !z.uuid().safeParse(clientId).success ||
+    (status !== "active" && status !== "archived")
+  ) {
+    return { error: "notFound" };
+  }
+
+  const result = await setClientStatus(
+    await createClient(),
+    trainer.id,
+    clientId,
+    status,
+  );
+  if (!result.ok) return { error: result.error };
+
+  redirect(
+    status === "archived" ? `${clientsPath}?status=archived` : clientsPath,
+  );
 }
