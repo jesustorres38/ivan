@@ -123,6 +123,46 @@
       "unexpected": "No se ha podido guardar. Inténtalo de nuevo en unos minutos."
     }
   },
+  "SessionType": {
+    "technique": "Técnica",
+    "sparring": "Sparring",
+    "physical": "Físico",
+    "bag_mitts": "Saco / manoplas",
+    "other": "Otro"
+  },
+  "ClientDetail": {
+    "back": "Volver a clientes",
+    "edit": "Editar perfil",
+    "addSession": "Sesión",
+    "addSessionLabel": "Nueva sesión",
+    "archived": "Archivado",
+    "startDate": "Alta: {date}",
+    "goal": "Objetivo general",
+    "access": {
+      "label": "Acceso del cliente",
+      "active": "Con acceso",
+      "pending": "Invitación pendiente",
+      "expired": "Invitación caducada",
+      "none": "Sin acceso"
+    },
+    "tabs": {
+      "label": "Historial y notas",
+      "history": "Historial ({count})",
+      "notes": "Notas ({count})"
+    },
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "session": {
+      "duration": "{minutes} min",
+      "intensity": "Int. {value}/10"
+    },
+    "showingLatest": "Se muestran las {shown} sesiones más recientes de {count}.",
+    "noteFromSession": "Sesión del {date}",
+    "empty": {
+      "history": "Todavía no hay sesiones. Registra la primera con el botón «Sesión».",
+      "notes": "Todavía no hay notas."
+    }
+  },
   "AccessLink": {
     "pageTitle": "Crear contraseña",
     "account": "Tu cuenta",

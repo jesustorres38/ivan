@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireRole } from "@/lib/auth/session";
 import { getClientForEdit } from "@/lib/clients/save";
 import { createClient } from "@/lib/supabase/server";
+import { clientPath } from "@/lib/trainer/routes";
 
 import { saveClientAction, setClientStatusAction } from "../../actions";
 import { ClientForm } from "../../client-form";
@@ -36,6 +37,7 @@ export default async function EditClientPage({
     <ClientForm
       mode="edit"
       action={saveClientAction.bind(null, client.id)}
+      closeHref={clientPath(client.id)}
       defaultValues={{
         name: client.name,
         email: client.email ?? "",
