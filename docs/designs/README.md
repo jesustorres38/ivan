@@ -31,3 +31,8 @@ Se aplican al construir cada pantalla:
 - **06 · Nueva sesión:** la barra fija de "Guardar sesión" tapa el último campo. Hay que dejar espacio debajo del formulario.
 - **03 · Aceptar invitación:** el saludo es "Hola, {nombre}" en vez de "Bienvenido, {nombre}", porque no sabemos el género de cada persona. El texto de debajo cambia según la cuenta: el alta de un entrenador ([#40](https://github.com/jesustorres38/ivan/issues/40)) no menciona a ningún entrenador; el de un cliente llega con [#60](https://github.com/jesustorres38/ivan/issues/60).
 - **02 · Restablecer contraseña:** el texto avisa de que se cerrará la sesión en los demás dispositivos, que es lo que ocurre al guardar.
+- **13 · Administración** ([#41](https://github.com/jesustorres38/ivan/issues/41)):
+  - "Copiar invitación" pasa a ser **"Nuevo enlace de alta"**: solo se guarda el hash del token, así que un enlace no se puede volver a ver. Al generar uno nuevo, el anterior deja de valer.
+  - El enlace generado aparece debajo, con los botones **Copiar** y **Compartir por WhatsApp**, y el mensaje va en el idioma del entrenador.
+  - Hay un tercer estado, **"Invitación caducada"**, para quien no usó su enlace a tiempo.
+  - En el móvil, la tabla pasa a una lista: nombre y estado arriba, el correo debajo y el botón a todo el ancho.
