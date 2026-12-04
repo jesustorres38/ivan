@@ -23,9 +23,11 @@
     }
   },
   "Placeholder": {
-    "trainer": "Tus clientes",
     "client": "Tus entrenamientos",
-    "comingSoon": "Has iniciado sesión. Esta pantalla llega en una próxima versión."
+    "settings": "Ajustes",
+    "comingSoon": "Has iniciado sesión. Esta pantalla llega en una próxima versión.",
+    "settingsSoon": "Pronto podrás cambiar aquí el idioma y la contraseña.",
+    "back": "Volver"
   },
   "SignOut": {
     "signOut": "Cerrar sesión",
@@ -34,6 +36,41 @@
     "signOutEverywhereHelp": "Si has perdido el móvil o has entrado desde un dispositivo ajeno. Tendrás que volver a entrar también aquí.",
     "errors": {
       "unexpected": "No se ha podido cerrar la sesión en todos los dispositivos. Inténtalo de nuevo en unos minutos."
+    }
+  },
+  "ClientLevel": {
+    "beginner": "Principiante",
+    "intermediate": "Intermedio",
+    "advanced": "Avanzado"
+  },
+  "Clients": {
+    "title": "Clientes",
+    "newClient": "Nuevo cliente",
+    "settings": "Ajustes",
+    "search": "Buscar clientes por nombre",
+    "searchPlaceholder": "Buscar por nombre…",
+    "filter": "Mostrar clientes",
+    "status": {
+      "active": "Activos ({count})",
+      "archived": "Archivados ({count})"
+    },
+    "results": "{count, plural, =0 {Ningún cliente encontrado} one {# cliente encontrado} other {# clientes encontrados}}",
+    "noMatches": "Ningún cliente coincide con «{query}».",
+    "noClients": {
+      "active": "No tienes clientes activos.",
+      "archived": "No tienes clientes archivados. Cuando archives a alguien, aparecerá aquí con su historial."
+    },
+    "empty": {
+      "title": "Todavía no tienes clientes",
+      "description": "Da de alta al primero para empezar a registrar sus sesiones."
+    },
+    "addSession": "Sesión",
+    "addSessionFor": "Nueva sesión de {name}",
+    "lastSession": {
+      "on": "Última: {when}",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "none": "Sin sesiones"
     }
   },
   "AccessLink": {

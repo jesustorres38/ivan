@@ -17,6 +17,10 @@ async function logIn(page: Page, email: string, password: string) {
 }
 
 async function logOut(page: Page) {
+  // El entrenador cierra sesión desde Ajustes, con el engranaje de la lista de clientes
+  if (new URL(page.url()).pathname === "/clients") {
+    await page.getByRole("link", { name: "Ajustes" }).click();
+  }
   await page
     .getByRole("button", { name: "Cerrar sesión", exact: true })
     .click();
@@ -81,7 +85,10 @@ test.describe("alta de entrenador, login y logout", () => {
 
       await expect(page).toHaveURL(/\/clients$/);
       await expect(
-        page.getByRole("heading", { level: 1, name: "Tus clientes" }),
+        page.getByRole("heading", { level: 1, name: "Clientes" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Todavía no tienes clientes" }),
       ).toBeVisible();
     });
 

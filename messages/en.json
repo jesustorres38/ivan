@@ -23,9 +23,11 @@
     }
   },
   "Placeholder": {
-    "trainer": "Your clients",
     "client": "Your training",
-    "comingSoon": "You are signed in. This screen is coming in a future release."
+    "settings": "Settings",
+    "comingSoon": "You are signed in. This screen is coming in a future release.",
+    "settingsSoon": "Soon you'll be able to change your language and password here.",
+    "back": "Back"
   },
   "SignOut": {
     "signOut": "Sign out",
@@ -34,6 +36,41 @@
     "signOutEverywhereHelp": "If you have lost your phone or signed in on someone else's device. You will also need to sign in again here.",
     "errors": {
       "unexpected": "Could not sign out of all devices. Please try again in a few minutes."
+    }
+  },
+  "ClientLevel": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "Clients": {
+    "title": "Clients",
+    "newClient": "New client",
+    "settings": "Settings",
+    "search": "Search clients by name",
+    "searchPlaceholder": "Search by name…",
+    "filter": "Show clients",
+    "status": {
+      "active": "Active ({count})",
+      "archived": "Archived ({count})"
+    },
+    "results": "{count, plural, =0 {No clients found} one {# client found} other {# clients found}}",
+    "noMatches": "No clients match “{query}”.",
+    "noClients": {
+      "active": "You have no active clients.",
+      "archived": "You have no archived clients. When you archive someone, they'll appear here with their history."
+    },
+    "empty": {
+      "title": "You don't have any clients yet",
+      "description": "Add your first one to start logging their sessions."
+    },
+    "addSession": "Session",
+    "addSessionFor": "New session for {name}",
+    "lastSession": {
+      "on": "Last: {when}",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "none": "No sessions yet"
     }
   },
   "AccessLink": {
