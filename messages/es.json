@@ -73,6 +73,39 @@
       "none": "Sin sesiones"
     }
   },
+  "ClientForm": {
+    "title": {
+      "create": "Nuevo cliente",
+      "edit": "Editar cliente"
+    },
+    "close": "Cerrar sin guardar",
+    "name": "Nombre completo",
+    "namePlaceholder": "Ej. Elena Morales",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "elena@correo.es",
+    "emailHint": "Necesario solo si el cliente consultará su historial",
+    "optional": "Opcional",
+    "level": "Nivel",
+    "levels": {
+      "beginner": "Principiante",
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado"
+    },
+    "goal": "Objetivo general",
+    "goalPlaceholder": "Ej. Aprender guardia básica, coordinación de pies y resistencia…",
+    "save": "Guardar cliente",
+    "saving": "Guardando…",
+    "errors": {
+      "nameRequired": "Escribe el nombre del cliente.",
+      "nameTooLong": "El nombre es demasiado largo (máximo 100 caracteres).",
+      "emailInvalid": "Revisa el correo electrónico.",
+      "emailTaken": "Ya tienes un cliente con este correo electrónico.",
+      "levelInvalid": "Elige un nivel.",
+      "goalTooLong": "El objetivo es demasiado largo (máximo 500 caracteres).",
+      "notFound": "Este cliente ya no existe.",
+      "unexpected": "No se ha podido guardar. Inténtalo de nuevo en unos minutos."
+    }
+  },
   "AccessLink": {
     "pageTitle": "Crear contraseña",
     "account": "Tu cuenta",

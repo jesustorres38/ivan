@@ -73,6 +73,39 @@
       "none": "No sessions yet"
     }
   },
+  "ClientForm": {
+    "title": {
+      "create": "New client",
+      "edit": "Edit client"
+    },
+    "close": "Close without saving",
+    "name": "Full name",
+    "namePlaceholder": "E.g. Elena Morales",
+    "email": "Email",
+    "emailPlaceholder": "elena@email.com",
+    "emailHint": "Only needed if the client will view their history",
+    "optional": "Optional",
+    "level": "Level",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "goal": "Overall goal",
+    "goalPlaceholder": "E.g. Learn a basic guard, footwork and stamina…",
+    "save": "Save client",
+    "saving": "Saving…",
+    "errors": {
+      "nameRequired": "Enter the client's name.",
+      "nameTooLong": "The name is too long (100 characters max).",
+      "emailInvalid": "Check the email address.",
+      "emailTaken": "You already have a client with this email.",
+      "levelInvalid": "Choose a level.",
+      "goalTooLong": "The goal is too long (500 characters max).",
+      "notFound": "This client no longer exists.",
+      "unexpected": "Couldn't save. Please try again in a few minutes."
+    }
+  },
   "AccessLink": {
     "pageTitle": "Create password",
     "account": "Your account",
