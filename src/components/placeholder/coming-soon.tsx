@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { SignOutButtons } from "@/components/auth/sign-out-buttons";
 
-type Props = { titleKey: "admin" | "trainer" | "client" };
+type Props = { titleKey: "trainer" | "client" };
 
 /**
  * Pantalla provisional de inicio de cada rol, hasta que lleguen las de verdad (fases 3 y 4).
