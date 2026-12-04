@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // Estas pruebas no necesitan Supabase: sin sesión no se le hace ninguna llamada.
-// El recorrido completo (login de verdad y redirección por rol) llega con F2-14 (#42).
+// El login de verdad, el logout y la redirección por rol están en auth-flow.spec.ts.
 
 test("sin sesión, la raíz lleva al login", async ({ page }) => {
   await page.goto("/");
