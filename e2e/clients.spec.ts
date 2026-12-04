@@ -14,8 +14,13 @@ test.beforeEach(async ({ page }) => {
   await expect(page).toHaveURL(/\/clients$/);
 });
 
+// Sin los clientes que crea client-form.spec.ts, que corre a la vez
 const clientNames = (page: import("@playwright/test").Page) =>
-  page.getByRole("listitem").getByRole("link").filter({ hasNotText: "Sesión" });
+  page
+    .getByRole("listitem")
+    .filter({ hasNotText: "E2E" })
+    .getByRole("link")
+    .filter({ hasNotText: "Sesión" });
 
 test("el entrenador ve sus clientes activos, busca y cambia a los archivados", async ({
   page,

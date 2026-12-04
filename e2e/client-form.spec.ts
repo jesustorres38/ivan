@@ -32,7 +32,9 @@ test.afterAll(async () => {
 
 test.describe.configure({ mode: "serial" });
 
-test("el entrenador crea un cliente y lo ve en la lista", async ({ page }) => {
+test("el entrenador crea un cliente y lo ve en su detalle y en la lista", async ({
+  page,
+}) => {
   await page.getByRole("link", { name: "Nuevo cliente" }).click();
   await expect(page).toHaveURL(/\/clients\/new$/);
   await expect(
@@ -49,7 +51,13 @@ test("el entrenador crea un cliente y lo ve en la lista", async ({ page }) => {
   await page.getByLabel("Objetivo general").fill("Mejorar la guardia");
   await page.getByRole("button", { name: "Guardar cliente" }).click();
 
-  await expect(page).toHaveURL(/\/clients$/);
+  // Lleva a su detalle, listo para registrar la primera sesión
+  await expect(page).toHaveURL(/\/clients\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await expect(page.getByText("Mejorar la guardia")).toBeVisible();
+  await expect(page.getByText(/^Todavía no hay sesiones/)).toBeVisible();
+
+  await page.getByRole("link", { name: "Volver a clientes" }).click();
   const row = page.getByRole("listitem").filter({ hasText: name });
   await expect(row.getByText("Intermedio · Sin sesiones")).toBeVisible();
 });
@@ -69,14 +77,13 @@ test("no deja repetir el email de otro cliente suyo", async ({ page }) => {
   );
 });
 
-test("edita el cliente", async ({ page }) => {
-  // El detalle llega con F3-04 (#47): de momento se entra a editar por la URL
-  const href = await page
+test("edita el cliente desde su detalle", async ({ page }) => {
+  await page
     .getByRole("listitem")
     .filter({ hasText: name })
     .getByRole("link", { name, exact: true })
-    .getAttribute("href");
-  await page.goto(`${href}/edit`);
+    .click();
+  await page.getByRole("link", { name: "Editar perfil" }).click();
 
   await expect(
     page.getByRole("heading", { level: 1, name: "Editar cliente" }),
@@ -87,12 +94,10 @@ test("edita el cliente", async ({ page }) => {
   await page.getByText("Avanzado", { exact: true }).click();
   await page.getByRole("button", { name: "Guardar cliente" }).click();
 
-  await expect(page).toHaveURL(/\/clients$/);
+  // Vuelve al detalle, ya con el cambio
+  await expect(page).toHaveURL(/\/clients\/[0-9a-f-]{36}$/);
   await expect(
-    page
-      .getByRole("listitem")
-      .filter({ hasText: name })
-      .getByText("Avanzado · Sin sesiones"),
+    page.getByRole("region", { name }).getByText("Avanzado", { exact: true }),
   ).toBeVisible();
 });
 

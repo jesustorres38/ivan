@@ -44,4 +44,11 @@ Se aplican al construir cada pantalla:
 - **09 · Crear / editar cliente** ([#45](https://github.com/jesustorres38/ivan/issues/45)):
   - El bloque **"Archivar cliente"** solo tiene sentido al editar y llega con [#46](https://github.com/jesustorres38/ivan/issues/46).
   - El **objetivo general** también lleva la marca "Opcional", igual que el correo.
-  - Al guardar se vuelve a la lista de clientes. Cuando exista el detalle del cliente ([#47](https://github.com/jesustorres38/ivan/issues/47)), la edición volverá allí.
+  - Al guardar, tanto al crear como al editar, se va al detalle del cliente ([#47](https://github.com/jesustorres38/ivan/issues/47)). La X de cerrar sin guardar vuelve a la lista al crear y al detalle al editar.
+- **05 · Detalle del cliente** ([#47](https://github.com/jesustorres38/ivan/issues/47)):
+  - El estado del acceso va al pie de la tarjeta del perfil también en el móvil, como en escritorio. Tiene cuatro estados: **Con acceso**, **Invitación pendiente**, **Invitación caducada** y **Sin acceso**. "Gestionar enlace" llega con la fase 4 ([#58](https://github.com/jesustorres38/ivan/issues/58), [#59](https://github.com/jesustorres38/ivan/issues/59)).
+  - Un cliente archivado lleva la etiqueta **Archivado** y no tiene el botón "+ Sesión".
+  - Las tarjetas del historial muestran el objetivo de la sesión (o, si no tiene, lo que salió bien o lo que mejorar). Se ven las 20 más recientes; "ver más" llega con [#51](https://github.com/jesustorres38/ivan/issues/51).
+  - En **Notas**, las notas de una sesión llevan "Sesión del {fecha}"; las generales, solo su fecha.
+  - Hay estados vacíos que el diseño no tiene: sin sesiones y sin notas.
+  - La pestaña elegida queda en la URL (`?tab=notes`), para volver a ella al ir atrás.

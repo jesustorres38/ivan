@@ -16,7 +16,7 @@ import {
   type ClientFieldError,
 } from "@/lib/clients/schema";
 import { createClient } from "@/lib/supabase/server";
-import { clientsPath } from "@/lib/trainer/routes";
+import { clientPath, clientsPath } from "@/lib/trainer/routes";
 
 export type ClientFormState = {
   fieldErrors?: Partial<Record<ClientField, ClientFieldError>>;
@@ -59,8 +59,7 @@ export async function saveClientAction(
       : { error: result.error };
   }
 
-  // El detalle del cliente llega con F3-04 (#47); de momento se vuelve a la lista
-  redirect(clientsPath);
+  redirect(clientPath(result.id));
 }
 
 export type ClientStatusState = { error?: "notFound" | "unexpected" };

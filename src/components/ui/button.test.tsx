@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 describe("Button", () => {
   it("calls onClick when pressed", async () => {
@@ -30,5 +30,13 @@ describe("Button", () => {
 
     expect(button).toBeDisabled();
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("buttonVariants fusiona las clases, para usarlo en enlaces", () => {
+    const classes = buttonVariants({ variant: "outline" }).split(" ");
+
+    // Sin fusionar, border-transparent dejaría el enlace sin borde
+    expect(classes).toContain("border-input");
+    expect(classes).not.toContain("border-transparent");
   });
 });

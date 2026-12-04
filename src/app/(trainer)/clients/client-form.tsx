@@ -39,6 +39,8 @@ type Props = {
     state: ClientFormState,
     formData: FormData,
   ) => Promise<ClientFormState>;
+  /** Adónde lleva la X de cerrar sin guardar: la lista al crear, el detalle al editar. */
+  closeHref?: string;
   /** Contenido bajo el formulario, fuera de él (p. ej. archivar, con su propio formulario). */
   children?: ReactNode;
 };
@@ -50,7 +52,13 @@ const initialState: ClientFormState = {};
  * en el navegador con el mismo esquema que la Server Action; sin JavaScript, el formulario se
  * envía igual y valida el servidor. El botón de guardar queda abajo, en la zona del pulgar.
  */
-export function ClientForm({ mode, defaultValues, action, children }: Props) {
+export function ClientForm({
+  mode,
+  defaultValues,
+  action,
+  closeHref = clientsPath,
+  children,
+}: Props) {
   const formId = useId();
   const t = useTranslations("ClientForm");
   const [state, formAction, isPending] = useActionState(action, initialState);
@@ -104,7 +112,7 @@ export function ClientForm({ mode, defaultValues, action, children }: Props) {
       <header className="border-b border-border">
         <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3">
           <Link
-            href={clientsPath}
+            href={closeHref}
             aria-label={t("close")}
             className={buttonVariants({ variant: "outline", size: "icon" })}
           >

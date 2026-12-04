@@ -57,10 +57,10 @@ describe("saveClientAction", () => {
     expect(saveClient).not.toHaveBeenCalled();
   });
 
-  it("crea el cliente con los datos limpios y vuelve a la lista", async () => {
+  it("crea el cliente con los datos limpios y lleva a su detalle", async () => {
     await expect(
       saveClientAction(null, {}, form({ email: " Elena@Correo.es " })),
-    ).rejects.toThrow("REDIRECT:/clients");
+    ).rejects.toThrow(`REDIRECT:/clients/${CLIENT_ID}`);
 
     expect(saveClient).toHaveBeenCalledWith({}, "trainer-1", null, {
       name: "Elena",

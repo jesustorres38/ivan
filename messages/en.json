@@ -123,6 +123,46 @@
       "unexpected": "Couldn't save. Please try again in a few minutes."
     }
   },
+  "SessionType": {
+    "technique": "Technique",
+    "sparring": "Sparring",
+    "physical": "Conditioning",
+    "bag_mitts": "Bag / mitts",
+    "other": "Other"
+  },
+  "ClientDetail": {
+    "back": "Back to clients",
+    "edit": "Edit profile",
+    "addSession": "Session",
+    "addSessionLabel": "New session",
+    "archived": "Archived",
+    "startDate": "Joined: {date}",
+    "goal": "Overall goal",
+    "access": {
+      "label": "Client access",
+      "active": "Has access",
+      "pending": "Invitation pending",
+      "expired": "Invitation expired",
+      "none": "No access"
+    },
+    "tabs": {
+      "label": "History and notes",
+      "history": "History ({count})",
+      "notes": "Notes ({count})"
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "session": {
+      "duration": "{minutes} min",
+      "intensity": "Int. {value}/10"
+    },
+    "showingLatest": "Showing the {shown} most recent of {count} sessions.",
+    "noteFromSession": "Session on {date}",
+    "empty": {
+      "history": "No sessions yet. Log the first one with the “Session” button.",
+      "notes": "No notes yet."
+    }
+  },
   "AccessLink": {
     "pageTitle": "Create password",
     "account": "Your account",
