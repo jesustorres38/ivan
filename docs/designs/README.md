@@ -56,7 +56,7 @@ Se aplican al construir cada pantalla:
 - **05 · Detalle del cliente** ([#47](https://github.com/jesustorres38/ivan/issues/47)):
   - El estado del acceso va al pie de la tarjeta del perfil también en el móvil, como en escritorio. Tiene cuatro estados: **Con acceso**, **Invitación pendiente**, **Invitación caducada** y **Sin acceso**. "Gestionar enlace" llega con la fase 4 ([#58](https://github.com/jesustorres38/ivan/issues/58), [#59](https://github.com/jesustorres38/ivan/issues/59)).
   - Un cliente archivado lleva la etiqueta **Archivado** y no tiene el botón "+ Sesión".
-  - Las tarjetas del historial muestran el objetivo de la sesión (o, si no tiene, lo que salió bien o lo que mejorar). Se ven las 20 más recientes; "ver más" llega con [#51](https://github.com/jesustorres38/ivan/issues/51).
+  - Las tarjetas del historial muestran el objetivo de la sesión (o, si no tiene, lo que salió bien o lo que mejorar). Se ven las 20 más recientes y "Ver 20 más" trae las siguientes ([#51](https://github.com/jesustorres38/ivan/issues/51)): es un enlace (`?sessions=40`), así que funciona sin JavaScript y "atrás" vuelve a la página anterior; el foco pasa a la primera sesión nueva.
   - En **Notas**, las notas de una sesión llevan "Sesión del {fecha}"; las generales, solo su fecha.
   - Hay estados vacíos que el diseño no tiene: sin sesiones y sin notas.
   - La pestaña elegida queda en la URL (`?tab=notes`), para volver a ella al ir atrás.
