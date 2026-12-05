@@ -150,6 +150,7 @@ export function ClientForm({
                 placeholder={t("namePlaceholder")}
                 aria-invalid={errors.name ? true : undefined}
                 aria-describedby={describedBy("name")}
+                defaultValue={defaultValues.name}
                 {...register("name")}
               />
               {fieldError("name")}
@@ -172,6 +173,7 @@ export function ClientForm({
                 placeholder={t("emailPlaceholder")}
                 aria-invalid={errors.email ? true : undefined}
                 aria-describedby={describedBy("email", "email-hint")}
+                defaultValue={defaultValues.email}
                 {...register("email")}
               />
               <p
@@ -201,6 +203,7 @@ export function ClientForm({
                       type="radio"
                       value={level}
                       className="sr-only"
+                      defaultChecked={defaultValues.level === level}
                       {...register("level")}
                     />
                     {t(`levels.${level}`)}
@@ -224,6 +227,7 @@ export function ClientForm({
                 placeholder={t("goalPlaceholder")}
                 aria-invalid={errors.goal ? true : undefined}
                 aria-describedby={describedBy("goal")}
+                defaultValue={defaultValues.goal}
                 {...register("goal")}
               />
               {fieldError("goal")}
