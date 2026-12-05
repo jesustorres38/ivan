@@ -189,6 +189,9 @@
     "optional": "Optional",
     "save": "Save session",
     "saving": "Saving…",
+    "draftSaved": "Draft saved",
+    "draftRestored": "We've restored what you hadn't saved yet.",
+    "draftDiscard": "Discard",
     "errors": {
       "dateInvalid": "Check the date.",
       "dateInFuture": "The date can't be later than today.",

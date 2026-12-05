@@ -35,7 +35,8 @@ Se aplican al construir cada pantalla:
   - La **intensidad** se quita tocando otra vez la marcada. El tipo de sesión no viene marcado: hay que elegirlo.
   - Los tres textos llevan la marca "Opcional".
   - Al guardar se vuelve a donde se abrió: a la lista, con el aviso "Sesión de {nombre} guardada", o al detalle del cliente, con la sesión arriba del historial.
-  - "Añadir nota" llega con [#54](https://github.com/jesustorres38/ivan/issues/54), y el borrador ("Borrador guardado") con [#50](https://github.com/jesustorres38/ivan/issues/50). La etiqueta "Rápida" no se usa.
+  - "Añadir nota" llega con [#54](https://github.com/jesustorres38/ivan/issues/54). La etiqueta "Rápida" no se usa.
+  - **Borrador** ([#50](https://github.com/jesustorres38/ivan/issues/50)): lo escrito se guarda en el dispositivo y bajo el nombre aparece "Borrador guardado" (sin la fecha, que ya es un campo). Al volver al formulario sin haber guardado, un aviso que no está en el diseño ("Hemos recuperado lo que no llegaste a guardar", con "Descartar") explica por qué ya hay cosas escritas. "Cerrar sin guardar" borra el borrador; al guardar se descarta la próxima vez que se abre el formulario de ese cliente.
 - **03 · Aceptar invitación:** el saludo es "Hola, {nombre}" en vez de "Bienvenido, {nombre}", porque no sabemos el género de cada persona. El texto de debajo cambia según la cuenta: el alta de un entrenador ([#40](https://github.com/jesustorres38/ivan/issues/40)) no menciona a ningún entrenador; el de un cliente llega con [#60](https://github.com/jesustorres38/ivan/issues/60).
 - **02 · Restablecer contraseña:** el texto avisa de que se cerrará la sesión en los demás dispositivos, que es lo que ocurre al guardar.
 - **13 · Administración** ([#41](https://github.com/jesustorres38/ivan/issues/41)):

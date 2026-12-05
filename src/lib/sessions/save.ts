@@ -14,11 +14,13 @@ export type NewSessionContext = {
   status: Enums["client_status"];
   /** Duración de su última sesión, o null si aún no tiene ninguna. */
   lastDurationMin: number | null;
+  /** Id de la última sesión registrada (por creación), o null. Caduca el borrador local al guardar. */
+  newestSessionId: string | null;
 };
 
 /**
- * Lo que necesita el formulario de nueva sesión: el cliente y la duración de su última sesión, en
- * una sola consulta. null si no existe o es de otro entrenador.
+ * Lo que necesita el formulario de nueva sesión: el cliente, la duración de su última sesión y
+ * la última que se registró, en una sola consulta. null si no existe o es de otro entrenador.
  */
 export async function getNewSessionContext(
   supabase: Db,
@@ -27,15 +29,18 @@ export async function getNewSessionContext(
 ): Promise<NewSessionContext | null> {
   const { data, error } = await supabase
     .from("clients")
-    .select("name, status, training_sessions(duration_min)")
+    .select(
+      "name, status, last:training_sessions(duration_min), newest:training_sessions(id)",
+    )
     .eq("id", clientId)
     .eq("trainer_id", trainerId)
-    .order("date", { referencedTable: "training_sessions", ascending: false })
-    .order("created_at", {
-      referencedTable: "training_sessions",
-      ascending: false,
-    })
-    .limit(1, { referencedTable: "training_sessions" })
+    // La última por fecha da la duración; la última creada, si se ha guardado algo desde el borrador
+    .order("date", { referencedTable: "last", ascending: false })
+    .order("created_at", { referencedTable: "last", ascending: false })
+    .limit(1, { referencedTable: "last" })
+    .order("created_at", { referencedTable: "newest", ascending: false })
+    .order("id", { referencedTable: "newest", ascending: false })
+    .limit(1, { referencedTable: "newest" })
     .maybeSingle();
   if (error)
     throw new Error("No se ha podido leer el cliente", { cause: error });
@@ -44,7 +49,8 @@ export async function getNewSessionContext(
   return {
     name: data.name,
     status: data.status,
-    lastDurationMin: data.training_sessions[0]?.duration_min ?? null,
+    lastDurationMin: data.last[0]?.duration_min ?? null,
+    newestSessionId: data.newest[0]?.id ?? null,
   };
 }
 

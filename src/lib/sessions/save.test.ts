@@ -44,12 +44,13 @@ beforeEach(() => {
 });
 
 describe("getNewSessionContext", () => {
-  it("trae el cliente del entrenador con la duración de su última sesión", async () => {
+  it("trae el cliente del entrenador con su última duración y su última sesión creada", async () => {
     result = {
       data: {
         name: "Lucía",
         status: "active",
-        training_sessions: [{ duration_min: 45 }],
+        last: [{ duration_min: 45 }],
+        newest: [{ id: "s9" }],
       },
       error: null,
     };
@@ -58,24 +59,30 @@ describe("getNewSessionContext", () => {
       name: "Lucía",
       status: "active",
       lastDurationMin: 45,
+      newestSessionId: "s9",
     });
     expect(calls).toContainEqual(["eq", "id", "c1"]);
     expect(calls).toContainEqual(["eq", "trainer_id", "t1"]);
     expect(calls).toContainEqual([
       "order",
       "date",
-      { referencedTable: "training_sessions", ascending: false },
+      { referencedTable: "last", ascending: false },
+    ]);
+    expect(calls).toContainEqual([
+      "order",
+      "created_at",
+      { referencedTable: "newest", ascending: false },
     ]);
   });
 
-  it("sin sesiones, la última duración es null", async () => {
+  it("sin sesiones, la última duración y la última sesión son null", async () => {
     result = {
-      data: { name: "Tomás", status: "active", training_sessions: [] },
+      data: { name: "Tomás", status: "active", last: [], newest: [] },
       error: null,
     };
     await expect(
       getNewSessionContext(fakeDb(), "t1", "c1"),
-    ).resolves.toMatchObject({ lastDurationMin: null });
+    ).resolves.toMatchObject({ lastDurationMin: null, newestSessionId: null });
   });
 
   it("devuelve null si no existe o es de otro entrenador", async () => {
