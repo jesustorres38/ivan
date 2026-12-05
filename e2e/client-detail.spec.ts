@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 // Detalle de los clientes de Marta, del seed (supabase/seed.sql). Necesita Supabase local.
 // Lucía: 6 sesiones, 4 notas y cuenta propia. Javier: invitación pendiente. Nora: invitación
-// caducada. Pablo: archivado.
+// caducada. Pablo: archivado, con 45 sesiones.
 
 const lucia = "/clients/b0000000-0000-4000-8000-000000000001";
 
@@ -85,8 +85,55 @@ test("un cliente archivado se ve con su historial, sin botón de sesión", async
 
   await expect(page.getByText("Archivado", { exact: true })).toBeVisible();
   await expect(page.getByText("Sin acceso")).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Historial (2)" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Historial (45)" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Nueva sesión" })).toHaveCount(0);
+});
+
+test("el historial carga 20 sesiones y Ver más trae las siguientes", async ({
+  page,
+}) => {
+  const pablo = "/clients/b0000000-0000-4000-8000-000000000004";
+  await page.goto(pablo);
+  const history = page.getByRole("tabpanel");
+  const sessions = history.getByRole("listitem");
+
+  await expect(sessions).toHaveCount(20);
+  await expect(
+    history.getByText("Se muestran las 20 sesiones más recientes de 45."),
+  ).toBeVisible();
+
+  await history.getByRole("link", { name: "Ver 20 más" }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`${pablo}\\?sessions=40#session-21$`),
+  );
+  await expect(sessions).toHaveCount(40);
+  // Sigue desde la primera sesión nueva
+  await expect(sessions.nth(20)).toBeFocused();
+  await expect(sessions.nth(20)).toBeInViewport();
+
+  await history.getByRole("link", { name: "Ver 5 más" }).click();
+  await expect(sessions).toHaveCount(45);
+  await expect(sessions.nth(40)).toBeFocused();
+  await expect(history.getByRole("link", { name: /^Ver/ })).toHaveCount(0);
+  await expect(history.getByText(/Se muestran/)).toHaveCount(0);
+
+  // De la más reciente a la más antigua
+  await expect(sessions.last()).toContainText("Clase 1");
+  const dates = await history
+    .locator("time")
+    .evaluateAll((times) =>
+      times.map((time) => time.getAttribute("datetime") ?? ""),
+    );
+  expect(dates).toEqual(dates.toSorted().toReversed());
+
+  // Atrás vuelve a 40
+  await page.goBack();
+  await expect(sessions).toHaveCount(40);
+
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
 });
 
 test("un cliente de otro entrenador da 404", async ({ page }) => {
