@@ -12,10 +12,20 @@ export function clientPath(clientId: string) {
   return `/clients/${clientId}`;
 }
 
-/** Nueva sesión de un cliente: F3-05 (#49). */
-export function newSessionPath(clientId: string) {
-  return `/clients/${clientId}/sessions/new`;
+/** De dónde se abre "Nueva sesión": al guardar se vuelve allí. Por defecto, la lista. */
+export type NewSessionOrigin = "list" | "detail";
+
+/** Nueva sesión de un cliente. */
+export function newSessionPath(
+  clientId: string,
+  from: NewSessionOrigin = "list",
+) {
+  const path = `/clients/${clientId}/sessions/new`;
+  return from === "detail" ? `${path}?from=detail` : path;
 }
+
+/** Parámetro de la lista que muestra "Sesión guardada" (lleva el id del cliente). */
+export const sessionSavedParam = "sessionSaved";
 
 /** Editar cliente. */
 export function editClientPath(clientId: string) {

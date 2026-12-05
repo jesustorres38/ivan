@@ -13,10 +13,15 @@ import {
 } from "@/lib/clients/last-session";
 import { listClients } from "@/lib/clients/list";
 import { createClient } from "@/lib/supabase/server";
-import { newClientPath, settingsPath } from "@/lib/trainer/routes";
+import {
+  newClientPath,
+  sessionSavedParam,
+  settingsPath,
+} from "@/lib/trainer/routes";
 import { cn } from "@/lib/utils";
 
 import { ClientList, type ClientListItem } from "./client-list";
+import { SavedNotice } from "./saved-notice";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Clients");
@@ -39,7 +44,12 @@ export default async function ClientsPage({
     listClients(await createClient(), trainer.id),
   ]);
 
-  const { status } = await searchParams;
+  const query = await searchParams;
+  const status = query.status;
+  // Al volver de registrar una sesión: el id llega en la URL, el nombre se toma de la lista
+  const savedFor = clients.find(
+    (client) => client.id === query[sessionSavedParam],
+  );
   const today = todayIn(appTimeZone);
   function lastSessionText(date: string | null) {
     const last = describeLastSession(date, today);
@@ -115,6 +125,12 @@ export default async function ClientsPage({
 
       {/* Abajo queda sitio para la barra fija de "Nuevo cliente" del móvil */}
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 pt-4 pb-28 md:pt-6 md:pb-6">
+        {savedFor ? (
+          <SavedNotice
+            param={sessionSavedParam}
+            message={t("sessionSaved.message", { name: savedFor.name })}
+          />
+        ) : null}
         <ClientList
           clients={items}
           initialStatus={status === "archived" ? "archived" : "active"}

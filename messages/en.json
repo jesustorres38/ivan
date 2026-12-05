@@ -71,6 +71,10 @@
       "today": "Today",
       "yesterday": "Yesterday",
       "none": "No sessions yet"
+    },
+    "sessionSaved": {
+      "message": "Session for {name} saved.",
+      "dismiss": "Dismiss"
     }
   },
   "ClientForm": {
@@ -161,6 +165,39 @@
     "empty": {
       "history": "No sessions yet. Log the first one with the “Session” button.",
       "notes": "No notes yet."
+    }
+  },
+  "SessionForm": {
+    "title": "New session",
+    "titleFor": "New session for {name}",
+    "close": "Close without saving",
+    "date": "Date",
+    "duration": "Duration",
+    "lastDuration": "Last: {minutes} min",
+    "minutes": "{minutes} min",
+    "durationOther": "Other",
+    "durationCustom": "Duration in minutes",
+    "type": "Session type",
+    "intensity": "Intensity",
+    "intensityHint": "Optional (1–10)",
+    "objective": "Session goal",
+    "objectivePlaceholder": "E.g. Lateral movement after jab-cross",
+    "toImprove": "To improve",
+    "toImprovePlaceholder": "E.g. Bring the left hand back to the temple…",
+    "wentWell": "What's going well",
+    "wentWellPlaceholder": "E.g. Good rhythm and distance control…",
+    "optional": "Optional",
+    "save": "Save session",
+    "saving": "Saving…",
+    "errors": {
+      "dateInvalid": "Check the date.",
+      "dateInFuture": "The date can't be later than today.",
+      "durationInvalid": "Enter the duration in minutes (1 to 600).",
+      "typeRequired": "Choose the session type.",
+      "intensityInvalid": "Choose an intensity from 1 to 10.",
+      "textTooLong": "The text is too long (2000 characters max).",
+      "notFound": "This client no longer exists.",
+      "unexpected": "Couldn't save. Please try again in a few minutes."
     }
   },
   "AccessLink": {
