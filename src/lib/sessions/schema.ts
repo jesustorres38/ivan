@@ -1,0 +1,152 @@
+import { z } from "zod";
+
+import type { Database } from "@/lib/supabase/database.types";
+
+export const sessionTypes = [
+  "technique",
+  "sparring",
+  "physical",
+  "bag_mitts",
+  "other",
+] as const satisfies readonly Database["public"]["Enums"]["session_type"][];
+
+/** Duraciones con botón propio. Cualquier otra se escribe en "Otra". */
+export const durationPresets = ["30", "45", "60", "90"] as const;
+export type DurationChoice = (typeof durationPresets)[number] | "other";
+
+/** Duración al abrir el formulario si el cliente aún no tiene sesiones. */
+export const DEFAULT_DURATION_MIN = 60;
+
+export const intensityLevels = [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+] as const;
+
+/** Límites de la tabla `training_sessions`. */
+export const DURATION_MIN = 1;
+export const DURATION_MAX = 600;
+export const SESSION_TEXT_MAX = 2000;
+const EARLIEST_DATE = "2000-01-01";
+
+/** Errores de cada campo. Son códigos: el texto está en los mensajes (SessionForm.errors). */
+export type SessionFieldError =
+  | "dateInvalid"
+  | "dateInFuture"
+  | "durationInvalid"
+  | "typeRequired"
+  | "intensityInvalid"
+  | "textTooLong";
+
+const text = z
+  .string()
+  .trim()
+  .max(SESSION_TEXT_MAX, { error: "textTooLong" satisfies SessionFieldError })
+  .transform((value) => value || null);
+
+function isRealDate(value: string) {
+  // "2026-02-30" pasa la expresión regular pero no es una fecha: Date la movería a marzo
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+/**
+ * Datos del formulario de sesión. El mismo esquema valida en el navegador y en la Server Action.
+ * `today` es la fecha de hoy (YYYY-MM-DD) en la zona del gimnasio: no se aceptan sesiones futuras.
+ */
+export function sessionSchema(today: string) {
+  return z
+    .object({
+      date: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, {
+          error: "dateInvalid" satisfies SessionFieldError,
+        })
+        .refine((value) => isRealDate(value) && value >= EARLIEST_DATE, {
+          error: "dateInvalid" satisfies SessionFieldError,
+        })
+        // Las fechas ISO se comparan bien como texto
+        .refine((value) => value <= today, {
+          error: "dateInFuture" satisfies SessionFieldError,
+        }),
+      duration: z.enum([...durationPresets, "other"], {
+        error: "durationInvalid" satisfies SessionFieldError,
+      }),
+      durationCustom: z.string().trim(),
+      // Empieza vacío (""): hay que elegirlo
+      type: z.string().pipe(
+        z.enum(sessionTypes, {
+          error: "typeRequired" satisfies SessionFieldError,
+        }),
+      ),
+      intensity: z.union([z.literal(""), z.enum(intensityLevels)], {
+        error: "intensityInvalid" satisfies SessionFieldError,
+      }),
+      objective: text,
+      toImprove: text,
+      wentWell: text,
+    })
+    .superRefine((values, ctx) => {
+      if (values.duration !== "other") return;
+      const minutes = Number(values.durationCustom);
+      if (
+        !/^\d+$/.test(values.durationCustom) ||
+        minutes < DURATION_MIN ||
+        minutes > DURATION_MAX
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["durationCustom"],
+          message: "durationInvalid" satisfies SessionFieldError,
+        });
+      }
+    })
+    .transform((values) => ({
+      date: values.date,
+      duration_min: Number(
+        values.duration === "other" ? values.durationCustom : values.duration,
+      ),
+      type: values.type,
+      intensity: values.intensity ? Number(values.intensity) : null,
+      objective: values.objective,
+      to_improve: values.toImprove,
+      went_well: values.wentWell,
+    }));
+}
+
+type SessionSchema = ReturnType<typeof sessionSchema>;
+
+/** Lo que escribe el entrenador. */
+export type SessionFormValues = z.input<SessionSchema>;
+/** Lo que se guarda, ya limpio y con los nombres de las columnas. */
+export type SessionData = z.output<SessionSchema>;
+
+export type SessionField = keyof SessionFormValues;
+
+/** Primer error de cada campo, como códigos. */
+export function sessionFieldErrors(error: z.ZodError) {
+  const errors: Partial<Record<SessionField, SessionFieldError>> = {};
+  for (const issue of error.issues) {
+    const field = issue.path[0] as SessionField;
+    errors[field] ??= issue.message as SessionFieldError;
+  }
+  return errors;
+}
+
+/** Cómo se muestra una duración en el formulario: su botón o "Otra" con los minutos escritos. */
+export function durationChoice(minutes: number): {
+  duration: DurationChoice;
+  durationCustom: string;
+} {
+  const preset = durationPresets.find((value) => Number(value) === minutes);
+  return preset
+    ? { duration: preset, durationCustom: "" }
+    : { duration: "other", durationCustom: String(minutes) };
+}
