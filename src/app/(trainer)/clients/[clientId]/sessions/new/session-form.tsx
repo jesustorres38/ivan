@@ -1,21 +1,29 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { X } from "lucide-react";
+import { History, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
   startTransition,
   useActionState,
+  useCallback,
   useEffect,
   useId,
   useMemo,
+  useState,
 } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  clearSessionDraft,
+  isUntouched,
+  readSessionDraft,
+  writeSessionDraft,
+} from "@/lib/sessions/draft";
 import {
   DURATION_MAX,
   DURATION_MIN,
@@ -41,6 +49,10 @@ type Props = {
   /** Duración de la última sesión, para el "Última: 45 min" junto a Duración. */
   lastDurationMin: number | null;
   closeHref: string;
+  /** Dónde se guarda el borrador local de este cliente (ver lib/sessions/draft). */
+  draftKey: string;
+  /** Última sesión registrada del cliente: si cambia, el borrador ya se guardó y se descarta. */
+  draftBase: string | null;
   action: (
     state: SessionFormState,
     formData: FormData,
@@ -66,6 +78,8 @@ export function SessionForm({
   defaultValues,
   lastDurationMin,
   closeHref,
+  draftKey,
+  draftBase,
   action,
 }: Props) {
   const formId = useId();
@@ -73,12 +87,17 @@ export function SessionForm({
   const tType = useTranslations("SessionType");
   const [state, formAction, isPending] = useActionState(action, initialState);
   const schema = useMemo(() => sessionSchema(today), [today]);
+  const [draftRestored, setDraftRestored] = useState(false);
+  /** Si lo escrito está guardado en el dispositivo, para el "Borrador guardado" de la cabecera. */
+  const [draftSaved, setDraftSaved] = useState(false);
   const {
     register,
     handleSubmit,
     setError,
     setValue,
     getValues,
+    clearErrors,
+    subscribe,
     control,
     formState: { errors },
   } = useForm<SessionFormValues, unknown, SessionData>({
@@ -86,7 +105,60 @@ export function SessionForm({
     defaultValues,
     mode: "onTouched",
   });
-  const duration = useWatch({ control, name: "duration" });
+  /**
+   * Pone estos valores campo a campo. No con reset(): llama a form.reset() del navegador, que
+   * devuelve las radios a la opción con la que se pintó la página.
+   */
+  const fill = useCallback(
+    (values: SessionFormValues) => {
+      for (const [field, value] of Object.entries(values))
+        setValue(field as SessionField, value, { shouldDirty: true });
+    },
+    [setValue],
+  );
+
+  // Las radios marcan como inicial el valor actual: si React reaplicara el de defaultValues tras
+  // recuperar el borrador, volvería a marcar la opción de entonces
+  const [duration, durationCustom, type, intensity] = useWatch({
+    control,
+    name: ["duration", "durationCustom", "type", "intensity"],
+  });
+
+  // Al abrir, recupera lo que se escribió y no se llegó a guardar (cobertura, recarga…)
+  useEffect(() => {
+    const draft = readSessionDraft(draftKey, draftBase);
+    if (!draft || isUntouched(draft, defaultValues)) return;
+    fill(draft);
+    // El borrador solo existe en el navegador: no se puede saber al pintar en el servidor
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraftRestored(true);
+    setDraftSaved(true);
+  }, [draftKey, draftBase, defaultValues, fill]);
+
+  // Mientras se escribe, lo guarda en el dispositivo; si vuelve a estar como al abrir, lo borra
+  useEffect(
+    () =>
+      subscribe({
+        formState: { values: true },
+        callback: ({ values }) => {
+          if (isUntouched(values, defaultValues)) {
+            clearSessionDraft(draftKey);
+            setDraftSaved(false);
+          } else {
+            setDraftSaved(writeSessionDraft(draftKey, draftBase, values));
+          }
+        },
+      }),
+    [subscribe, draftKey, draftBase, defaultValues],
+  );
+
+  function discardDraft() {
+    fill(defaultValues);
+    clearErrors();
+    clearSessionDraft(draftKey);
+    setDraftRestored(false);
+    setDraftSaved(false);
+  }
 
   // Errores que solo sabe el servidor: se muestran en su campo
   useEffect(() => {
@@ -128,22 +200,41 @@ export function SessionForm({
         <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3">
           <Link
             href={closeHref}
+            onClick={() => clearSessionDraft(draftKey)}
             aria-label={t("close")}
             className={buttonVariants({ variant: "outline", size: "icon" })}
           >
             <X aria-hidden="true" className="size-5" />
           </Link>
-          <h1 className="min-w-0 flex-1 truncate font-heading text-headline-md tracking-tight">
-            <span className="sr-only">
-              {t("titleFor", { name: clientName })}
-            </span>
-            <span aria-hidden="true">{clientName}</span>
-          </h1>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h1 className="truncate font-heading text-headline-md tracking-tight">
+              <span className="sr-only">
+                {t("titleFor", { name: clientName })}
+              </span>
+              <span aria-hidden="true">{clientName}</span>
+            </h1>
+            {draftSaved ? (
+              <p className="text-label-sm text-muted-foreground">
+                {t("draftSaved")}
+              </p>
+            ) : null}
+          </div>
         </div>
       </header>
 
       {/* Abajo queda sitio para la barra fija de "Guardar sesión" */}
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pt-4 pb-28">
+        <div role="status">
+          {draftRestored ? (
+            <div className="mb-6 flex items-center gap-3 rounded-lg bg-surface-container-high py-1 pr-1 pl-4">
+              <History aria-hidden="true" className="size-5 shrink-0" />
+              <p className="flex-1 text-label-lg">{t("draftRestored")}</p>
+              <Button variant="ghost" onClick={discardDraft}>
+                {t("draftDiscard")}
+              </Button>
+            </div>
+          ) : null}
+        </div>
         <form
           id={formId}
           action={formAction}
@@ -191,7 +282,7 @@ export function SessionForm({
                   <input
                     type="radio"
                     value={minutes}
-                    defaultChecked={defaultValues.duration === minutes}
+                    defaultChecked={duration === minutes}
                     className="sr-only"
                     {...register("duration")}
                   />
@@ -202,7 +293,7 @@ export function SessionForm({
                 <input
                   type="radio"
                   value="other"
-                  defaultChecked={defaultValues.duration === "other"}
+                  defaultChecked={duration === "other"}
                   className="sr-only"
                   {...register("duration")}
                 />
@@ -219,7 +310,7 @@ export function SessionForm({
                     inputMode="numeric"
                     min={DURATION_MIN}
                     max={DURATION_MAX}
-                    autoFocus={!defaultValues.durationCustom}
+                    autoFocus={!durationCustom}
                     className="h-11 w-24"
                     aria-invalid={errors.durationCustom ? true : undefined}
                     aria-describedby={describedBy("durationCustom")}
@@ -242,16 +333,16 @@ export function SessionForm({
           >
             <legend className="mb-2 text-label-lg">{t("type")}</legend>
             <div className="flex flex-wrap gap-2">
-              {sessionTypes.map((type) => (
-                <label key={type} className={choiceClass}>
+              {sessionTypes.map((option) => (
+                <label key={option} className={choiceClass}>
                   <input
                     type="radio"
-                    value={type}
+                    value={option}
                     className="sr-only"
-                    defaultChecked={defaultValues.type === type}
+                    defaultChecked={type === option}
                     {...register("type")}
                   />
-                  {tType(type)}
+                  {tType(option)}
                 </label>
               ))}
             </div>
@@ -275,7 +366,7 @@ export function SessionForm({
                     type="radio"
                     value={level}
                     className="sr-only"
-                    defaultChecked={defaultValues.intensity === level}
+                    defaultChecked={intensity === level}
                     {...register("intensity")}
                     onClick={() => {
                       // Es opcional: tocar la marcada la quita

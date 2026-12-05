@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { requireRole } from "@/lib/auth/session";
 import { appTimeZone, todayIn } from "@/lib/clients/last-session";
+import { sessionDraftKey } from "@/lib/sessions/draft";
 import { getNewSessionContext } from "@/lib/sessions/save";
 import { DEFAULT_DURATION_MIN, durationChoice } from "@/lib/sessions/schema";
 import { createClient } from "@/lib/supabase/server";
@@ -45,6 +46,8 @@ export default async function NewSessionPage({
       clientName={client.name}
       today={today}
       lastDurationMin={client.lastDurationMin}
+      draftKey={sessionDraftKey(trainer.id, clientId)}
+      draftBase={client.newestSessionId}
       closeHref={origin === "detail" ? clientPath(clientId) : clientsPath}
       action={createSessionAction.bind(null, clientId, origin)}
       defaultValues={{

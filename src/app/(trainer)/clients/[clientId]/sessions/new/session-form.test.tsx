@@ -1,8 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { writeSessionDraft } from "@/lib/sessions/draft";
 import type { SessionFormValues } from "@/lib/sessions/schema";
 
 import es from "../../../../../../../messages/es.json";
@@ -20,6 +21,15 @@ const defaults: SessionFormValues = {
   wentWell: "",
 };
 
+const draftKey = "ivanbcn:session-draft:t1:c1";
+
+function storedDraft() {
+  const raw = localStorage.getItem(draftKey);
+  return raw ? JSON.parse(raw) : null;
+}
+
+beforeEach(() => localStorage.clear());
+
 function renderForm(
   defaultValues: Partial<SessionFormValues> = {},
   action = vi.fn<(state: object, formData: FormData) => Promise<object>>(
@@ -34,6 +44,8 @@ function renderForm(
         defaultValues={{ ...defaults, ...defaultValues }}
         lastDurationMin={45}
         closeHref="/clients"
+        draftKey={draftKey}
+        draftBase="s1"
         action={action}
       />
     </NextIntlClientProvider>,
@@ -114,6 +126,115 @@ describe("SessionForm", () => {
       duration: "45",
       type: "sparring",
       objective: "Guardia",
+    });
+  });
+
+  describe("borrador local", () => {
+    it("guarda en el dispositivo lo que se escribe", async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      expect(storedDraft()).toBeNull();
+      expect(screen.queryByText("Borrador guardado")).toBeNull();
+      await user.click(screen.getByText("Sparring"));
+      await user.type(screen.getByLabelText("Qué mejorar"), "Guardia alta");
+
+      expect(screen.getByText("Borrador guardado")).toBeInTheDocument();
+      expect(storedDraft()).toEqual({
+        version: 1,
+        base: "s1",
+        values: { ...defaults, type: "sparring", toImprove: "Guardia alta" },
+      });
+    });
+
+    it("si se deja como al abrirlo, borra el borrador", async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      await user.type(screen.getByLabelText("Qué mejorar"), "G");
+      expect(storedDraft()).not.toBeNull();
+      await user.clear(screen.getByLabelText("Qué mejorar"));
+      expect(storedDraft()).toBeNull();
+      expect(screen.queryByText("Borrador guardado")).toBeNull();
+    });
+
+    it("al volver, recupera lo que no se guardó y lo avisa", async () => {
+      writeSessionDraft(draftKey, "s1", {
+        ...defaults,
+        date: "2026-12-04",
+        duration: "other",
+        durationCustom: "75",
+        type: "physical",
+        intensity: "8",
+        wentWell: "Buen ritmo",
+      });
+      renderForm();
+
+      expect(
+        await screen.findByText(
+          "Hemos recuperado lo que no llegaste a guardar.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText("Fecha")).toHaveValue("2026-12-04");
+      expect(screen.getByRole("radio", { name: "Otra" })).toBeChecked();
+      expect(screen.getByLabelText("Duración en minutos")).toHaveValue(75);
+      expect(screen.getByLabelText("Duración en minutos")).not.toHaveFocus();
+      expect(screen.getByRole("radio", { name: "Físico" })).toBeChecked();
+      expect(screen.getByRole("radio", { name: "8" })).toBeChecked();
+      expect(screen.getByLabelText("Qué se está haciendo bien")).toHaveValue(
+        "Buen ritmo",
+      );
+    });
+
+    it("lo recuperado se envía como lo demás", async () => {
+      const user = userEvent.setup();
+      writeSessionDraft(draftKey, "s1", { ...defaults, type: "sparring" });
+      const action = renderForm();
+
+      await screen.findByText("Hemos recuperado lo que no llegaste a guardar.");
+      await user.click(screen.getByRole("button", { name: "Guardar sesión" }));
+
+      await vi.waitFor(() => expect(action).toHaveBeenCalledOnce());
+      expect(action.mock.calls[0][1].get("type")).toBe("sparring");
+    });
+
+    it("Descartar vuelve al formulario vacío y borra el borrador", async () => {
+      const user = userEvent.setup();
+      writeSessionDraft(draftKey, "s1", { ...defaults, type: "sparring" });
+      renderForm();
+
+      await user.click(
+        await screen.findByRole("button", { name: "Descartar" }),
+      );
+
+      expect(screen.getByRole("radio", { name: "Sparring" })).not.toBeChecked();
+      expect(
+        screen.queryByText("Hemos recuperado lo que no llegaste a guardar."),
+      ).toBeNull();
+      expect(storedDraft()).toBeNull();
+    });
+
+    it("si desde entonces se ha guardado una sesión, lo descarta", () => {
+      writeSessionDraft(draftKey, "s0", { ...defaults, type: "sparring" });
+      renderForm();
+
+      expect(screen.getByRole("radio", { name: "Sparring" })).not.toBeChecked();
+      expect(
+        screen.queryByText("Hemos recuperado lo que no llegaste a guardar."),
+      ).toBeNull();
+      expect(storedDraft()).toBeNull();
+    });
+
+    it("cerrar sin guardar borra el borrador", async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      await user.click(screen.getByText("Sparring"));
+      expect(storedDraft()).not.toBeNull();
+      await user.click(
+        screen.getByRole("link", { name: "Cerrar sin guardar" }),
+      );
+      expect(storedDraft()).toBeNull();
     });
   });
 });

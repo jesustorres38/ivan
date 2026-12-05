@@ -189,6 +189,9 @@
     "optional": "Opcional",
     "save": "Guardar sesión",
     "saving": "Guardando…",
+    "draftSaved": "Borrador guardado",
+    "draftRestored": "Hemos recuperado lo que no llegaste a guardar.",
+    "draftDiscard": "Descartar",
     "errors": {
       "dateInvalid": "Revisa la fecha.",
       "dateInFuture": "La fecha no puede ser posterior a hoy.",
