@@ -28,7 +28,14 @@ Los tokens (colores, tipografía, espaciado y radios) están en [`../design-syst
 Se aplican al construir cada pantalla:
 
 - **Contraste:** el color `outline` pasa de `#747686` a `#707282`, para que los placeholders lleguen a 4,5:1. Los bordes de los campos usan `outline` en vez de `outline-variant`, para llegar a 3:1 (WCAG 1.4.11).
-- **06 · Nueva sesión:** la barra fija de "Guardar sesión" tapa el último campo. Hay que dejar espacio debajo del formulario.
+- **06 · Nueva sesión** ([#49](https://github.com/jesustorres38/ivan/issues/49)):
+  - La barra fija de "Guardar sesión" tapa el último campo: hay espacio debajo del formulario.
+  - La **fecha** es un campo propio (hoy por defecto, sin fechas futuras), para poder registrar una sesión de días anteriores. En el diseño solo aparece en la cabecera.
+  - **"Otra"** duración despliega un campo de minutos (de 1 a 600). Si la última duración no tiene botón, se abre ya con "Otra" y esos minutos.
+  - La **intensidad** se quita tocando otra vez la marcada. El tipo de sesión no viene marcado: hay que elegirlo.
+  - Los tres textos llevan la marca "Opcional".
+  - Al guardar se vuelve a donde se abrió: a la lista, con el aviso "Sesión de {nombre} guardada", o al detalle del cliente, con la sesión arriba del historial.
+  - "Añadir nota" llega con [#54](https://github.com/jesustorres38/ivan/issues/54), y el borrador ("Borrador guardado") con [#50](https://github.com/jesustorres38/ivan/issues/50). La etiqueta "Rápida" no se usa.
 - **03 · Aceptar invitación:** el saludo es "Hola, {nombre}" en vez de "Bienvenido, {nombre}", porque no sabemos el género de cada persona. El texto de debajo cambia según la cuenta: el alta de un entrenador ([#40](https://github.com/jesustorres38/ivan/issues/40)) no menciona a ningún entrenador; el de un cliente llega con [#60](https://github.com/jesustorres38/ivan/issues/60).
 - **02 · Restablecer contraseña:** el texto avisa de que se cerrará la sesión en los demás dispositivos, que es lo que ocurre al guardar.
 - **13 · Administración** ([#41](https://github.com/jesustorres38/ivan/issues/41)):
