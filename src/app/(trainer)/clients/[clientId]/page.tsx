@@ -224,7 +224,7 @@ export default async function ClientDetailPage({
           </Link>
           {isActive ? (
             <Link
-              href={newSessionPath(client.id)}
+              href={newSessionPath(client.id, "detail")}
               aria-label={t("addSessionLabel")}
               className={cn(buttonVariants(), "hidden md:inline-flex")}
             >
@@ -301,7 +301,7 @@ export default async function ClientDetailPage({
       {isActive ? (
         <div className="fixed inset-x-0 bottom-0 border-t border-border bg-background p-4 md:hidden">
           <Link
-            href={newSessionPath(client.id)}
+            href={newSessionPath(client.id, "detail")}
             aria-label={t("addSessionLabel")}
             className={cn(buttonVariants({ size: "lg" }), "w-full")}
           >

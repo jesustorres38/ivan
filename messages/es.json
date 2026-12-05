@@ -71,6 +71,10 @@
       "today": "Hoy",
       "yesterday": "Ayer",
       "none": "Sin sesiones"
+    },
+    "sessionSaved": {
+      "message": "Sesión de {name} guardada.",
+      "dismiss": "Cerrar aviso"
     }
   },
   "ClientForm": {
@@ -161,6 +165,39 @@
     "empty": {
       "history": "Todavía no hay sesiones. Registra la primera con el botón «Sesión».",
       "notes": "Todavía no hay notas."
+    }
+  },
+  "SessionForm": {
+    "title": "Nueva sesión",
+    "titleFor": "Nueva sesión de {name}",
+    "close": "Cerrar sin guardar",
+    "date": "Fecha",
+    "duration": "Duración",
+    "lastDuration": "Última: {minutes} min",
+    "minutes": "{minutes} min",
+    "durationOther": "Otra",
+    "durationCustom": "Duración en minutos",
+    "type": "Tipo de sesión",
+    "intensity": "Intensidad",
+    "intensityHint": "Opcional (1–10)",
+    "objective": "Objetivo de la sesión",
+    "objectivePlaceholder": "Ej. Desplazamiento lateral tras jab-directo",
+    "toImprove": "Qué mejorar",
+    "toImprovePlaceholder": "Ej. Recoger la mano izquierda a la sien…",
+    "wentWell": "Qué se está haciendo bien",
+    "wentWellPlaceholder": "Ej. Buen ritmo y control de distancia…",
+    "optional": "Opcional",
+    "save": "Guardar sesión",
+    "saving": "Guardando…",
+    "errors": {
+      "dateInvalid": "Revisa la fecha.",
+      "dateInFuture": "La fecha no puede ser posterior a hoy.",
+      "durationInvalid": "Escribe la duración en minutos (de 1 a 600).",
+      "typeRequired": "Elige el tipo de sesión.",
+      "intensityInvalid": "Elige una intensidad del 1 al 10.",
+      "textTooLong": "El texto es demasiado largo (máximo 2000 caracteres).",
+      "notFound": "Este cliente ya no existe.",
+      "unexpected": "No se ha podido guardar. Inténtalo de nuevo en unos minutos."
     }
   },
   "AccessLink": {
