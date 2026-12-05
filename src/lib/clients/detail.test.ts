@@ -4,7 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Database } from "@/lib/supabase/database.types";
 
-import { getClientDetail, SESSIONS_PAGE_SIZE } from "./detail";
+import {
+  getClientDetail,
+  SESSIONS_MAX,
+  SESSIONS_PAGE_SIZE,
+  sessionLimit,
+} from "./detail";
 
 vi.mock("server-only", () => ({}));
 
@@ -63,7 +68,7 @@ beforeEach(() => {
 
 describe("getClientDetail", () => {
   it("lee solo datos del cliente y del entrenador", async () => {
-    await getClientDetail(fakeDb(), "t1", "c1", now);
+    await getClientDetail(fakeDb(), "t1", "c1", { now });
 
     expect(calls.clients).toContainEqual(["eq", "id", "c1"]);
     expect(calls.clients).toContainEqual(["eq", "trainer_id", "t1"]);
@@ -92,7 +97,7 @@ describe("getClientDetail", () => {
       count: 25,
     };
 
-    const detail = await getClientDetail(fakeDb(), "t1", "c1", now);
+    const detail = await getClientDetail(fakeDb(), "t1", "c1", { now });
 
     expect(calls.training_sessions).toContainEqual([
       "order",
@@ -104,6 +109,7 @@ describe("getClientDetail", () => {
       SESSIONS_PAGE_SIZE,
     ]);
     expect(detail?.sessionCount).toBe(25);
+    // Sin "Ver más", la primera página
     expect(detail?.sessions).toEqual([
       {
         id: "s1",
@@ -135,7 +141,7 @@ describe("getClientDetail", () => {
       error: null,
     };
 
-    const detail = await getClientDetail(fakeDb(), "t1", "c1", now);
+    const detail = await getClientDetail(fakeDb(), "t1", "c1", { now });
 
     expect(detail?.notes.map((note) => note.sessionDate)).toEqual([
       "2026-12-03",
@@ -160,21 +166,46 @@ describe("getClientDetail", () => {
     results.clients = { data: { ...client, ...clientFields }, error: null };
     results.invitations = { data: invites, error: null };
 
-    const detail = await getClientDetail(fakeDb(), "t1", "c1", now);
+    const detail = await getClientDetail(fakeDb(), "t1", "c1", { now });
     expect(detail?.access).toBe(access);
   });
 
   it("devuelve null si no existe o es de otro entrenador", async () => {
     results.clients = { data: null, error: null };
-    await expect(getClientDetail(fakeDb(), "t1", "c9", now)).resolves.toBe(
+    await expect(getClientDetail(fakeDb(), "t1", "c9", { now })).resolves.toBe(
       null,
     );
   });
 
   it("falla si no puede leer", async () => {
     results.notes = { data: null, error: { code: "42501" } };
-    await expect(getClientDetail(fakeDb(), "t1", "c1", now)).rejects.toThrow(
-      "No se ha podido leer el cliente",
-    );
+    await expect(
+      getClientDetail(fakeDb(), "t1", "c1", { now }),
+    ).rejects.toThrow("No se ha podido leer el cliente");
+  });
+});
+
+describe("getClientDetail con Ver más", () => {
+  it("trae tantas sesiones como se pidan", async () => {
+    await getClientDetail(fakeDb(), "t1", "c1", { now, sessionLimit: 40 });
+    expect(calls.training_sessions).toContainEqual(["limit", 40]);
+  });
+});
+
+describe("sessionLimit", () => {
+  it.each([
+    [undefined, 20],
+    ["", 20],
+    ["abc", 20],
+    ["-40", 20],
+    ["0", 20],
+    ["20", 20],
+    ["40", 40],
+    ["41", 60],
+    ["2.5", 20],
+    [["60", "80"], 60],
+    ["999999", SESSIONS_MAX],
+  ])("?sessions=%j muestra %i", (param, expected) => {
+    expect(sessionLimit(param)).toBe(expected);
   });
 });

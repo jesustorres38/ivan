@@ -18,6 +18,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
 import {
   getClientDetail,
+  SESSIONS_PAGE_SIZE,
+  sessionLimit,
   type ClientAccess,
   type ClientDetail,
 } from "@/lib/clients/detail";
@@ -28,6 +30,7 @@ import {
 } from "@/lib/clients/last-session";
 import { createClient } from "@/lib/supabase/server";
 import {
+  clientHistoryPath,
   clientsPath,
   editClientPath,
   newSessionPath,
@@ -35,26 +38,35 @@ import {
 import { cn } from "@/lib/utils";
 
 import { ClientDetailTabs } from "./client-detail-tabs";
+import { FocusOnHash } from "./focus-on-hash";
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/clients/[clientId]">): Promise<Metadata> {
-  const client = await loadClient((await params).clientId);
+  const [{ clientId }, { sessions }] = await Promise.all([
+    params,
+    searchParams,
+  ]);
+  const client = await loadClient(clientId, sessionLimit(sessions));
   return { title: `${client.name} · ivanbcn` };
 }
 
 /** Lo comparten la página y el título: con cache() se consulta una sola vez por petición. */
-const loadClient = cache(async (clientId: string): Promise<ClientDetail> => {
-  if (!z.uuid().safeParse(clientId).success) notFound();
-  const trainer = await requireRole("trainer");
-  const client = await getClientDetail(
-    await createClient(),
-    trainer.id,
-    clientId,
-  );
-  if (!client) notFound();
-  return client;
-});
+const loadClient = cache(
+  async (clientId: string, limit: number): Promise<ClientDetail> => {
+    if (!z.uuid().safeParse(clientId).success) notFound();
+    const trainer = await requireRole("trainer");
+    const client = await getClientDetail(
+      await createClient(),
+      trainer.id,
+      clientId,
+      { sessionLimit: limit },
+    );
+    if (!client) notFound();
+    return client;
+  },
+);
 
 const accessBadge = {
   active: {
@@ -77,9 +89,13 @@ export default async function ClientDetailPage({
   params,
   searchParams,
 }: PageProps<"/clients/[clientId]">) {
-  const [{ clientId }, { tab }] = await Promise.all([params, searchParams]);
+  const [{ clientId }, { tab, sessions }] = await Promise.all([
+    params,
+    searchParams,
+  ]);
+  const limit = sessionLimit(sessions);
   const [client, t, tLevel, tType, format] = await Promise.all([
-    loadClient(clientId),
+    loadClient(clientId, limit),
     getTranslations("ClientDetail"),
     getTranslations("ClientLevel"),
     getTranslations("SessionType"),
@@ -107,17 +123,22 @@ export default async function ClientDetailPage({
   const isActive = client.status === "active";
   const access = accessBadge[client.access];
   const AccessIcon = access.icon;
+  const remaining = client.sessionCount - client.sessions.length;
 
   const history =
     client.sessions.length === 0 ? (
       <EmptyState>{t("empty.history")}</EmptyState>
     ) : (
       <div className="flex flex-col gap-3">
+        <FocusOnHash key={limit} />
         <ul className="flex flex-col gap-3">
-          {client.sessions.map((session) => (
+          {client.sessions.map((session, index) => (
             <li
               key={session.id}
-              className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4"
+              // Ancla de "Ver más": el foco llega aquí (ver FocusOnHash)
+              id={`session-${index + 1}`}
+              tabIndex={-1}
+              className="flex scroll-mt-4 flex-col gap-2 rounded-lg border border-border bg-card p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-label-md text-primary">
@@ -142,13 +163,27 @@ export default async function ClientDetailPage({
             </li>
           ))}
         </ul>
-        {client.sessionCount > client.sessions.length ? (
-          <p className="text-label-sm text-muted-foreground">
-            {t("showingLatest", {
-              shown: client.sessions.length,
-              count: client.sessionCount,
-            })}
-          </p>
+        {remaining > 0 ? (
+          <div className="flex flex-col items-center gap-2 pt-1">
+            <p className="text-label-sm text-muted-foreground">
+              {t("showingLatest", {
+                shown: client.sessions.length,
+                count: client.sessionCount,
+              })}
+            </p>
+            {/* Un enlace: funciona sin JavaScript y "atrás" vuelve a la página anterior */}
+            <Link
+              href={`${clientHistoryPath(client.id, limit + SESSIONS_PAGE_SIZE)}#session-${client.sessions.length + 1}`}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "w-full md:w-auto",
+              )}
+            >
+              {t("showMore", {
+                count: Math.min(remaining, SESSIONS_PAGE_SIZE),
+              })}
+            </Link>
+          </div>
         ) : null}
       </div>
     );

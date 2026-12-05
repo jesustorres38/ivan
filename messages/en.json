@@ -161,6 +161,7 @@
       "intensity": "Int. {value}/10"
     },
     "showingLatest": "Showing the {shown} most recent of {count} sessions.",
+    "showMore": "Show {count} more",
     "noteFromSession": "Session on {date}",
     "empty": {
       "history": "No sessions yet. Log the first one with the “Session” button.",
