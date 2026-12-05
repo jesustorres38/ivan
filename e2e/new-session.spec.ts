@@ -8,6 +8,9 @@ import { expect, test } from "@playwright/test";
 // Registrar sesiones como Marta, del seed (supabase/seed.sql). Necesita Supabase local.
 // Javier y Nora: Lucía no, porque client-detail.spec.ts cuenta sus sesiones.
 
+// En orden: el borrador caduca si se guarda otra sesión del mismo cliente mientras tanto
+test.describe.configure({ mode: "default" });
+
 const suffix = Date.now();
 const objective = `Guardia E2E ${suffix}`;
 
@@ -150,4 +153,45 @@ test("funciona sin JavaScript: los valores iniciales vienen del servidor", async
     noJs.getByText("Sesión de Javier Moreno guardada."),
   ).toBeVisible();
   await context.close();
+});
+
+test("lo escrito sobrevive a perder la cobertura y se borra al guardar", async ({
+  page,
+  context,
+}) => {
+  const path = "/clients/b0000000-0000-4000-8000-000000000002/sessions/new";
+  const restored = page
+    .getByRole("status")
+    .filter({ hasText: "Hemos recuperado lo que no llegaste a guardar." });
+  await page.goto(path);
+
+  await page.getByText("Otra", { exact: true }).click();
+  await page.getByLabel("Duración en minutos").fill("50");
+  await page.getByText("Saco / manoplas", { exact: true }).click();
+  await page.getByLabel("Objetivo de la sesión").fill(`Borrador E2E ${suffix}`);
+  await expect(page.getByText("Borrador guardado")).toBeVisible();
+
+  // Sin cobertura, guardar falla; al volver la cobertura y recargar sigue todo ahí
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Guardar sesión" }).click();
+  await context.setOffline(false);
+  await page.goto(path);
+
+  await expect(restored).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Otra" })).toBeChecked();
+  await expect(page.getByLabel("Duración en minutos")).toHaveValue("50");
+  await expect(
+    page.getByRole("radio", { name: "Saco / manoplas" }),
+  ).toBeChecked();
+  await expect(page.getByLabel("Objetivo de la sesión")).toHaveValue(
+    `Borrador E2E ${suffix}`,
+  );
+
+  await page.getByRole("button", { name: "Guardar sesión" }).click();
+  await expect(page).toHaveURL(/\/clients\?sessionSaved=|\/clients$/);
+
+  // Ya guardada (afterAll la borra por el objetivo): el formulario vuelve a abrirse limpio
+  await page.goto(path);
+  await expect(page.getByLabel("Objetivo de la sesión")).toHaveValue("");
+  await expect(restored).toHaveCount(0);
 });
