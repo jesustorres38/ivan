@@ -66,3 +66,7 @@ Se aplican al construir cada pantalla:
   - En **Notas**, las notas de una sesión llevan "Sesión del {fecha}"; las generales, solo su fecha.
   - Hay estados vacíos que el diseño no tiene: sin sesiones y sin notas.
   - La pestaña elegida queda en la URL (`?tab=notes`), para volver a ella al ir atrás.
+  - **Notas** ([#55](https://github.com/jesustorres38/ivan/issues/55)): las tarjetas se abren tocándolas, como las del historial. Una nota general abre "Editar nota"; la de una sesión abre el detalle de su sesión, porque se edita con ella. Un cliente archivado no tiene el botón "Nueva nota".
+- **08 · Nueva / editar nota general** ([#55](https://github.com/jesustorres38/ivan/issues/55)):
+  - "Editar nota" es la misma pantalla, con su texto, "Guardar cambios" y una papelera en la cabecera. Antes de borrar, un diálogo pide confirmación. Al guardar, borrar o cerrar se vuelve a la pestaña Notas; al borrar, con el aviso "Nota borrada".
+  - Al crear, el campo se enfoca nada más abrir, para dictar o escribir directamente. Una nota vacía no se guarda.
