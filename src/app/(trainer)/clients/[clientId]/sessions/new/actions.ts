@@ -8,6 +8,7 @@ import { appTimeZone, todayIn } from "@/lib/clients/last-session";
 import { createSession } from "@/lib/sessions/save";
 import {
   sessionFieldErrors,
+  sessionFormInput,
   sessionSchema,
   type SessionField,
   type SessionFieldError,
@@ -40,17 +41,9 @@ export async function createSessionAction(
   // Los argumentos enlazados llegan del navegador
   if (!z.uuid().safeParse(clientId).success) return { error: "notFound" };
 
-  const field = (name: string) => formData.get(name) ?? "";
-  const parsed = sessionSchema(todayIn(appTimeZone)).safeParse({
-    date: field("date"),
-    duration: field("duration"),
-    durationCustom: field("durationCustom"),
-    type: field("type"),
-    intensity: field("intensity"),
-    objective: field("objective"),
-    toImprove: field("toImprove"),
-    wentWell: field("wentWell"),
-  });
+  const parsed = sessionSchema(todayIn(appTimeZone)).safeParse(
+    sessionFormInput(formData),
+  );
   if (!parsed.success) return { fieldErrors: sessionFieldErrors(parsed.error) };
 
   const result = await createSession(

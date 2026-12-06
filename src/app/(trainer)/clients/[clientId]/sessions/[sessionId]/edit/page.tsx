@@ -19,8 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Editar una sesión: el mismo formulario que al registrarla, con sus datos puestos y sin borrador
- * local. Al guardar o cerrar se vuelve a su detalle. Una que no es del entrenador da 404.
+ * Editar una sesión: el mismo formulario que al registrarla, con sus datos y su nota puestos y
+ * sin borrador local. Al guardar o cerrar se vuelve a su detalle. Una que no es del entrenador da
+ * 404.
  */
 export default async function EditSessionPage({
   params,
@@ -60,6 +61,9 @@ export default async function EditSessionPage({
         objective: session.objective ?? "",
         toImprove: session.toImprove ?? "",
         wentWell: session.wentWell ?? "",
+        // El formulario muestra la primera nota de la sesión (solo se crea una desde aquí)
+        addNote: session.notes.length > 0,
+        note: session.notes[0]?.body ?? "",
       }}
     />
   );

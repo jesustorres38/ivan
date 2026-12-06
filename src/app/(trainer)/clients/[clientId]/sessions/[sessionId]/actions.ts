@@ -6,7 +6,11 @@ import { z } from "zod";
 import { requireRole } from "@/lib/auth/session";
 import { appTimeZone, todayIn } from "@/lib/clients/last-session";
 import { deleteSession, updateSession } from "@/lib/sessions/save";
-import { sessionFieldErrors, sessionSchema } from "@/lib/sessions/schema";
+import {
+  sessionFieldErrors,
+  sessionFormInput,
+  sessionSchema,
+} from "@/lib/sessions/schema";
 import { createClient } from "@/lib/supabase/server";
 import {
   clientPath,
@@ -36,17 +40,9 @@ export async function updateSessionAction(
   const trainer = await requireRole("trainer");
   if (!validIds(clientId, sessionId)) return { error: "notFound" };
 
-  const field = (name: string) => formData.get(name) ?? "";
-  const parsed = sessionSchema(todayIn(appTimeZone)).safeParse({
-    date: field("date"),
-    duration: field("duration"),
-    durationCustom: field("durationCustom"),
-    type: field("type"),
-    intensity: field("intensity"),
-    objective: field("objective"),
-    toImprove: field("toImprove"),
-    wentWell: field("wentWell"),
-  });
+  const parsed = sessionSchema(todayIn(appTimeZone)).safeParse(
+    sessionFormInput(formData),
+  );
   if (!parsed.success) return { fieldErrors: sessionFieldErrors(parsed.error) };
 
   const result = await updateSession(

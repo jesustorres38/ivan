@@ -18,6 +18,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   clearSessionDraft,
   isUntouched,
@@ -29,6 +30,7 @@ import {
   DURATION_MIN,
   durationPresets,
   intensityLevels,
+  NOTE_MAX,
   SESSION_TEXT_MAX,
   sessionSchema,
   sessionTypes,
@@ -102,6 +104,7 @@ export function SessionForm({
     setValue,
     getValues,
     clearErrors,
+    setFocus,
     subscribe,
     control,
     formState: { errors },
@@ -124,10 +127,11 @@ export function SessionForm({
 
   // Las radios marcan como inicial el valor actual: si React reaplicara el de defaultValues tras
   // recuperar el borrador, volvería a marcar la opción de entonces
-  const [duration, durationCustom, type, intensity] = useWatch({
+  const [duration, durationCustom, type, intensity, addNote] = useWatch({
     control,
-    name: ["duration", "durationCustom", "type", "intensity"],
+    name: ["duration", "durationCustom", "type", "intensity", "addNote"],
   });
+  const addNoteField = register("addNote");
 
   // Al abrir, recupera lo que se escribió y no se llegó a guardar (cobertura, recarga…)
   useEffect(() => {
@@ -412,6 +416,53 @@ export function SessionForm({
               {fieldError(field)}
             </div>
           ))}
+
+          {/* El campo se ve con CSS al encender el interruptor: también sin JavaScript */}
+          <section className="group flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
+            <label className="flex cursor-pointer items-center justify-between gap-3">
+              <span className="flex flex-col gap-0.5">
+                <span className="text-label-lg">{t("addNote")}</span>
+                <span
+                  id="addNote-hint"
+                  className="text-label-sm text-muted-foreground"
+                >
+                  {t("addNoteHint")}
+                </span>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                aria-describedby="addNote-hint"
+                aria-controls="note-field"
+                defaultChecked={addNote}
+                className="relative h-8 w-14 shrink-0 cursor-pointer appearance-none rounded-full border border-outline bg-surface-container-highest transition-colors outline-none before:absolute before:top-1/2 before:left-1 before:size-6 before:-translate-y-1/2 before:rounded-full before:border before:border-outline-variant before:bg-card before:transition-transform checked:border-primary checked:bg-primary checked:before:translate-x-6 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none motion-reduce:before:transition-none"
+                {...addNoteField}
+                onChange={(event) => {
+                  void addNoteField.onChange(event);
+                  // Al encenderlo, a escribir: en el móvil abre el teclado
+                  if (event.target.checked) setFocus("note");
+                }}
+              />
+            </label>
+            <div
+              id="note-field"
+              className="hidden flex-col gap-1 group-has-checked:flex"
+            >
+              <Label htmlFor="note">{t("noteFor", { name: clientName })}</Label>
+              <Textarea
+                id="note"
+                rows={3}
+                autoCapitalize="sentences"
+                maxLength={NOTE_MAX}
+                placeholder={t("notePlaceholder")}
+                aria-invalid={errors.note ? true : undefined}
+                aria-describedby={describedBy("note")}
+                defaultValue={defaultValues.note}
+                {...register("note")}
+              />
+              {fieldError("note")}
+            </div>
+          </section>
 
           {state.error ? (
             <p role="alert" className="text-label-md text-destructive">
