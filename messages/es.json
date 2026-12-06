@@ -166,11 +166,14 @@
     "empty": {
       "history": "Todavía no hay sesiones. Registra la primera con el botón «Sesión».",
       "notes": "Todavía no hay notas."
-    }
+    },
+    "sessionDeleted": "Sesión borrada."
   },
   "SessionForm": {
     "title": "Nueva sesión",
     "titleFor": "Nueva sesión de {name}",
+    "editTitle": "Editar sesión",
+    "editTitleFor": "Editar sesión de {name}",
     "close": "Cerrar sin guardar",
     "date": "Fecha",
     "duration": "Duración",
@@ -189,6 +192,7 @@
     "wentWellPlaceholder": "Ej. Buen ritmo y control de distancia…",
     "optional": "Opcional",
     "save": "Guardar sesión",
+    "saveChanges": "Guardar cambios",
     "saving": "Guardando…",
     "draftSaved": "Borrador guardado",
     "draftRestored": "Hemos recuperado lo que no llegaste a guardar.",
@@ -201,7 +205,38 @@
       "intensityInvalid": "Elige una intensidad del 1 al 10.",
       "textTooLong": "El texto es demasiado largo (máximo 2000 caracteres).",
       "notFound": "Este cliente ya no existe.",
-      "unexpected": "No se ha podido guardar. Inténtalo de nuevo en unos minutos."
+      "unexpected": "No se ha podido guardar. Inténtalo de nuevo en unos minutos.",
+      "sessionNotFound": "Esta sesión ya no existe."
+    }
+  },
+  "SessionDetail": {
+    "title": "Sesión",
+    "titleFor": "Sesión de {name}",
+    "back": "Volver a {name}",
+    "relativeDate": "{day, select, today {Hoy} yesterday {Ayer} other {}}, {date}",
+    "type": "Tipo",
+    "duration": "Duración",
+    "minutes": "{minutes} min",
+    "intensity": "Intensidad",
+    "intensityValue": "{value} / 10",
+    "intensityNone": "Sin indicar",
+    "objective": "Objetivo de la sesión",
+    "toImprove": "Qué mejorar",
+    "wentWell": "Qué se está haciendo bien",
+    "noTexts": "Esta sesión no tiene objetivo ni comentarios.",
+    "note": "Nota visible para el cliente",
+    "edit": "Editar sesión",
+    "delete": {
+      "open": "Borrar sesión",
+      "title": "¿Borrar esta sesión?",
+      "description": "{notes, plural, =0 {Se borrará para siempre.} one {Se borrará para siempre, junto con su nota.} other {Se borrará para siempre, junto con sus # notas.}}",
+      "cancel": "Cancelar",
+      "confirm": "Borrar",
+      "deleting": "Borrando…",
+      "errors": {
+        "notFound": "Esta sesión ya no existe.",
+        "unexpected": "No se ha podido borrar. Inténtalo de nuevo en unos minutos."
+      }
     }
   },
   "AccessLink": {

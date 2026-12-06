@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { clientPath, clientsPath } from "@/lib/trainer/routes";
 
 import { createSessionAction } from "./actions";
-import { SessionForm } from "./session-form";
+import { SessionForm } from "../session-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("SessionForm");
@@ -46,8 +46,11 @@ export default async function NewSessionPage({
       clientName={client.name}
       today={today}
       lastDurationMin={client.lastDurationMin}
-      draftKey={sessionDraftKey(trainer.id, clientId)}
-      draftBase={client.newestSessionId}
+      mode="new"
+      draft={{
+        key: sessionDraftKey(trainer.id, clientId),
+        base: client.newestSessionId,
+      }}
       closeHref={origin === "detail" ? clientPath(clientId) : clientsPath}
       action={createSessionAction.bind(null, clientId, origin)}
       defaultValues={{

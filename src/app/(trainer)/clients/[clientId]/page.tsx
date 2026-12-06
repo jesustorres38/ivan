@@ -34,8 +34,12 @@ import {
   clientsPath,
   editClientPath,
   newSessionPath,
+  sessionDeletedParam,
+  sessionPath,
 } from "@/lib/trainer/routes";
 import { cn } from "@/lib/utils";
+
+import { SavedNotice } from "../saved-notice";
 
 import { ClientDetailTabs } from "./client-detail-tabs";
 import { FocusOnHash } from "./focus-on-hash";
@@ -89,10 +93,9 @@ export default async function ClientDetailPage({
   params,
   searchParams,
 }: PageProps<"/clients/[clientId]">) {
-  const [{ clientId }, { tab, sessions }] = await Promise.all([
-    params,
-    searchParams,
-  ]);
+  const [{ clientId }, query] = await Promise.all([params, searchParams]);
+  const { tab, sessions } = query;
+  const sessionDeleted = query[sessionDeletedParam] !== undefined;
   const limit = sessionLimit(sessions);
   const [client, t, tLevel, tType, format] = await Promise.all([
     loadClient(clientId, limit),
@@ -138,28 +141,34 @@ export default async function ClientDetailPage({
               // Ancla de "Ver más": el foco llega aquí (ver FocusOnHash)
               id={`session-${index + 1}`}
               tabIndex={-1}
-              className="flex scroll-mt-4 flex-col gap-2 rounded-lg border border-border bg-card p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="scroll-mt-4 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <div className="flex items-baseline justify-between gap-3">
-                <p className="text-label-md text-primary">
-                  {[
-                    tType(session.type),
-                    t("session.duration", { minutes: session.durationMin }),
-                    session.intensity === null
-                      ? null
-                      : t("session.intensity", { value: session.intensity }),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-                <time
-                  dateTime={session.date}
-                  className="shrink-0 text-label-md text-muted-foreground"
-                >
-                  {dayText(session.date)}
-                </time>
-              </div>
-              {session.summary ? <p>{session.summary}</p> : null}
+              {/* Toda la tarjeta abre el detalle de la sesión */}
+              <Link
+                href={sessionPath(client.id, session.id)}
+                className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="text-label-md text-primary">
+                    {[
+                      tType(session.type),
+                      t("session.duration", { minutes: session.durationMin }),
+                      session.intensity === null
+                        ? null
+                        : t("session.intensity", { value: session.intensity }),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  <time
+                    dateTime={session.date}
+                    className="shrink-0 text-label-md text-muted-foreground"
+                  >
+                    {dayText(session.date)}
+                  </time>
+                </div>
+                {session.summary ? <p>{session.summary}</p> : null}
+              </Link>
             </li>
           ))}
         </ul>
@@ -272,6 +281,15 @@ export default async function ClientDetailPage({
 
       {/* Abajo queda sitio para la barra fija de "Sesión" del móvil */}
       <main className="mx-auto grid w-full max-w-5xl flex-1 content-start gap-4 px-4 pt-4 pb-28 md:grid-cols-[20rem_1fr] md:gap-6 md:pt-6 md:pb-6">
+        {sessionDeleted ? (
+          <div className="md:col-span-2">
+            <SavedNotice
+              message={t("sessionDeleted")}
+              param={sessionDeletedParam}
+            />
+          </div>
+        ) : null}
+
         <section
           aria-label={client.name}
           className="flex flex-col gap-4 self-start rounded-lg border border-border bg-card p-4"
