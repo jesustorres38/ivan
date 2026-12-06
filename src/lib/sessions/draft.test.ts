@@ -18,6 +18,8 @@ const values: SessionFormValues = {
   objective: "Guardia",
   toImprove: "",
   wentWell: "",
+  addNote: true,
+  note: "Estira al acabar",
 };
 
 const key = sessionDraftKey("t1", "c1");
@@ -74,6 +76,21 @@ describe("borrador de sesión", () => {
     expect(localStorage.getItem(key)).toBeNull();
   });
 
+  it("un borrador de antes de la nota sigue valiendo, sin nota", () => {
+    const old: Partial<SessionFormValues> = { ...values };
+    delete old.addNote;
+    delete old.note;
+    localStorage.setItem(
+      key,
+      JSON.stringify({ version: 1, base: "s1", values: old }),
+    );
+    expect(readSessionDraft(key, "s1")).toEqual({
+      ...values,
+      addNote: false,
+      note: "",
+    });
+  });
+
   it("clearSessionDraft lo borra", () => {
     writeSessionDraft(key, "s1", values);
     clearSessionDraft(key);
@@ -91,5 +108,6 @@ describe("borrador de sesión", () => {
   it("isUntouched compara como texto", () => {
     expect(isUntouched({ ...values }, values)).toBe(true);
     expect(isUntouched({ ...values, objective: "Otra" }, values)).toBe(false);
+    expect(isUntouched({ ...values, addNote: false }, values)).toBe(false);
   });
 });

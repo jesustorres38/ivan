@@ -84,8 +84,23 @@ describe("updateSessionAction", () => {
         objective: "Asaltos",
         to_improve: null,
         went_well: "Distancia",
+        note: null,
       },
     );
+  });
+
+  it("guarda la nota si el interruptor está encendido", async () => {
+    await expect(
+      updateSessionAction(
+        CLIENT_ID,
+        SESSION_ID,
+        {},
+        form({ addNote: "on", note: "Estira al acabar" }),
+      ),
+    ).rejects.toThrow("REDIRECT:");
+    expect(updateSession.mock.calls[0][4]).toMatchObject({
+      note: "Estira al acabar",
+    });
   });
 
   it("vuelve a validar en el servidor", async () => {

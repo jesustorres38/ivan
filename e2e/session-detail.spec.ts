@@ -121,6 +121,11 @@ test("abre una sesión desde el historial, la revisa y la edita", async ({
   await expect(page.getByRole("radio", { name: "45 min" })).toBeChecked();
   await expect(page.getByRole("radio", { name: "Sparring" })).toBeChecked();
   await expect(page.getByLabel("Objetivo de la sesión")).toHaveValue(objective);
+  // Con su nota y el interruptor encendido
+  await expect(page.getByRole("switch", { name: /Añadir nota/ })).toBeChecked();
+  await page
+    .getByLabel("Nota para Tomás Puig")
+    .fill(`Estira después de cada clase ${suffix}`);
 
   await visibleText(page, "60 min").click();
   await visibleText(page, "Técnica").click();
@@ -133,6 +138,54 @@ test("abre una sesión desde el historial, la revisa y la edita", async ({
   await expect(visibleText(page, "60 min")).toBeVisible();
   await expect(visibleText(page, "Sin indicar")).toBeVisible();
   await expect(visibleText(page, "Buen jab")).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Nota visible para el cliente" })
+      .getByText(`Estira después de cada clase ${suffix}`),
+  ).toBeVisible();
+});
+
+test("registra una sesión con nota y la nota aparece en el detalle y en Notas", async ({
+  page,
+}) => {
+  const objective = `Trabajo de saco ${suffix}`;
+  const note = `Hidrátate bien ${suffix}`;
+
+  await page.goto(`/clients/${tomas.id}`);
+  await page.getByRole("link", { name: "Nueva sesión" }).click();
+  await expect(page).toHaveURL(/\/sessions\/new\?from=detail$/);
+
+  await visibleText(page, "Saco / manoplas").click();
+  await page.getByLabel("Objetivo de la sesión").fill(objective);
+  // El campo de la nota solo aparece al encender el interruptor, y se enfoca
+  const noteField = page.getByLabel("Nota para Tomás Puig");
+  await expect(noteField).toBeHidden();
+  await page.getByRole("switch", { name: /Añadir nota/ }).check();
+  await expect(noteField).toBeFocused();
+  await noteField.fill(note);
+
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+
+  await page.getByRole("button", { name: "Guardar sesión" }).click();
+  await expect(page).toHaveURL(new RegExp(`/clients/${tomas.id}$`));
+
+  // En Notas, como nota de la sesión de hoy
+  await page.getByRole("tab", { name: /^Notas/ }).click();
+  const noteItem = page
+    .getByRole("tabpanel")
+    .getByRole("listitem")
+    .filter({ hasText: note });
+  await expect(noteItem).toContainText("Sesión del");
+
+  // Y en el detalle de la sesión
+  await page.getByRole("tab", { name: /^Historial/ }).click();
+  await page.getByRole("link", { name: new RegExp(objective) }).click();
+  await expect(
+    page
+      .getByRole("region", { name: "Nota visible para el cliente" })
+      .getByText(note),
+  ).toBeVisible();
 });
 
 test("borra una sesión con su nota, después de confirmar", async ({ page }) => {

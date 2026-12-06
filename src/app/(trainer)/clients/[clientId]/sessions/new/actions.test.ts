@@ -75,6 +75,21 @@ describe("createSessionAction", () => {
       objective: "Guardia",
       to_improve: null,
       went_well: null,
+      note: null,
+    });
+  });
+
+  it("guarda la nota si el interruptor está encendido", async () => {
+    await expect(
+      createSessionAction(
+        CLIENT_ID,
+        "list",
+        {},
+        form({ addNote: "on", note: " Estira al acabar " }),
+      ),
+    ).rejects.toThrow("REDIRECT:");
+    expect(createSession.mock.calls[0][3]).toMatchObject({
+      note: "Estira al acabar",
     });
   });
 
