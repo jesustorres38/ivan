@@ -14,27 +14,41 @@ import {
 
 vi.mock("server-only", () => ({}));
 
-let result: { data: unknown; error: unknown };
+type Result = { data: unknown; error: unknown };
+let result: Result;
+/** Respuestas de las consultas en orden; vacía, todas responden `result`. */
+let results: Result[];
 const calls: unknown[][] = [];
 
 function fakeDb() {
-  const query = new Proxy(
+  const query: object = new Proxy(
     {},
     {
-      get:
-        (_, method: string) =>
-        (...args: unknown[]) => {
+      get: (_, method: string) => {
+        // Una consulta sin single() también se espera con await
+        if (method === "then") {
+          const response = results.shift() ?? result;
+          return (resolve: (value: Result) => void) => resolve(response);
+        }
+        return (...args: unknown[]) => {
           calls.push([method, ...args]);
           return method === "single" || method === "maybeSingle"
-            ? Promise.resolve(result)
+            ? Promise.resolve(results.shift() ?? result)
             : query;
-        },
+        };
+      },
     },
   );
-  return { from: () => query } as unknown as SupabaseClient<Database>;
+  return {
+    from: (table: string) => {
+      calls.push(["from", table]);
+      return query;
+    },
+  } as unknown as SupabaseClient<Database>;
 }
 
-const data = {
+/** La fila de la sesión. */
+const row = {
   date: "2026-12-05",
   duration_min: 60,
   type: "technique" as const,
@@ -43,9 +57,12 @@ const data = {
   to_improve: null,
   went_well: null,
 };
+const data = { ...row, note: null };
+const withNote = { ...data, note: "Estira al acabar" };
 
 beforeEach(() => {
   calls.length = 0;
+  results = [];
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -109,8 +126,40 @@ describe("createSession", () => {
     });
     expect(calls).toContainEqual([
       "insert",
-      { ...data, client_id: "c1", trainer_id: "t1" },
+      { ...row, client_id: "c1", trainer_id: "t1" },
     ]);
+    expect(calls).not.toContainEqual(["from", "notes"]);
+  });
+
+  it("guarda la nota con la sesión", async () => {
+    result = { data: { id: "s1" }, error: null };
+
+    await expect(
+      createSession(fakeDb(), "t1", "c1", withNote),
+    ).resolves.toEqual({ ok: true, id: "s1" });
+    expect(calls).toContainEqual([
+      "insert",
+      {
+        client_id: "c1",
+        trainer_id: "t1",
+        session_id: "s1",
+        body: "Estira al acabar",
+      },
+    ]);
+  });
+
+  it("si la nota falla, deshace la sesión y es unexpected", async () => {
+    results = [
+      { data: { id: "s1" }, error: null },
+      { data: null, error: { code: "23514" } },
+      { data: { id: "s1" }, error: null },
+    ];
+
+    await expect(
+      createSession(fakeDb(), "t1", "c1", withNote),
+    ).resolves.toEqual({ ok: false, error: "unexpected" });
+    expect(calls).toContainEqual(["delete"]);
+    expect(calls).toContainEqual(["eq", "id", "s1"]);
   });
 
   it("un cliente que no es suyo es notFound", async () => {
@@ -190,10 +239,66 @@ describe("updateSession", () => {
     await expect(
       updateSession(fakeDb(), "t1", "c1", "s1", data),
     ).resolves.toEqual({ ok: true });
-    expect(calls).toContainEqual(["update", data]);
+    expect(calls).toContainEqual(["update", row]);
     expect(calls).toContainEqual(["eq", "id", "s1"]);
     expect(calls).toContainEqual(["eq", "client_id", "c1"]);
     expect(calls).toContainEqual(["eq", "trainer_id", "t1"]);
+  });
+
+  it("sin nota, borra las notas de la sesión", async () => {
+    result = { data: { id: "s1" }, error: null };
+
+    await updateSession(fakeDb(), "t1", "c1", "s1", data);
+    const notes = calls.slice(calls.findIndex((c) => c[1] === "notes"));
+    expect(notes).toContainEqual(["delete"]);
+    expect(notes).toContainEqual(["eq", "session_id", "s1"]);
+    expect(notes).toContainEqual(["eq", "trainer_id", "t1"]);
+  });
+
+  it("con nota, cambia la primera nota de la sesión", async () => {
+    results = [
+      { data: { id: "s1" }, error: null },
+      { data: { id: "n1" }, error: null },
+      { data: null, error: null },
+    ];
+
+    await expect(
+      updateSession(fakeDb(), "t1", "c1", "s1", withNote),
+    ).resolves.toEqual({ ok: true });
+    expect(calls).toContainEqual(["update", { body: "Estira al acabar" }]);
+    expect(calls).toContainEqual(["eq", "id", "n1"]);
+  });
+
+  it("con nota y sin ninguna guardada, la crea", async () => {
+    results = [
+      { data: { id: "s1" }, error: null },
+      { data: null, error: null },
+      { data: null, error: null },
+    ];
+
+    await expect(
+      updateSession(fakeDb(), "t1", "c1", "s1", withNote),
+    ).resolves.toEqual({ ok: true });
+    expect(calls).toContainEqual([
+      "insert",
+      {
+        client_id: "c1",
+        trainer_id: "t1",
+        session_id: "s1",
+        body: "Estira al acabar",
+      },
+    ]);
+  });
+
+  it("si la nota falla, es unexpected", async () => {
+    results = [
+      { data: { id: "s1" }, error: null },
+      { data: null, error: { code: "42501" } },
+    ];
+
+    await expect(
+      updateSession(fakeDb(), "t1", "c1", "s1", withNote),
+    ).resolves.toEqual({ ok: false, error: "unexpected" });
   });
 
   it("si no hay fila que cambiar es notFound", async () => {

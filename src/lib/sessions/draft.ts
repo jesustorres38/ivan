@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   durationPresets,
   intensityLevels,
+  NOTE_MAX,
   SESSION_TEXT_MAX,
   sessionTypes,
   type SessionFormValues,
@@ -29,6 +30,9 @@ const valuesSchema = z.object({
   objective: z.string().max(SESSION_TEXT_MAX),
   toImprove: z.string().max(SESSION_TEXT_MAX),
   wentWell: z.string().max(SESSION_TEXT_MAX),
+  // Llegaron con la nota (#54): un borrador de antes no los tiene y sigue valiendo
+  addNote: z.boolean().default(false),
+  note: z.string().max(NOTE_MAX).default(""),
 }) satisfies z.ZodType<SessionFormValues>;
 
 const draftSchema = z.object({
@@ -100,10 +104,15 @@ export function clearSessionDraft(key: string) {
 
 const fields = Object.keys(valuesSchema.shape) as (keyof SessionFormValues)[];
 
-/** Solo los campos del formulario, como texto. */
+/** Solo los campos del formulario: el interruptor como sí/no y el resto como texto. */
 function pickValues(values: Partial<SessionFormValues>) {
   return Object.fromEntries(
-    fields.map((field) => [field, String(values[field] ?? "")]),
+    fields.map((field) => [
+      field,
+      field === "addNote"
+        ? Boolean(values[field])
+        : String(values[field] ?? ""),
+    ]),
   ) as SessionFormValues;
 }
 

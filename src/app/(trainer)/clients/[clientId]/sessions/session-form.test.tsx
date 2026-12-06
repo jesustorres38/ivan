@@ -19,6 +19,8 @@ const defaults: SessionFormValues = {
   objective: "",
   toImprove: "",
   wentWell: "",
+  addNote: false,
+  note: "",
 };
 
 const draftKey = "ivanbcn:session-draft:t1:c1";
@@ -142,6 +144,71 @@ describe("SessionForm", () => {
     });
   });
 
+  describe("nota", () => {
+    it("el interruptor «Añadir nota» despliega el campo y lo enfoca", async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      const toggle = screen.getByRole("switch", { name: /Añadir nota/ });
+      expect(toggle).not.toBeChecked();
+      expect(toggle).toHaveAccessibleDescription(
+        "La verá el cliente en su historial",
+      );
+      // El campo se oculta con CSS (group-has-checked), que jsdom no aplica
+      expect(
+        screen.getByLabelText("Nota para Lucía Fernández"),
+      ).not.toHaveFocus();
+
+      await user.click(toggle);
+      expect(toggle).toBeChecked();
+      expect(screen.getByLabelText("Nota para Lucía Fernández")).toHaveFocus();
+    });
+
+    it("envía la nota con la sesión", async () => {
+      const user = userEvent.setup();
+      const action = renderForm();
+
+      await user.click(screen.getByText("Sparring"));
+      await user.click(screen.getByRole("switch", { name: /Añadir nota/ }));
+      await user.type(
+        screen.getByLabelText("Nota para Lucía Fernández"),
+        "Estira al acabar",
+      );
+      await user.click(screen.getByRole("button", { name: "Guardar sesión" }));
+
+      await vi.waitFor(() => expect(action).toHaveBeenCalledOnce());
+      const formData = action.mock.calls[0][1];
+      expect(formData.get("addNote")).toBe("on");
+      expect(formData.get("note")).toBe("Estira al acabar");
+    });
+
+    it("sin el interruptor, no envía «addNote»", async () => {
+      const user = userEvent.setup();
+      const action = renderForm();
+
+      await user.click(screen.getByText("Sparring"));
+      await user.click(screen.getByRole("button", { name: "Guardar sesión" }));
+
+      await vi.waitFor(() => expect(action).toHaveBeenCalledOnce());
+      expect(action.mock.calls[0][1].has("addNote")).toBe(false);
+    });
+
+    it("se guarda en el borrador", async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      await user.click(screen.getByRole("switch", { name: /Añadir nota/ }));
+      await user.type(
+        screen.getByLabelText("Nota para Lucía Fernández"),
+        "Estira",
+      );
+      expect(storedDraft().values).toMatchObject({
+        addNote: true,
+        note: "Estira",
+      });
+    });
+  });
+
   describe("borrador local", () => {
     it("guarda en el dispositivo lo que se escribe", async () => {
       const user = userEvent.setup();
@@ -257,6 +324,10 @@ describe("SessionForm al editar", () => {
     action = vi.fn<(state: object, formData: FormData) => Promise<object>>(
       async () => ({}),
     ),
+    note: Pick<SessionFormValues, "addNote" | "note"> = {
+      addNote: false,
+      note: "",
+    },
   ) {
     render(
       <NextIntlClientProvider locale="es" messages={es}>
@@ -272,6 +343,7 @@ describe("SessionForm al editar", () => {
             type: "sparring",
             intensity: "8",
             objective: "Asaltos",
+            ...note,
           }}
           lastDurationMin={null}
           closeHref="/clients/c1/sessions/s1"
@@ -325,6 +397,30 @@ describe("SessionForm al editar", () => {
     const formData = action.mock.calls[0][1];
     expect(formData.get("type")).toBe("technique");
     expect(formData.get("durationCustom")).toBe("75");
+  });
+
+  it("abre con su nota y el interruptor encendido", () => {
+    renderEdit(undefined, { addNote: true, note: "Estira al acabar" });
+
+    expect(screen.getByRole("switch", { name: /Añadir nota/ })).toBeChecked();
+    expect(screen.getByLabelText("Nota para Lucía Fernández")).toHaveValue(
+      "Estira al acabar",
+    );
+  });
+
+  it("apagar el interruptor envía la sesión sin nota", async () => {
+    const action = renderEdit(undefined, {
+      addNote: true,
+      note: "Estira al acabar",
+    });
+
+    await userEvent.click(screen.getByRole("switch", { name: /Añadir nota/ }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Guardar cambios" }),
+    );
+
+    expect(action).toHaveBeenCalledOnce();
+    expect(action.mock.calls[0][1].has("addNote")).toBe(false);
   });
 
   it("si la sesión ya no existe, lo dice", async () => {

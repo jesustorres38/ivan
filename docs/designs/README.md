@@ -35,9 +35,10 @@ Se aplican al construir cada pantalla:
   - La **intensidad** se quita tocando otra vez la marcada. El tipo de sesión no viene marcado: hay que elegirlo.
   - Los tres textos llevan la marca "Opcional".
   - Al guardar se vuelve a donde se abrió: a la lista, con el aviso "Sesión de {nombre} guardada", o al detalle del cliente, con la sesión arriba del historial.
-  - "Añadir nota" llega con [#54](https://github.com/jesustorres38/ivan/issues/54). La etiqueta "Rápida" no se usa.
+  - La etiqueta "Rápida" no se usa.
+  - **"Añadir nota"** ([#54](https://github.com/jesustorres38/ivan/issues/54)): el interruptor despliega el campo "Nota para {nombre}" y lo enfoca. El campo se muestra con CSS, así que también funciona sin JavaScript. Una nota vacía no se guarda. La nota entra en el borrador y se guarda con la sesión: si no se puede guardar, tampoco se guarda la sesión. Aparece en el detalle de la sesión y en la pestaña Notas del cliente, con "Sesión del {fecha}".
   - **Borrador** ([#50](https://github.com/jesustorres38/ivan/issues/50)): lo escrito se guarda en el dispositivo y bajo el nombre aparece "Borrador guardado" (sin la fecha, que ya es un campo). Al volver al formulario sin haber guardado, un aviso que no está en el diseño ("Hemos recuperado lo que no llegaste a guardar", con "Descartar") explica por qué ya hay cosas escritas. "Cerrar sin guardar" borra el borrador; al guardar se descarta la próxima vez que se abre el formulario de ese cliente.
-- **06 · Editar sesión** ([#52](https://github.com/jesustorres38/ivan/issues/52)): el mismo formulario, con los datos de la sesión, "Guardar cambios" y sin borrador local ni "Última: … min". Cerrar y guardar vuelven al detalle de la sesión.
+- **06 · Editar sesión** ([#52](https://github.com/jesustorres38/ivan/issues/52)): el mismo formulario, con los datos de la sesión, "Guardar cambios" y sin borrador local ni "Última: … min". Cerrar y guardar vuelven al detalle de la sesión. Si la sesión tiene nota, el interruptor abre encendido y con su texto ([#54](https://github.com/jesustorres38/ivan/issues/54)); apagarlo, o vaciar el texto, y guardar borra la nota.
 - **07 · Detalle de sesión** ([#52](https://github.com/jesustorres38/ivan/issues/52)):
   - Se abre tocando cualquier tarjeta del historial del cliente.
   - Solo aparecen los textos rellenados; si no hay ninguno, un aviso lo dice. Sin intensidad, la tarjeta dice "Sin indicar".

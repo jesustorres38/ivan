@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   durationChoice,
   sessionFieldErrors,
+  sessionFormInput,
   sessionSchema,
   type SessionFormValues,
 } from "./schema";
@@ -19,6 +20,8 @@ const values: SessionFormValues = {
   objective: "",
   toImprove: "",
   wentWell: "",
+  addNote: false,
+  note: "",
 };
 
 function errors(overrides: Partial<SessionFormValues>) {
@@ -46,7 +49,28 @@ describe("sessionSchema", () => {
       objective: "Tres asaltos",
       to_improve: null,
       went_well: "Buena distancia",
+      note: null,
     });
+  });
+
+  it("con el interruptor encendido, guarda la nota sin espacios de más", () => {
+    expect(
+      schema.parse({ ...values, addNote: true, note: "  Estira al acabar " })
+        .note,
+    ).toBe("Estira al acabar");
+  });
+
+  it("sin el interruptor, o vacía, no hay nota", () => {
+    expect(schema.parse({ ...values, note: "Estira" }).note).toBeNull();
+    expect(schema.parse({ ...values, addNote: true, note: "   " }).note).toBe(
+      null,
+    );
+  });
+
+  it("rechaza una nota demasiado larga solo si se va a guardar", () => {
+    const note = "a".repeat(5001);
+    expect(errors({ addNote: true, note })).toEqual({ note: "noteTooLong" });
+    expect(errors({ note })).toEqual({});
   });
 
   it("la intensidad y los textos son opcionales", () => {
@@ -106,6 +130,22 @@ describe("sessionSchema", () => {
     expect(errors({ toImprove: "a".repeat(2001) })).toEqual({
       toImprove: "textTooLong",
     });
+  });
+});
+
+describe("sessionFormInput", () => {
+  it("lee el formulario enviado; el interruptor llega solo si está encendido", () => {
+    const formData = new FormData();
+    formData.set("date", today);
+    formData.set("note", "Estira");
+    expect(sessionFormInput(formData)).toMatchObject({
+      date: today,
+      type: "",
+      addNote: false,
+      note: "Estira",
+    });
+    formData.set("addNote", "on");
+    expect(sessionFormInput(formData).addNote).toBe(true);
   });
 });
 

@@ -190,6 +190,10 @@
     "toImprovePlaceholder": "E.g. Bring the left hand back to the temple…",
     "wentWell": "What's going well",
     "wentWellPlaceholder": "E.g. Good rhythm and distance control…",
+    "addNote": "Add note",
+    "addNoteHint": "Your client will see it in their history",
+    "noteFor": "Note for {name}",
+    "notePlaceholder": "E.g. Remember to stretch before and after every session.",
     "optional": "Optional",
     "save": "Save session",
     "saveChanges": "Save changes",
@@ -204,6 +208,7 @@
       "typeRequired": "Choose the session type.",
       "intensityInvalid": "Choose an intensity from 1 to 10.",
       "textTooLong": "The text is too long (2000 characters max).",
+      "noteTooLong": "The note is too long (5000 characters max).",
       "notFound": "This client no longer exists.",
       "unexpected": "Couldn't save. Please try again in a few minutes.",
       "sessionNotFound": "This session no longer exists."

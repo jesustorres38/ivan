@@ -34,6 +34,8 @@ export const intensityLevels = [
 export const DURATION_MIN = 1;
 export const DURATION_MAX = 600;
 export const SESSION_TEXT_MAX = 2000;
+/** Límite de `notes.body`. */
+export const NOTE_MAX = 5000;
 const EARLIEST_DATE = "2000-01-01";
 
 /** Errores de cada campo. Son códigos: el texto está en los mensajes (SessionForm.errors). */
@@ -43,7 +45,8 @@ export type SessionFieldError =
   | "durationInvalid"
   | "typeRequired"
   | "intensityInvalid"
-  | "textTooLong";
+  | "textTooLong"
+  | "noteTooLong";
 
 const text = z
   .string()
@@ -105,8 +108,18 @@ export function sessionSchema(today: string) {
       objective: text,
       toImprove: text,
       wentWell: text,
+      // Interruptor "Añadir nota": la nota solo cuenta si está encendido
+      addNote: z.boolean(),
+      note: z.string().trim(),
     })
     .superRefine((values, ctx) => {
+      if (values.addNote && values.note.length > NOTE_MAX) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["note"],
+          message: "noteTooLong" satisfies SessionFieldError,
+        });
+      }
       if (values.duration !== "other") return;
       const minutes = Number(values.durationCustom);
       if (
@@ -131,6 +144,8 @@ export function sessionSchema(today: string) {
       objective: values.objective,
       to_improve: values.toImprove,
       went_well: values.wentWell,
+      /** Texto de la nota de la sesión, o null si no lleva (interruptor apagado o vacía). */
+      note: (values.addNote && values.note) || null,
     }));
 }
 
@@ -138,8 +153,28 @@ type SessionSchema = ReturnType<typeof sessionSchema>;
 
 /** Lo que escribe el entrenador. */
 export type SessionFormValues = z.input<SessionSchema>;
-/** Lo que se guarda, ya limpio y con los nombres de las columnas. */
+/** Lo que se guarda, ya limpio: la sesión con los nombres de las columnas y su nota. */
 export type SessionData = z.output<SessionSchema>;
+
+/**
+ * Lo que envía el formulario, tal como lo espera el esquema. Sin JavaScript también funciona: el
+ * interruptor es una casilla que solo llega si está encendida.
+ */
+export function sessionFormInput(formData: FormData) {
+  const field = (name: string) => formData.get(name) ?? "";
+  return {
+    date: field("date"),
+    duration: field("duration"),
+    durationCustom: field("durationCustom"),
+    type: field("type"),
+    intensity: field("intensity"),
+    objective: field("objective"),
+    toImprove: field("toImprove"),
+    wentWell: field("wentWell"),
+    addNote: formData.has("addNote"),
+    note: field("note"),
+  };
+}
 
 export type SessionField = keyof SessionFormValues;
 

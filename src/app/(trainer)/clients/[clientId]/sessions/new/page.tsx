@@ -61,6 +61,8 @@ export default async function NewSessionPage({
         objective: "",
         toImprove: "",
         wentWell: "",
+        addNote: false,
+        note: "",
       }}
     />
   );

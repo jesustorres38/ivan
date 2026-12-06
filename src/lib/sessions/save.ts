@@ -58,18 +58,19 @@ export type CreateSessionResult =
   { ok: true; id: string } | { ok: false; error: "notFound" | "unexpected" };
 
 /**
- * Registra una sesión de un cliente del entrenador. La clave foránea (client_id, trainer_id)
- * rechaza un cliente que no existe o es de otro entrenador, y RLS exige que trainer_id sea él.
+ * Registra una sesión de un cliente del entrenador, con su nota si la lleva. La clave foránea
+ * (client_id, trainer_id) rechaza un cliente que no existe o es de otro entrenador, y RLS exige
+ * que trainer_id sea él. Si la nota no se puede guardar, se deshace la sesión: o todo o nada.
  */
 export async function createSession(
   supabase: Db,
   trainerId: string,
   clientId: string,
-  data: SessionData,
+  { note, ...session }: SessionData,
 ): Promise<CreateSessionResult> {
   const { data: row, error } = await supabase
     .from("training_sessions")
-    .insert({ ...data, client_id: clientId, trainer_id: trainerId })
+    .insert({ ...session, client_id: clientId, trainer_id: trainerId })
     .select("id")
     .single();
 
@@ -81,6 +82,23 @@ export async function createSession(
       code: error.code,
     });
     return { ok: false, error: "unexpected" };
+  }
+
+  if (note !== null) {
+    const { error: noteError } = await supabase.from("notes").insert({
+      client_id: clientId,
+      trainer_id: trainerId,
+      session_id: row.id,
+      body: note,
+    });
+    if (noteError) {
+      console.error("No se ha podido guardar la nota de la sesión", {
+        sessionId: row.id,
+        code: noteError.code,
+      });
+      await deleteSession(supabase, trainerId, clientId, row.id);
+      return { ok: false, error: "unexpected" };
+    }
   }
   return { ok: true, id: row.id };
 }
@@ -143,19 +161,19 @@ export type ChangeSessionResult =
   { ok: true } | { ok: false; error: "notFound" | "unexpected" };
 
 /**
- * Cambia una sesión. Si no hay fila que cambiar (ya no existe o no es suya), "notFound": RLS no
- * da error, simplemente no la ve.
+ * Cambia una sesión y su nota. Si no hay fila que cambiar (ya no existe o no es suya),
+ * "notFound": RLS no da error, simplemente no la ve.
  */
 export async function updateSession(
   supabase: Db,
   trainerId: string,
   clientId: string,
   sessionId: string,
-  data: SessionData,
+  { note, ...session }: SessionData,
 ): Promise<ChangeSessionResult> {
   const { data: row, error } = await supabase
     .from("training_sessions")
-    .update(data)
+    .update(session)
     .eq("id", sessionId)
     .eq("client_id", clientId)
     .eq("trainer_id", trainerId)
@@ -169,7 +187,68 @@ export async function updateSession(
     });
     return { ok: false, error: "unexpected" };
   }
-  return row ? { ok: true } : { ok: false, error: "notFound" };
+  if (!row) return { ok: false, error: "notFound" };
+
+  const noteResult = await saveSessionNote(
+    supabase,
+    trainerId,
+    clientId,
+    sessionId,
+    note,
+  );
+  return noteResult ? { ok: true } : { ok: false, error: "unexpected" };
+}
+
+/**
+ * Deja la nota de la sesión como dice el formulario, que muestra la primera: sin texto se borran
+ * sus notas; con texto, se cambia la primera o, si no tiene, se crea. Devuelve si ha ido bien.
+ */
+async function saveSessionNote(
+  supabase: Db,
+  trainerId: string,
+  clientId: string,
+  sessionId: string,
+  note: string | null,
+): Promise<boolean> {
+  let error: { code: string } | null;
+  if (note === null) {
+    ({ error } = await supabase
+      .from("notes")
+      .delete()
+      .eq("session_id", sessionId)
+      .eq("trainer_id", trainerId));
+  } else {
+    const first = await supabase
+      .from("notes")
+      .select("id")
+      .eq("session_id", sessionId)
+      .eq("trainer_id", trainerId)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    ({ error } = first.error
+      ? first
+      : first.data
+        ? await supabase
+            .from("notes")
+            .update({ body: note })
+            .eq("id", first.data.id)
+        : await supabase.from("notes").insert({
+            client_id: clientId,
+            trainer_id: trainerId,
+            session_id: sessionId,
+            body: note,
+          }));
+  }
+
+  if (error) {
+    console.error("No se ha podido guardar la nota de la sesión", {
+      sessionId,
+      code: error.code,
+    });
+    return false;
+  }
+  return true;
 }
 
 /**

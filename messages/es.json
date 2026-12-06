@@ -190,6 +190,10 @@
     "toImprovePlaceholder": "Ej. Recoger la mano izquierda a la sien…",
     "wentWell": "Qué se está haciendo bien",
     "wentWellPlaceholder": "Ej. Buen ritmo y control de distancia…",
+    "addNote": "Añadir nota",
+    "addNoteHint": "La verá el cliente en su historial",
+    "noteFor": "Nota para {name}",
+    "notePlaceholder": "Ej. Recuerda estirar antes y después de cada sesión.",
     "optional": "Opcional",
     "save": "Guardar sesión",
     "saveChanges": "Guardar cambios",
@@ -204,6 +208,7 @@
       "typeRequired": "Elige el tipo de sesión.",
       "intensityInvalid": "Elige una intensidad del 1 al 10.",
       "textTooLong": "El texto es demasiado largo (máximo 2000 caracteres).",
+      "noteTooLong": "La nota es demasiado larga (máximo 5000 caracteres).",
       "notFound": "Este cliente ya no existe.",
       "unexpected": "No se ha podido guardar. Inténtalo de nuevo en unos minutos.",
       "sessionNotFound": "Esta sesión ya no existe."
