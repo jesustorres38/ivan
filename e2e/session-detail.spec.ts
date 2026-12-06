@@ -143,6 +143,14 @@ test("abre una sesión desde el historial, la revisa y la edita", async ({
       .getByRole("region", { name: "Nota visible para el cliente" })
       .getByText(`Estira después de cada clase ${suffix}`),
   ).toBeVisible();
+  // Al volver a editarla, el formulario tiene lo guardado, no lo de la vez anterior
+  await page.getByRole("link", { name: "Editar sesión" }).click();
+  await expect(
+    page.getByLabel("Qué se está haciendo bien").filter({ visible: true }),
+  ).toHaveValue("Buen jab");
+  await expect(
+    page.getByLabel("Nota para Tomás Puig").filter({ visible: true }),
+  ).toHaveValue(`Estira después de cada clase ${suffix}`);
 });
 
 test("registra una sesión con nota y la nota aparece en el detalle y en Notas", async ({
