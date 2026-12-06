@@ -42,29 +42,34 @@ export default async function EditSessionPage({
   );
   if (!session) notFound();
 
+  const defaultValues: SessionFormValues = {
+    date: session.date,
+    ...durationChoice(session.durationMin),
+    type: session.type,
+    intensity:
+      session.intensity === null
+        ? ""
+        : (String(session.intensity) as SessionFormValues["intensity"]),
+    objective: session.objective ?? "",
+    toImprove: session.toImprove ?? "",
+    wentWell: session.wentWell ?? "",
+    // El formulario muestra la primera nota de la sesión (solo se crea una desde aquí)
+    addNote: session.notes.length > 0,
+    note: session.notes[0]?.body ?? "",
+  };
+
   return (
+    // Con cacheComponents, al volver a esta página se reutiliza el formulario de la vez anterior,
+    // con lo que se escribió entonces: si la sesión o su nota han cambiado, la key lo monta de nuevo
     <SessionForm
+      key={JSON.stringify(defaultValues)}
       mode="edit"
       clientName={session.clientName}
       today={todayIn(appTimeZone)}
       lastDurationMin={null}
       closeHref={sessionPath(clientId, sessionId)}
       action={updateSessionAction.bind(null, clientId, sessionId)}
-      defaultValues={{
-        date: session.date,
-        ...durationChoice(session.durationMin),
-        type: session.type,
-        intensity:
-          session.intensity === null
-            ? ""
-            : (String(session.intensity) as SessionFormValues["intensity"]),
-        objective: session.objective ?? "",
-        toImprove: session.toImprove ?? "",
-        wentWell: session.wentWell ?? "",
-        // El formulario muestra la primera nota de la sesión (solo se crea una desde aquí)
-        addNote: session.notes.length > 0,
-        note: session.notes[0]?.body ?? "",
-      }}
+      defaultValues={defaultValues}
     />
   );
 }
