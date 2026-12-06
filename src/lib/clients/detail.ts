@@ -50,7 +50,8 @@ export type ClientNote = {
   id: string;
   body: string;
   createdAt: string;
-  /** Fecha de la sesión si es una nota de sesión; null si es una nota general. */
+  /** Sesión de la nota y su fecha; null en una nota general. */
+  sessionId: string | null;
   sessionDate: string | null;
 };
 
@@ -101,7 +102,7 @@ export async function getClientDetail(
       .limit(sessionLimit),
     supabase
       .from("notes")
-      .select("id, body, created_at, training_sessions(date)")
+      .select("id, body, created_at, session_id, training_sessions(date)")
       .eq("client_id", clientId)
       .eq("trainer_id", trainerId)
       .order("created_at", { ascending: false }),
@@ -152,6 +153,7 @@ export async function getClientDetail(
       id: note.id,
       body: note.body,
       createdAt: note.created_at,
+      sessionId: note.session_id,
       sessionDate: note.training_sessions?.date ?? null,
     })),
   };
