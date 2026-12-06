@@ -12,6 +12,11 @@ export function clientPath(clientId: string) {
   return `/clients/${clientId}`;
 }
 
+/** Detalle del cliente con las `sessions` más recientes del historial ("Ver más"). */
+export function clientHistoryPath(clientId: string, sessions: number) {
+  return `${clientPath(clientId)}?sessions=${sessions}`;
+}
+
 /** De dónde se abre "Nueva sesión": al guardar se vuelve allí. Por defecto, la lista. */
 export type NewSessionOrigin = "list" | "detail";
 

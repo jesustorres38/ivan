@@ -8,8 +8,24 @@ import type { Database } from "@/lib/supabase/database.types";
 type Db = SupabaseClient<Database>;
 type Enums = Database["public"]["Enums"];
 
-/** Sesiones que se muestran al abrir el historial. "Ver más" llega con F3-07 (#51). */
+/** Sesiones que se muestran al abrir el historial; "Ver más" trae otras tantas. */
 export const SESSIONS_PAGE_SIZE = 20;
+/** Tope de sesiones de una sola vez, para que un ?sessions= enorme no pida la tabla entera. */
+export const SESSIONS_MAX = 1000;
+
+/**
+ * Cuántas sesiones del historial mostrar según ?sessions= de la URL: múltiplos de la página, de
+ * SESSIONS_PAGE_SIZE a SESSIONS_MAX. Cualquier otra cosa da la primera página.
+ */
+export function sessionLimit(param: string | string[] | undefined) {
+  const value = Number(Array.isArray(param) ? param[0] : param);
+  if (!Number.isInteger(value) || value <= SESSIONS_PAGE_SIZE)
+    return SESSIONS_PAGE_SIZE;
+  return Math.min(
+    Math.ceil(value / SESSIONS_PAGE_SIZE) * SESSIONS_PAGE_SIZE,
+    SESSIONS_MAX,
+  );
+}
 
 /**
  * Acceso del cliente a su área:
@@ -46,6 +62,7 @@ export type ClientDetail = {
   startDate: string;
   status: Enums["client_status"];
   access: ClientAccess;
+  /** Las más recientes primero (por fecha y, en el mismo día, la última registrada). */
   sessions: ClientSession[];
   sessionCount: number;
   notes: ClientNote[];
@@ -59,7 +76,10 @@ export async function getClientDetail(
   supabase: Db,
   trainerId: string,
   clientId: string,
-  now = new Date(),
+  {
+    sessionLimit = SESSIONS_PAGE_SIZE,
+    now = new Date(),
+  }: { sessionLimit?: number; now?: Date } = {},
 ): Promise<ClientDetail | null> {
   const [client, sessions, notes, invites] = await Promise.all([
     supabase
@@ -78,7 +98,7 @@ export async function getClientDetail(
       .eq("trainer_id", trainerId)
       .order("date", { ascending: false })
       .order("created_at", { ascending: false })
-      .limit(SESSIONS_PAGE_SIZE),
+      .limit(sessionLimit),
     supabase
       .from("notes")
       .select("id, body, created_at, training_sessions(date)")

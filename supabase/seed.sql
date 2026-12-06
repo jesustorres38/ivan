@@ -19,7 +19,7 @@
 -- | Lucía   | Marta      | Con acceso                   | Activa    | 6 sesiones, notas de sesión y generales |
 -- | Javier  | Marta      | Invitación pendiente         | Activo    | 3 sesiones, una nota general  |
 -- | Nora    | Marta      | Sin acceso (invitación caducada) | Activa | 1 sesión              |
--- | Pablo   | Marta      | Sin acceso                   | Archivado | 2 sesiones antiguas           |
+-- | Pablo   | Marta      | Sin acceso                   | Archivado | 45 sesiones antiguas          |
 -- | Sara    | Leo        | Con acceso                   | Activa    | 3 sesiones, notas             |
 -- | Tomás   | Leo        | Sin acceso                   | Activo    | Sin sesiones                  |
 --
@@ -156,6 +156,16 @@ values
   ('c0000000-0000-4000-8000-000000000015', 'b0000000-0000-4000-8000-000000000005',
    'a0000000-0000-4000-8000-000000000012', current_date - 12, 45, 'physical', 9,
    'Interval training', null, 'Great recovery between rounds');
+
+-- Pablo: historial largo (45 sesiones en total) para probar "Ver más" en el detalle. Una cada dos
+-- días antes de las dos de arriba, todas después de su alta.
+insert into public.training_sessions
+  (client_id, trainer_id, date, duration_min, type, intensity, objective)
+select 'b0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000011',
+  current_date - 300 - 2 * n, 60,
+  (array['technique', 'physical', 'bag_mitts', 'sparring']::public.session_type[])[n % 4 + 1],
+  null, 'Clase ' || (44 - n)
+from generate_series(1, 43) as n;
 
 -- ---------------------------------------------------------------------------------------------
 -- Notas: de sesión (session_id) y generales (sin sesión)
