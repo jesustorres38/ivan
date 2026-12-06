@@ -1,9 +1,10 @@
 import { z } from "zod";
 
+import { NOTE_MAX } from "@/lib/notes/schema";
+
 import {
   durationPresets,
   intensityLevels,
-  NOTE_MAX,
   SESSION_TEXT_MAX,
   sessionTypes,
   type SessionFormValues,
