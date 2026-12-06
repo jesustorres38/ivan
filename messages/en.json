@@ -166,11 +166,14 @@
     "empty": {
       "history": "No sessions yet. Log the first one with the “Session” button.",
       "notes": "No notes yet."
-    }
+    },
+    "sessionDeleted": "Session deleted."
   },
   "SessionForm": {
     "title": "New session",
     "titleFor": "New session for {name}",
+    "editTitle": "Edit session",
+    "editTitleFor": "Edit session for {name}",
     "close": "Close without saving",
     "date": "Date",
     "duration": "Duration",
@@ -189,6 +192,7 @@
     "wentWellPlaceholder": "E.g. Good rhythm and distance control…",
     "optional": "Optional",
     "save": "Save session",
+    "saveChanges": "Save changes",
     "saving": "Saving…",
     "draftSaved": "Draft saved",
     "draftRestored": "We've restored what you hadn't saved yet.",
@@ -201,7 +205,38 @@
       "intensityInvalid": "Choose an intensity from 1 to 10.",
       "textTooLong": "The text is too long (2000 characters max).",
       "notFound": "This client no longer exists.",
-      "unexpected": "Couldn't save. Please try again in a few minutes."
+      "unexpected": "Couldn't save. Please try again in a few minutes.",
+      "sessionNotFound": "This session no longer exists."
+    }
+  },
+  "SessionDetail": {
+    "title": "Session",
+    "titleFor": "Session for {name}",
+    "back": "Back to {name}",
+    "relativeDate": "{day, select, today {Today} yesterday {Yesterday} other {}}, {date}",
+    "type": "Type",
+    "duration": "Duration",
+    "minutes": "{minutes} min",
+    "intensity": "Intensity",
+    "intensityValue": "{value} / 10",
+    "intensityNone": "Not set",
+    "objective": "Session goal",
+    "toImprove": "To improve",
+    "wentWell": "What's going well",
+    "noTexts": "This session has no goal or comments.",
+    "note": "Note visible to the client",
+    "edit": "Edit session",
+    "delete": {
+      "open": "Delete session",
+      "title": "Delete this session?",
+      "description": "{notes, plural, =0 {It will be deleted for good.} one {It will be deleted for good, along with its note.} other {It will be deleted for good, along with its # notes.}}",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "deleting": "Deleting…",
+      "errors": {
+        "notFound": "This session no longer exists.",
+        "unexpected": "It couldn't be deleted. Please try again in a few minutes."
+      }
     }
   },
   "AccessLink": {

@@ -37,6 +37,11 @@ Se aplican al construir cada pantalla:
   - Al guardar se vuelve a donde se abrió: a la lista, con el aviso "Sesión de {nombre} guardada", o al detalle del cliente, con la sesión arriba del historial.
   - "Añadir nota" llega con [#54](https://github.com/jesustorres38/ivan/issues/54). La etiqueta "Rápida" no se usa.
   - **Borrador** ([#50](https://github.com/jesustorres38/ivan/issues/50)): lo escrito se guarda en el dispositivo y bajo el nombre aparece "Borrador guardado" (sin la fecha, que ya es un campo). Al volver al formulario sin haber guardado, un aviso que no está en el diseño ("Hemos recuperado lo que no llegaste a guardar", con "Descartar") explica por qué ya hay cosas escritas. "Cerrar sin guardar" borra el borrador; al guardar se descarta la próxima vez que se abre el formulario de ese cliente.
+- **06 · Editar sesión** ([#52](https://github.com/jesustorres38/ivan/issues/52)): el mismo formulario, con los datos de la sesión, "Guardar cambios" y sin borrador local ni "Última: … min". Cerrar y guardar vuelven al detalle de la sesión.
+- **07 · Detalle de sesión** ([#52](https://github.com/jesustorres38/ivan/issues/52)):
+  - Se abre tocando cualquier tarjeta del historial del cliente.
+  - Solo aparecen los textos rellenados; si no hay ninguno, un aviso lo dice. Sin intensidad, la tarjeta dice "Sin indicar".
+  - La papelera pide confirmación en un diálogo que avisa de que la nota de la sesión se borra con ella. Al borrar se vuelve al detalle del cliente con el aviso "Sesión borrada".
 - **03 · Aceptar invitación:** el saludo es "Hola, {nombre}" en vez de "Bienvenido, {nombre}", porque no sabemos el género de cada persona. El texto de debajo cambia según la cuenta: el alta de un entrenador ([#40](https://github.com/jesustorres38/ivan/issues/40)) no menciona a ningún entrenador; el de un cliente llega con [#60](https://github.com/jesustorres38/ivan/issues/60).
 - **02 · Restablecer contraseña:** el texto avisa de que se cerrará la sesión en los demás dispositivos, que es lo que ocurre al guardar.
 - **13 · Administración** ([#41](https://github.com/jesustorres38/ivan/issues/41)):

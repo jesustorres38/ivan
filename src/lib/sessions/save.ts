@@ -84,3 +84,118 @@ export async function createSession(
   }
   return { ok: true, id: row.id };
 }
+
+export type SessionDetail = {
+  id: string;
+  clientName: string;
+  clientStatus: Enums["client_status"];
+  date: string;
+  durationMin: number;
+  type: Enums["session_type"];
+  intensity: number | null;
+  objective: string | null;
+  toImprove: string | null;
+  wentWell: string | null;
+  /** Notas de esta sesión, la más antigua primero. */
+  notes: { id: string; body: string }[];
+};
+
+/**
+ * Una sesión de un cliente del entrenador, con el nombre del cliente y sus notas. null si no
+ * existe, es de otro cliente o de otro entrenador.
+ */
+export async function getSessionDetail(
+  supabase: Db,
+  trainerId: string,
+  clientId: string,
+  sessionId: string,
+): Promise<SessionDetail | null> {
+  const { data, error } = await supabase
+    .from("training_sessions")
+    .select(
+      "id, date, duration_min, type, intensity, objective, to_improve, went_well, client:clients(name, status), notes(id, body)",
+    )
+    .eq("id", sessionId)
+    .eq("client_id", clientId)
+    .eq("trainer_id", trainerId)
+    .order("created_at", { referencedTable: "notes", ascending: true })
+    .maybeSingle();
+  if (error)
+    throw new Error("No se ha podido leer la sesión", { cause: error });
+  if (!data?.client) return null;
+
+  return {
+    id: data.id,
+    clientName: data.client.name,
+    clientStatus: data.client.status,
+    date: data.date,
+    durationMin: data.duration_min,
+    type: data.type,
+    intensity: data.intensity,
+    objective: data.objective,
+    toImprove: data.to_improve,
+    wentWell: data.went_well,
+    notes: data.notes,
+  };
+}
+
+export type ChangeSessionResult =
+  { ok: true } | { ok: false; error: "notFound" | "unexpected" };
+
+/**
+ * Cambia una sesión. Si no hay fila que cambiar (ya no existe o no es suya), "notFound": RLS no
+ * da error, simplemente no la ve.
+ */
+export async function updateSession(
+  supabase: Db,
+  trainerId: string,
+  clientId: string,
+  sessionId: string,
+  data: SessionData,
+): Promise<ChangeSessionResult> {
+  const { data: row, error } = await supabase
+    .from("training_sessions")
+    .update(data)
+    .eq("id", sessionId)
+    .eq("client_id", clientId)
+    .eq("trainer_id", trainerId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    console.error("No se ha podido cambiar la sesión", {
+      sessionId,
+      code: error.code,
+    });
+    return { ok: false, error: "unexpected" };
+  }
+  return row ? { ok: true } : { ok: false, error: "notFound" };
+}
+
+/**
+ * Borra una sesión. Sus notas se borran con ella (on delete cascade en notes.session_id).
+ */
+export async function deleteSession(
+  supabase: Db,
+  trainerId: string,
+  clientId: string,
+  sessionId: string,
+): Promise<ChangeSessionResult> {
+  const { data: row, error } = await supabase
+    .from("training_sessions")
+    .delete()
+    .eq("id", sessionId)
+    .eq("client_id", clientId)
+    .eq("trainer_id", trainerId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    console.error("No se ha podido borrar la sesión", {
+      sessionId,
+      code: error.code,
+    });
+    return { ok: false, error: "unexpected" };
+  }
+  return row ? { ok: true } : { ok: false, error: "notFound" };
+}

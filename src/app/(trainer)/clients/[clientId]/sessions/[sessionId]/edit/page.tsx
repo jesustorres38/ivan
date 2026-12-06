@@ -1,0 +1,66 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { z } from "zod";
+
+import { requireRole } from "@/lib/auth/session";
+import { appTimeZone, todayIn } from "@/lib/clients/last-session";
+import { getSessionDetail } from "@/lib/sessions/save";
+import { durationChoice, type SessionFormValues } from "@/lib/sessions/schema";
+import { createClient } from "@/lib/supabase/server";
+import { sessionPath } from "@/lib/trainer/routes";
+
+import { SessionForm } from "../../session-form";
+import { updateSessionAction } from "../actions";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("SessionForm");
+  return { title: `${t("editTitle")} · ivanbcn` };
+}
+
+/**
+ * Editar una sesión: el mismo formulario que al registrarla, con sus datos puestos y sin borrador
+ * local. Al guardar o cerrar se vuelve a su detalle. Una que no es del entrenador da 404.
+ */
+export default async function EditSessionPage({
+  params,
+}: PageProps<"/clients/[clientId]/sessions/[sessionId]/edit">) {
+  const { clientId, sessionId } = await params;
+  if (
+    !z.uuid().safeParse(clientId).success ||
+    !z.uuid().safeParse(sessionId).success
+  )
+    notFound();
+
+  const trainer = await requireRole("trainer");
+  const session = await getSessionDetail(
+    await createClient(),
+    trainer.id,
+    clientId,
+    sessionId,
+  );
+  if (!session) notFound();
+
+  return (
+    <SessionForm
+      mode="edit"
+      clientName={session.clientName}
+      today={todayIn(appTimeZone)}
+      lastDurationMin={null}
+      closeHref={sessionPath(clientId, sessionId)}
+      action={updateSessionAction.bind(null, clientId, sessionId)}
+      defaultValues={{
+        date: session.date,
+        ...durationChoice(session.durationMin),
+        type: session.type,
+        intensity:
+          session.intensity === null
+            ? ""
+            : (String(session.intensity) as SessionFormValues["intensity"]),
+        objective: session.objective ?? "",
+        toImprove: session.toImprove ?? "",
+        wentWell: session.wentWell ?? "",
+      }}
+    />
+  );
+}

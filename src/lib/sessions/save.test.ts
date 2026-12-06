@@ -4,7 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Database } from "@/lib/supabase/database.types";
 
-import { createSession, getNewSessionContext } from "./save";
+import {
+  createSession,
+  deleteSession,
+  getNewSessionContext,
+  getSessionDetail,
+  updateSession,
+} from "./save";
 
 vi.mock("server-only", () => ({}));
 
@@ -118,6 +124,117 @@ describe("createSession", () => {
   it("cualquier otro error es unexpected", async () => {
     result = { data: null, error: { code: "42501" } };
     await expect(createSession(fakeDb(), "t1", "c1", data)).resolves.toEqual({
+      ok: false,
+      error: "unexpected",
+    });
+  });
+});
+
+describe("getSessionDetail", () => {
+  it("trae la sesión del cliente y del entrenador, con el nombre del cliente y sus notas", async () => {
+    result = {
+      data: {
+        id: "s1",
+        date: "2026-12-04",
+        duration_min: 45,
+        type: "sparring",
+        intensity: 8,
+        objective: "Asaltos",
+        to_improve: null,
+        went_well: "Distancia",
+        client: { name: "Lucía", status: "active" },
+        notes: [{ id: "n1", body: "Muy bien" }],
+      },
+      error: null,
+    };
+
+    await expect(getSessionDetail(fakeDb(), "t1", "c1", "s1")).resolves.toEqual(
+      {
+        id: "s1",
+        clientName: "Lucía",
+        clientStatus: "active",
+        date: "2026-12-04",
+        durationMin: 45,
+        type: "sparring",
+        intensity: 8,
+        objective: "Asaltos",
+        toImprove: null,
+        wentWell: "Distancia",
+        notes: [{ id: "n1", body: "Muy bien" }],
+      },
+    );
+    expect(calls).toContainEqual(["eq", "id", "s1"]);
+    expect(calls).toContainEqual(["eq", "client_id", "c1"]);
+    expect(calls).toContainEqual(["eq", "trainer_id", "t1"]);
+  });
+
+  it("devuelve null si no existe o no es suya", async () => {
+    result = { data: null, error: null };
+    await expect(getSessionDetail(fakeDb(), "t1", "c1", "s9")).resolves.toBe(
+      null,
+    );
+  });
+
+  it("lanza si falla la consulta", async () => {
+    result = { data: null, error: { code: "XX000" } };
+    await expect(getSessionDetail(fakeDb(), "t1", "c1", "s1")).rejects.toThrow(
+      "No se ha podido leer la sesión",
+    );
+  });
+});
+
+describe("updateSession", () => {
+  it("cambia la sesión del cliente y del entrenador", async () => {
+    result = { data: { id: "s1" }, error: null };
+
+    await expect(
+      updateSession(fakeDb(), "t1", "c1", "s1", data),
+    ).resolves.toEqual({ ok: true });
+    expect(calls).toContainEqual(["update", data]);
+    expect(calls).toContainEqual(["eq", "id", "s1"]);
+    expect(calls).toContainEqual(["eq", "client_id", "c1"]);
+    expect(calls).toContainEqual(["eq", "trainer_id", "t1"]);
+  });
+
+  it("si no hay fila que cambiar es notFound", async () => {
+    result = { data: null, error: null };
+    await expect(
+      updateSession(fakeDb(), "t1", "c1", "s9", data),
+    ).resolves.toEqual({ ok: false, error: "notFound" });
+  });
+
+  it("un error de la base de datos es unexpected", async () => {
+    result = { data: null, error: { code: "23514" } };
+    await expect(
+      updateSession(fakeDb(), "t1", "c1", "s1", data),
+    ).resolves.toEqual({ ok: false, error: "unexpected" });
+  });
+});
+
+describe("deleteSession", () => {
+  it("borra la sesión del cliente y del entrenador", async () => {
+    result = { data: { id: "s1" }, error: null };
+
+    await expect(deleteSession(fakeDb(), "t1", "c1", "s1")).resolves.toEqual({
+      ok: true,
+    });
+    expect(calls).toContainEqual(["delete"]);
+    expect(calls).toContainEqual(["eq", "id", "s1"]);
+    expect(calls).toContainEqual(["eq", "client_id", "c1"]);
+    expect(calls).toContainEqual(["eq", "trainer_id", "t1"]);
+  });
+
+  it("si no hay fila que borrar es notFound", async () => {
+    result = { data: null, error: null };
+    await expect(deleteSession(fakeDb(), "t1", "c1", "s9")).resolves.toEqual({
+      ok: false,
+      error: "notFound",
+    });
+  });
+
+  it("un error de la base de datos es unexpected", async () => {
+    result = { data: null, error: { code: "42501" } };
+    await expect(deleteSession(fakeDb(), "t1", "c1", "s1")).resolves.toEqual({
       ok: false,
       error: "unexpected",
     });

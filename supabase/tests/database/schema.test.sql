@@ -3,7 +3,7 @@
 -- Los tests de aislamiento por RLS llegan con F2-03 (#29).
 
 begin;
-select plan(34);
+select plan(36);
 
 -- Tablas, con RLS activado
 select tables_are(
@@ -168,6 +168,25 @@ select ok(
   (select updated_at > '2000-01-01' from public.clients
     where id = '00000000-0000-0000-0000-0000000000c1'),
   'updated_at se actualiza solo'
+);
+
+-- Borrar una sesión borra sus notas, pero no las generales del cliente
+insert into public.training_sessions (id, client_id, trainer_id, date, duration_min, type) values
+  ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000c1',
+   '00000000-0000-0000-0000-00000000000a', '2026-12-02', 45, 'technique');
+insert into public.notes (client_id, trainer_id, session_id, body) values
+  ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000000a',
+   '00000000-0000-0000-0000-0000000000d2', 'Nota de la sesión');
+delete from public.training_sessions where id = '00000000-0000-0000-0000-0000000000d2';
+select is(
+  (select count(*)::int from public.notes
+    where session_id = '00000000-0000-0000-0000-0000000000d2'),
+  0, 'Borrar una sesión borra sus notas'
+);
+select is(
+  (select count(*)::int from public.notes
+    where client_id = '00000000-0000-0000-0000-0000000000c1' and session_id is null),
+  1, 'Borrar una sesión no borra las notas generales del cliente'
 );
 
 -- Borrado en cascada (RGPD): borrar el cliente borra sesiones, notas e invitaciones

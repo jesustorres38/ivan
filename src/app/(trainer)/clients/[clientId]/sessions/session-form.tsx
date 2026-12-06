@@ -39,9 +39,11 @@ import {
 } from "@/lib/sessions/schema";
 import { cn } from "@/lib/utils";
 
-import type { SessionFormState } from "./actions";
+import type { SessionFormState } from "./new/actions";
 
 type Props = {
+  /** "new" registra una sesión (con borrador local); "edit" cambia una ya guardada. */
+  mode: "new" | "edit";
   clientName: string;
   /** Hoy (YYYY-MM-DD) en la zona del gimnasio: fecha por defecto y la más tardía permitida. */
   today: string;
@@ -49,10 +51,11 @@ type Props = {
   /** Duración de la última sesión, para el "Última: 45 min" junto a Duración. */
   lastDurationMin: number | null;
   closeHref: string;
-  /** Dónde se guarda el borrador local de este cliente (ver lib/sessions/draft). */
-  draftKey: string;
-  /** Última sesión registrada del cliente: si cambia, el borrador ya se guardó y se descarta. */
-  draftBase: string | null;
+  /**
+   * Borrador local, solo al crear (ver lib/sessions/draft): `key` es dónde se guarda y `base`, la
+   * última sesión registrada del cliente (si cambia, el borrador ya se guardó y se descarta).
+   */
+  draft?: { key: string; base: string | null };
   action: (
     state: SessionFormState,
     formData: FormData,
@@ -68,20 +71,22 @@ const choiceClass = cn(
 );
 
 /**
- * Formulario rápido de nueva sesión (diseño: docs/designs/06-nueva-editar-sesion). Pensado para
+ * Formulario rápido de nueva sesión y de editar sesión (diseño: docs/designs/06-nueva-editar-sesion). Pensado para
  * rellenarse en menos de 30 segundos entre dos clases: fecha y duración ya puestas, el resto con
  * botones grandes, y el botón de guardar fijo abajo, en la zona del pulgar.
  */
 export function SessionForm({
+  mode,
   clientName,
   today,
   defaultValues,
   lastDurationMin,
   closeHref,
-  draftKey,
-  draftBase,
+  draft,
   action,
 }: Props) {
+  const draftKey = draft?.key;
+  const draftBase = draft?.base ?? null;
   const formId = useId();
   const t = useTranslations("SessionForm");
   const tType = useTranslations("SessionType");
@@ -126,9 +131,10 @@ export function SessionForm({
 
   // Al abrir, recupera lo que se escribió y no se llegó a guardar (cobertura, recarga…)
   useEffect(() => {
-    const draft = readSessionDraft(draftKey, draftBase);
-    if (!draft || isUntouched(draft, defaultValues)) return;
-    fill(draft);
+    if (!draftKey) return;
+    const saved = readSessionDraft(draftKey, draftBase);
+    if (!saved || isUntouched(saved, defaultValues)) return;
+    fill(saved);
     // El borrador solo existe en el navegador: no se puede saber al pintar en el servidor
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDraftRestored(true);
@@ -136,26 +142,25 @@ export function SessionForm({
   }, [draftKey, draftBase, defaultValues, fill]);
 
   // Mientras se escribe, lo guarda en el dispositivo; si vuelve a estar como al abrir, lo borra
-  useEffect(
-    () =>
-      subscribe({
-        formState: { values: true },
-        callback: ({ values }) => {
-          if (isUntouched(values, defaultValues)) {
-            clearSessionDraft(draftKey);
-            setDraftSaved(false);
-          } else {
-            setDraftSaved(writeSessionDraft(draftKey, draftBase, values));
-          }
-        },
-      }),
-    [subscribe, draftKey, draftBase, defaultValues],
-  );
+  useEffect(() => {
+    if (!draftKey) return;
+    return subscribe({
+      formState: { values: true },
+      callback: ({ values }) => {
+        if (isUntouched(values, defaultValues)) {
+          clearSessionDraft(draftKey);
+          setDraftSaved(false);
+        } else {
+          setDraftSaved(writeSessionDraft(draftKey, draftBase, values));
+        }
+      },
+    });
+  }, [subscribe, draftKey, draftBase, defaultValues]);
 
   function discardDraft() {
     fill(defaultValues);
     clearErrors();
-    clearSessionDraft(draftKey);
+    if (draftKey) clearSessionDraft(draftKey);
     setDraftRestored(false);
     setDraftSaved(false);
   }
@@ -200,7 +205,9 @@ export function SessionForm({
         <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3">
           <Link
             href={closeHref}
-            onClick={() => clearSessionDraft(draftKey)}
+            onClick={() => {
+              if (draftKey) clearSessionDraft(draftKey);
+            }}
             aria-label={t("close")}
             className={buttonVariants({ variant: "outline", size: "icon" })}
           >
@@ -209,7 +216,9 @@ export function SessionForm({
           <div className="flex min-w-0 flex-1 flex-col">
             <h1 className="truncate font-heading text-headline-md tracking-tight">
               <span className="sr-only">
-                {t("titleFor", { name: clientName })}
+                {t(mode === "edit" ? "editTitleFor" : "titleFor", {
+                  name: clientName,
+                })}
               </span>
               <span aria-hidden="true">{clientName}</span>
             </h1>
@@ -406,7 +415,9 @@ export function SessionForm({
 
           {state.error ? (
             <p role="alert" className="text-label-md text-destructive">
-              {t(`errors.${state.error}`)}
+              {t(
+                `errors.${mode === "edit" && state.error === "notFound" ? "sessionNotFound" : state.error}`,
+              )}
             </p>
           ) : null}
         </form>
@@ -421,7 +432,9 @@ export function SessionForm({
             className="w-full"
             disabled={isPending}
           >
-            {isPending ? t("saving") : t("save")}
+            {isPending
+              ? t("saving")
+              : t(mode === "edit" ? "saveChanges" : "save")}
           </Button>
         </div>
       </footer>

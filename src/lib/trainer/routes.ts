@@ -36,3 +36,16 @@ export const sessionSavedParam = "sessionSaved";
 export function editClientPath(clientId: string) {
   return `/clients/${clientId}/edit`;
 }
+
+/** Detalle de una sesión. */
+export function sessionPath(clientId: string, sessionId: string) {
+  return `/clients/${clientId}/sessions/${sessionId}`;
+}
+
+/** Editar una sesión. */
+export function editSessionPath(clientId: string, sessionId: string) {
+  return `${sessionPath(clientId, sessionId)}/edit`;
+}
+
+/** Parámetro del detalle del cliente que muestra "Sesión borrada". */
+export const sessionDeletedParam = "sessionDeleted";

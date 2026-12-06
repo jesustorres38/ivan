@@ -57,6 +57,14 @@ describe("sessionSchema", () => {
     });
   });
 
+  it("un grupo de radios sin marcar (null) cuenta como no elegido", () => {
+    const parsed = schema.parse({ ...values, intensity: null });
+    expect(parsed.intensity).toBeNull();
+    expect(
+      sessionFieldErrors(schema.safeParse({ ...values, type: null }).error!),
+    ).toEqual({ type: "typeRequired" });
+  });
+
   it("hay que elegir el tipo", () => {
     expect(errors({ type: "" })).toEqual({ type: "typeRequired" });
     expect(errors({ type: "boxing" })).toEqual({ type: "typeRequired" });

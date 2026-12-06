@@ -51,6 +51,15 @@ const text = z
   .max(SESSION_TEXT_MAX, { error: "textTooLong" satisfies SessionFieldError })
   .transform((value) => value || null);
 
+/**
+ * Un grupo de radios sin ninguna marcada llega como null de React Hook Form (p. ej. al quitar la
+ * intensidad y salir del campo): para el esquema es lo mismo que "", nada elegido. Se mantiene el
+ * tipo del esquema de dentro, para que los valores del formulario sigan siendo strings.
+ */
+function radioGroup<T extends z.ZodType>(schema: T): T {
+  return z.preprocess((value) => value ?? "", schema) as unknown as T;
+}
+
 function isRealDate(value: string) {
   // "2026-02-30" pasa la expresión regular pero no es una fecha: Date la movería a marzo
   const date = new Date(`${value}T00:00:00Z`);
@@ -81,14 +90,18 @@ export function sessionSchema(today: string) {
       }),
       durationCustom: z.string().trim(),
       // Empieza vacío (""): hay que elegirlo
-      type: z.string().pipe(
-        z.enum(sessionTypes, {
-          error: "typeRequired" satisfies SessionFieldError,
+      type: radioGroup(
+        z.string().pipe(
+          z.enum(sessionTypes, {
+            error: "typeRequired" satisfies SessionFieldError,
+          }),
+        ),
+      ),
+      intensity: radioGroup(
+        z.union([z.literal(""), z.enum(intensityLevels)], {
+          error: "intensityInvalid" satisfies SessionFieldError,
         }),
       ),
-      intensity: z.union([z.literal(""), z.enum(intensityLevels)], {
-        error: "intensityInvalid" satisfies SessionFieldError,
-      }),
       objective: text,
       toImprove: text,
       wentWell: text,

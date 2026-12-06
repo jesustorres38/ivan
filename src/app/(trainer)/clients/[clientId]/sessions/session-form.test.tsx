@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { writeSessionDraft } from "@/lib/sessions/draft";
 import type { SessionFormValues } from "@/lib/sessions/schema";
 
-import es from "../../../../../../../messages/es.json";
+import es from "../../../../../../messages/es.json";
 
 import { SessionForm } from "./session-form";
 
@@ -44,8 +44,8 @@ function renderForm(
         defaultValues={{ ...defaults, ...defaultValues }}
         lastDurationMin={45}
         closeHref="/clients"
-        draftKey={draftKey}
-        draftBase="s1"
+        mode="new"
+        draft={{ key: draftKey, base: "s1" }}
         action={action}
       />
     </NextIntlClientProvider>,
@@ -97,6 +97,19 @@ describe("SessionForm", () => {
     expect(screen.getByRole("radio", { name: "7" })).toBeChecked();
     await user.click(screen.getByText("7"));
     expect(screen.getByRole("radio", { name: "7" })).not.toBeChecked();
+  });
+
+  it("sin intensidad, después de quitarla, se puede guardar", async () => {
+    const user = userEvent.setup();
+    const action = renderForm();
+
+    await user.click(screen.getByText("Sparring"));
+    await user.click(screen.getByText("7"));
+    await user.click(screen.getByText("7"));
+    await user.click(screen.getByRole("button", { name: "Guardar sesión" }));
+
+    await vi.waitFor(() => expect(action).toHaveBeenCalledOnce());
+    expect(action.mock.calls[0][1].get("intensity")).toBeNull();
   });
 
   it("no envía sin tipo y lo explica", async () => {
@@ -236,5 +249,92 @@ describe("SessionForm", () => {
       );
       expect(storedDraft()).toBeNull();
     });
+  });
+});
+
+describe("SessionForm al editar", () => {
+  function renderEdit(
+    action = vi.fn<(state: object, formData: FormData) => Promise<object>>(
+      async () => ({}),
+    ),
+  ) {
+    render(
+      <NextIntlClientProvider locale="es" messages={es}>
+        <SessionForm
+          mode="edit"
+          clientName="Lucía Fernández"
+          today="2026-12-05"
+          defaultValues={{
+            ...defaults,
+            date: "2026-12-01",
+            duration: "other",
+            durationCustom: "75",
+            type: "sparring",
+            intensity: "8",
+            objective: "Asaltos",
+          }}
+          lastDurationMin={null}
+          closeHref="/clients/c1/sessions/s1"
+          action={action}
+        />
+      </NextIntlClientProvider>,
+    );
+    return action;
+  }
+
+  it("abre con los datos de la sesión y sin «Última»", () => {
+    renderEdit();
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Editar sesión de Lucía Fernández",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Fecha")).toHaveValue("2026-12-01");
+    expect(screen.getByRole("radio", { name: "Otra" })).toBeChecked();
+    expect(screen.getByLabelText("Duración en minutos")).toHaveValue(75);
+    expect(screen.getByRole("radio", { name: "Sparring" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "8" })).toBeChecked();
+    expect(screen.getByLabelText("Objetivo de la sesión")).toHaveValue(
+      "Asaltos",
+    );
+    expect(screen.queryByText(/Última:/)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Cerrar sin guardar" }),
+    ).toHaveAttribute("href", "/clients/c1/sessions/s1");
+  });
+
+  it("no guarda borrador en el dispositivo", async () => {
+    renderEdit();
+
+    await userEvent.type(screen.getByLabelText("Qué mejorar"), "Guardia");
+    expect(localStorage.length).toBe(0);
+    expect(screen.queryByText("Borrador guardado")).not.toBeInTheDocument();
+  });
+
+  it("envía los cambios con «Guardar cambios»", async () => {
+    const action = renderEdit();
+
+    await userEvent.click(screen.getByText("Técnica"));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Guardar cambios" }),
+    );
+
+    expect(action).toHaveBeenCalledOnce();
+    const formData = action.mock.calls[0][1];
+    expect(formData.get("type")).toBe("technique");
+    expect(formData.get("durationCustom")).toBe("75");
+  });
+
+  it("si la sesión ya no existe, lo dice", async () => {
+    renderEdit(vi.fn(async () => ({ error: "notFound" })));
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Guardar cambios" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Esta sesión ya no existe.",
+    );
   });
 });
