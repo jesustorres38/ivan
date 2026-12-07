@@ -15,8 +15,9 @@ import { cn } from "@/lib/utils";
 
 import { AccessBadge } from "../../access-badge";
 
-import { createInviteAction } from "./actions";
+import { createInviteAction, revokeInviteAction } from "./actions";
 import { InvitePanel } from "./invite-panel";
+import { RevokeInviteButton } from "./revoke-invite-button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("ClientAccess");
@@ -25,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Acceso a la app de un cliente (diseño: docs/designs/10-acceso-del-cliente): su estado y la
- * invitación para compartir por WhatsApp. Revocar y la recuperación de contraseña llegan con
- * #59 y #61. Uno que no existe o es de otro entrenador da 404.
+ * invitación para compartir por WhatsApp, que se puede generar de nuevo o anular. La recuperación
+ * de contraseña llega con #61. Uno que no existe o es de otro entrenador da 404.
  */
 export default async function ClientAccessPage({
   params,
@@ -42,14 +43,28 @@ export default async function ClientAccessPage({
   ]);
   if (!client) notFound();
 
-  const inviteDate = client.inviteExpiresAt
-    ? format.dateTime(new Date(client.inviteExpiresAt), {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: appTimeZone,
-      })
-    : null;
+  const { invite } = client;
+  function date(value: string) {
+    return format.dateTime(new Date(value), {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: appTimeZone,
+    });
+  }
+  /** Qué pasó con su última invitación: pendiente, caducada, aceptada o anulada. */
+  const inviteStatus = !invite
+    ? null
+    : invite.state === "pending"
+      ? t("invite.pending", { date: date(invite.expiresAt) })
+      : invite.state === "expired"
+        ? t("invite.expired", { date: date(invite.expiresAt) })
+        : invite.state === "used" && invite.usedAt
+          ? t("invite.used", { date: date(invite.usedAt) })
+          : invite.state === "revoked"
+            ? t("invite.revoked")
+            : null;
+  const pendingInviteId = invite?.state === "pending" ? invite.id : null;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -86,11 +101,9 @@ export default async function ClientAccessPage({
               {t(`access.${client.access}`)}
             </AccessBadge>
           </div>
-          {inviteDate ? (
+          {inviteStatus ? (
             <p className="text-label-md text-muted-foreground">
-              {t(client.access === "pending" ? "expiresOn" : "expiredOn", {
-                date: inviteDate,
-              })}
+              {inviteStatus}
             </p>
           ) : null}
           {client.access === "active" ? (
@@ -133,8 +146,14 @@ export default async function ClientAccessPage({
                 <InvitePanel
                   clientName={client.name}
                   hasPrevious={client.access !== "none"}
+                  pendingInviteId={pendingInviteId}
                   action={createInviteAction.bind(null, clientId)}
                 />
+                {pendingInviteId ? (
+                  <RevokeInviteButton
+                    action={revokeInviteAction.bind(null, clientId)}
+                  />
+                ) : null}
               </>
             )}
           </section>

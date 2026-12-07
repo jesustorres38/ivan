@@ -2,7 +2,10 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { accessLinkState } from "@/lib/access-links/token";
+import {
+  accessLinkState,
+  type AccessLinkState,
+} from "@/lib/access-links/token";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Db = SupabaseClient<Database>;
@@ -37,13 +40,21 @@ export function clientAccess(
     : "expired";
 }
 
+/** La última invitación del cliente, con su estado y sus fechas. */
+export type LatestInvite = {
+  id: string;
+  state: AccessLinkState;
+  expiresAt: string;
+  usedAt: string | null;
+};
+
 export type ClientAccessDetail = {
   name: string;
   email: string | null;
   status: Enums["client_status"];
   access: ClientAccess;
-  /** Cuándo caduca la invitación pendiente (o caducada); null si no hay. */
-  inviteExpiresAt: string | null;
+  /** Su última invitación (de cualquier estado); null si nunca se le ha invitado. */
+  invite: LatestInvite | null;
 };
 
 /**
@@ -59,12 +70,12 @@ export async function getClientAccess(
   const { data, error } = await supabase
     .from("clients")
     .select(
-      `name, email, status, user_id, invites:invitations(${latestInviteColumns})`,
+      "name, email, status, user_id, invites:invitations(id, status, expires_at, used_at)",
     )
     .eq("id", clientId)
     .eq("trainer_id", trainerId)
     .eq("invites.type", "invite")
-    .eq("invites.status", "pending")
+    // La última: al generar otra, la anterior se revoca, así que es la única que puede valer
     .order("created_at", { referencedTable: "invites", ascending: false })
     .limit(1, { referencedTable: "invites" })
     .maybeSingle();
@@ -72,14 +83,24 @@ export async function getClientAccess(
     throw new Error("No se ha podido leer el cliente", { cause: error });
   if (!data) return null;
 
-  const invite = data.invites[0];
-  const access = clientAccess(data.user_id, invite, now);
+  const latest = data.invites[0];
+  const invite = latest
+    ? {
+        id: latest.id,
+        state: accessLinkState(latest, now),
+        expiresAt: latest.expires_at,
+        usedAt: latest.used_at,
+      }
+    : null;
   return {
     name: data.name,
     email: data.email,
     status: data.status,
-    access,
-    inviteExpiresAt:
-      access === "pending" || access === "expired" ? invite.expires_at : null,
+    access: clientAccess(
+      data.user_id,
+      latest?.status === "pending" ? latest : undefined,
+      now,
+    ),
+    invite,
   };
 }
