@@ -60,13 +60,18 @@ Se aplican al construir cada pantalla:
   - El **objetivo general** también lleva la marca "Opcional", igual que el correo.
   - Al guardar, tanto al crear como al editar, se va al detalle del cliente ([#47](https://github.com/jesustorres38/ivan/issues/47)). La X de cerrar sin guardar vuelve a la lista al crear y al detalle al editar.
 - **05 · Detalle del cliente** ([#47](https://github.com/jesustorres38/ivan/issues/47)):
-  - El estado del acceso va al pie de la tarjeta del perfil también en el móvil, como en escritorio. Tiene cuatro estados: **Con acceso**, **Invitación pendiente**, **Invitación caducada** y **Sin acceso**. "Gestionar enlace" llega con la fase 4 ([#58](https://github.com/jesustorres38/ivan/issues/58), [#59](https://github.com/jesustorres38/ivan/issues/59)).
+  - El estado del acceso va al pie de la tarjeta del perfil también en el móvil, como en escritorio. Tiene cuatro estados: **Con acceso**, **Invitación pendiente**, **Invitación caducada** y **Sin acceso**. A su lado, **"Gestionar acceso"** abre "Acceso a la app" ([#58](https://github.com/jesustorres38/ivan/issues/58)).
   - Un cliente archivado lleva la etiqueta **Archivado** y no tiene el botón "+ Sesión".
   - Las tarjetas del historial muestran el objetivo de la sesión (o, si no tiene, lo que salió bien o lo que mejorar). Se ven las 20 más recientes y "Ver 20 más" trae las siguientes ([#51](https://github.com/jesustorres38/ivan/issues/51)): es un enlace (`?sessions=40`), así que funciona sin JavaScript y "atrás" vuelve a la página anterior; el foco pasa a la primera sesión nueva.
   - En **Notas**, las notas de una sesión llevan "Sesión del {fecha}"; las generales, solo su fecha.
   - Hay estados vacíos que el diseño no tiene: sin sesiones y sin notas.
   - La pestaña elegida queda en la URL (`?tab=notes`), para volver a ella al ir atrás.
   - **Notas** ([#55](https://github.com/jesustorres38/ivan/issues/55)): las tarjetas se abren tocándolas, como las del historial. Una nota general abre "Editar nota"; la de una sesión abre el detalle de su sesión, porque se edita con ella. Un cliente archivado no tiene el botón "Nueva nota".
+- **10 · Acceso del cliente** ([#58](https://github.com/jesustorres38/ivan/issues/58)):
+  - Solo se guarda el hash del token, así que un enlace no se puede volver a ver: la tarjeta del estado no lo muestra, solo el estado y cuándo caduca. El enlace aparece con **Copiar** y **WhatsApp** justo después de generarlo; "Generar otro enlace" lo sustituye y el anterior deja de valer.
+  - El mensaje de WhatsApp de la invitación va **en español y en inglés** (ver "Mensajes para compartir enlaces" en `docs/plan.md`).
+  - Para invitar hace falta el **correo** del cliente: si no lo tiene, la pantalla lo explica y lleva a editarlo. Un cliente archivado no se invita.
+  - "Generar recuperación" y "Revocar acceso" llegan con [#61](https://github.com/jesustorres38/ivan/issues/61) y [#59](https://github.com/jesustorres38/ivan/issues/59).
 - **08 · Nueva / editar nota general** ([#55](https://github.com/jesustorres38/ivan/issues/55)):
   - "Editar nota" es la misma pantalla, con su texto, "Guardar cambios" y una papelera en la cabecera. Antes de borrar, un diálogo pide confirmación. Al guardar, borrar o cerrar se vuelve a la pestaña Notas; al borrar, con el aviso "Nota borrada".
   - Al crear, el campo se enfoca nada más abrir, para dictar o escribir directamente. Una nota vacía no se guarda.

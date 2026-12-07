@@ -115,11 +115,20 @@ La app muestra cada enlace con los botones "Copiar" y "Compartir por WhatsApp", 
 
 ### Mensajes para compartir enlaces
 
-El botón de WhatsApp abre el chat con el mensaje ya escrito, en el idioma del cliente. `{nombre}`, `{enlace}` y la app se rellenan solos.
+El botón de WhatsApp abre el chat con el mensaje ya escrito. `{nombre}`, `{enlace}` y la app se rellenan solos.
+
+La **invitación** va en español y en inglés en el mismo mensaje: hasta que el cliente tiene cuenta no sabemos su idioma (`clients` no lo guarda). Primero la línea en español, debajo la inglesa y al final el enlace, una sola vez:
+
+```text
+Hola {nombre}, aquí tienes tu enlace para acceder a ivanbcn y ver tus entrenamientos (caduca en 7 días):
+Hi {nombre}, here is your link to access ivanbcn and see your training sessions (expires in 7 days):
+{enlace}
+```
+
+La **recuperación** es para alguien que ya tiene cuenta, así que va en su idioma:
 
 | Mensaje | Español | English |
 | --- | --- | --- |
-| Invitación | Hola {nombre}, aquí tienes tu enlace para acceder a ivanbcn y ver tus entrenamientos: {enlace} (caduca en 7 días) | Hi {nombre}, here is your link to access ivanbcn and see your training sessions: {enlace} (expires in 7 days) |
 | Recuperación | Hola {nombre}, aquí tienes tu enlace para crear una nueva contraseña en ivanbcn: {enlace} (caduca en 24 horas) | Hi {nombre}, here is your link to set a new password on ivanbcn: {enlace} (expires in 24 hours) |
 
 ### Más adelante, con dominio propio
