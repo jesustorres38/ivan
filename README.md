@@ -106,7 +106,8 @@ Todas las tablas tienen RLS activado. Cada migración concede de forma explícit
 
 - **Unitarios y de componentes** (Vitest y Testing Library): en `src/`, junto al código que prueban, con nombre `*.test.ts` o `*.test.tsx`.
 - **E2E** (Playwright): en `e2e/`, con nombre `*.spec.ts`. Se ejecutan en Chromium con la pantalla de un móvil (Pixel 7). `pnpm test:e2e` compila la app y la sirve en el puerto 3100, así que no hace falta tener `pnpm dev` en marcha.
-- Los E2E de `e2e/auth-flow.spec.ts` entran con las cuentas del seed y dan de alta un entrenador de prueba, que borran al terminar. Necesitan Supabase local en marcha (`pnpm supabase start`) y sus claves en `.env.local` (ver [`.env.example`](.env.example)).
+- Los E2E entran con las cuentas del seed y borran al terminar lo que crean (`e2e/auth-flow.spec.ts`, por ejemplo, da de alta un entrenador de prueba). Necesitan Supabase local en marcha (`pnpm supabase start`) y sus claves en `.env.local` (ver [`.env.example`](.env.example)).
+- `e2e/trainer-journey.spec.ts` recorre de principio a fin el flujo principal del entrenador: crear un cliente, registrarle una sesión con nota desde la lista y verla en su historial, en Notas y en el detalle de la sesión.
 - **Base de datos** (pgTAP): en `supabase/tests/database/`, con nombre `*.test.sql`. Se ejecutan con `pnpm supabase test db` (ver [Supabase en local](#supabase-en-local)).
 
 Vitest no admite Server Components `async`: se prueban con E2E.
