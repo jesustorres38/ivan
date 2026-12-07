@@ -11,7 +11,7 @@ Los tokens (colores, tipografía, espaciado y radios) están en [`../design-syst
 | --- | --- | --- |
 | [01 · Inicio de sesión](01-inicio-de-sesion/screen.png) | Todos | [#35](https://github.com/jesustorres38/ivan/issues/35) (el selector ES/EN, con [#67](https://github.com/jesustorres38/ivan/issues/67)) |
 | [02 · Restablecer contraseña](02-restablecer-contrasena/screen.png) | Todos | [#40](https://github.com/jesustorres38/ivan/issues/40) |
-| [03 · Aceptar invitación](03-aceptar-invitacion/screen.png) | Cliente | [#40](https://github.com/jesustorres38/ivan/issues/40) |
+| [03 · Aceptar invitación](03-aceptar-invitacion/screen.png) | Cliente | [#40](https://github.com/jesustorres38/ivan/issues/40), [#60](https://github.com/jesustorres38/ivan/issues/60) |
 | [04 · Lista de clientes](04-lista-de-clientes/screen.png) · [escritorio](04-lista-de-clientes-escritorio/screen.png) | Entrenador | [#44](https://github.com/jesustorres38/ivan/issues/44) |
 | [05 · Detalle del cliente](05-detalle-del-cliente/screen.png) · [escritorio](05-detalle-del-cliente-escritorio/screen.png) | Entrenador | [#47](https://github.com/jesustorres38/ivan/issues/47) |
 | [06 · Nueva / editar sesión](06-nueva-editar-sesion/screen.png) | Entrenador | [#49](https://github.com/jesustorres38/ivan/issues/49), [#52](https://github.com/jesustorres38/ivan/issues/52) |
