@@ -16,8 +16,9 @@ type SessionType = Database["public"]["Enums"]["session_type"];
  * cliente, para que los dos digan lo mismo.
  */
 export async function getSessionFormat() {
-  const [t, tType, format] = await Promise.all([
+  const [t, tDetail, tType, format] = await Promise.all([
     getTranslations("ClientDetail"),
+    getTranslations("SessionDetail"),
     getTranslations("SessionType"),
     getFormatter(),
   ]);
@@ -42,6 +43,20 @@ export async function getSessionFormat() {
       : shortDate(date);
   }
 
+  /** Fecha completa del detalle de una sesión: "Hoy, 4 dic 2026", "Ayer, …" o la fecha. */
+  function longDayText(date: string) {
+    const full = format.dateTime(new Date(`${date}T00:00:00Z`), {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    const day = describeLastSession(date, today);
+    return day.kind === "today" || day.kind === "yesterday"
+      ? tDetail("relativeDate", { day: day.kind, date: full })
+      : full;
+  }
+
   /** El día (en la zona horaria de la app) de un instante, p. ej. cuándo se escribió una nota. */
   function dayOf(timestamp: string) {
     return todayIn(appTimeZone, new Date(timestamp));
@@ -64,5 +79,5 @@ export async function getSessionFormat() {
       .join(" · ");
   }
 
-  return { shortDate, dayText, dayOf, sessionMeta };
+  return { shortDate, dayText, longDayText, dayOf, sessionMeta };
 }
