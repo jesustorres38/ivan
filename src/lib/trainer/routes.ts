@@ -4,9 +4,6 @@ export const clientsPath = "/clients";
 /** Crear cliente. */
 export const newClientPath = "/clients/new";
 
-/** Ajustes: provisional, solo con "Cerrar sesión", hasta F5-04 (#71). */
-export const settingsPath = "/settings";
-
 /** Detalle del cliente: F3-04 (#47). */
 export function clientPath(clientId: string) {
   return `/clients/${clientId}`;

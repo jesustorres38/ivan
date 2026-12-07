@@ -23,9 +23,7 @@
     }
   },
   "Placeholder": {
-    "client": "Tus entrenamientos",
     "settings": "Ajustes",
-    "comingSoon": "Has iniciado sesión. Esta pantalla llega en una próxima versión.",
     "settingsSoon": "Pronto podrás cambiar aquí el idioma y la contraseña.",
     "back": "Volver"
   },
@@ -231,6 +229,29 @@
         "unexpected": "No se ha podido anular. Inténtalo de nuevo en unos minutos."
       }
     }
+  },
+  "ClientHome": {
+    "title": "Tus entrenamientos",
+    "greeting": "Hola, {name}",
+    "trainer": "Entrenador: {name}",
+    "settings": "Ajustes",
+    "notes": {
+      "title": "Notas de tu entrenador",
+      "recent": "Recientes",
+      "author": "{trainer} · <time>{day}</time>",
+      "fromSession": "Sesión del {date}",
+      "showAll": "Ver todas las notas ({count})",
+      "showRecent": "Ver solo las recientes",
+      "empty": "Tu entrenador todavía no te ha dejado notas."
+    },
+    "history": {
+      "title": "Tu historial",
+      "count": "{count, plural, one {# sesión} other {# sesiones}}",
+      "empty": "Todavía no hay sesiones. Cuando tu entrenador registre la primera, la verás aquí.",
+      "showingLatest": "Se muestran las {shown} sesiones más recientes de {count}.",
+      "showMore": "Ver {count} más"
+    },
+    "notLinked": "Tu cuenta todavía no está vinculada a tu ficha. Habla con tu entrenador."
   },
   "SessionForm": {
     "title": "Nueva sesión",

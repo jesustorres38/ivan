@@ -23,9 +23,7 @@
     }
   },
   "Placeholder": {
-    "client": "Your training",
     "settings": "Settings",
-    "comingSoon": "You are signed in. This screen is coming in a future release.",
     "settingsSoon": "Soon you'll be able to change your language and password here.",
     "back": "Back"
   },
@@ -231,6 +229,29 @@
         "unexpected": "Couldn't cancel it. Please try again in a few minutes."
       }
     }
+  },
+  "ClientHome": {
+    "title": "Your training",
+    "greeting": "Hi, {name}",
+    "trainer": "Trainer: {name}",
+    "settings": "Settings",
+    "notes": {
+      "title": "Notes from your trainer",
+      "recent": "Recent",
+      "author": "{trainer} · <time>{day}</time>",
+      "fromSession": "Session on {date}",
+      "showAll": "See all notes ({count})",
+      "showRecent": "Show only recent ones",
+      "empty": "Your trainer hasn't left you any notes yet."
+    },
+    "history": {
+      "title": "Your history",
+      "count": "{count, plural, one {# session} other {# sessions}}",
+      "empty": "No sessions yet. When your trainer logs the first one, you'll see it here.",
+      "showingLatest": "Showing the {shown} most recent sessions out of {count}.",
+      "showMore": "Show {count} more"
+    },
+    "notLinked": "Your account isn't linked to your profile yet. Talk to your trainer."
   },
   "SessionForm": {
     "title": "New session",

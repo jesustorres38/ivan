@@ -5,6 +5,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { BrandMark } from "@/components/brand/brand-mark";
 import { buttonVariants } from "@/components/ui/button";
+import { settingsPath } from "@/lib/auth/routes";
 import { requireRole } from "@/lib/auth/session";
 import {
   appTimeZone,
@@ -13,11 +14,7 @@ import {
 } from "@/lib/clients/last-session";
 import { listClients } from "@/lib/clients/list";
 import { createClient } from "@/lib/supabase/server";
-import {
-  newClientPath,
-  sessionSavedParam,
-  settingsPath,
-} from "@/lib/trainer/routes";
+import { newClientPath, sessionSavedParam } from "@/lib/trainer/routes";
 import { cn } from "@/lib/utils";
 
 import { ClientList, type ClientListItem } from "./client-list";
