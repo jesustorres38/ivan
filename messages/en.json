@@ -194,15 +194,24 @@
     "emailRequired": "To invite them you need their email: they'll use it to sign in.",
     "addEmail": "Add email",
     "archived": "This client is archived. Reactivate them to send an invitation.",
+    "recoveryTitle": "Reset password",
+    "recoveryHint": "If they forgot their password, generate a link so they can create a new one. It expires in 24 hours and, when used, signs them out on their other devices.",
+    "generateRecovery": "Generate reset link (24 h)",
+    "regenerateRecovery": "Generate another reset link",
+    "recoveryLinkTitle": "Password reset for {name}",
+    "recoveryExpiry": "Expires in 24 hours",
+    "recoveryPending": "There is an unused reset link that expires on {date}. If you generate another one, it stops working.",
     "share": {
-      "invite": "Hi {name}, here is your link to access ivanbcn and see your training sessions (expires in 7 days):"
+      "invite": "Hi {name}, here is your link to access ivanbcn and see your training sessions (expires in 7 days):",
+      "recovery": "Hi {name}, here is your link to set a new password on ivanbcn: {link} (expires in 24 hours)"
     },
     "errors": {
       "notFound": "This client no longer exists.",
       "emailRequired": "Add their email to invite them.",
       "hasAccount": "They already have access to the app.",
       "archived": "Reactivate the client to invite them.",
-      "unexpected": "Couldn't generate the link. Please try again in a few minutes."
+      "unexpected": "Couldn't generate the link. Please try again in a few minutes.",
+      "noAccount": "They don't have an account yet: invite them first."
     },
     "invite": {
       "pending": "The invitation expires on {date}.",

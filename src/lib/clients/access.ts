@@ -55,6 +55,8 @@ export type ClientAccessDetail = {
   access: ClientAccess;
   /** Su última invitación (de cualquier estado); null si nunca se le ha invitado. */
   invite: LatestInvite | null;
+  /** Cuándo caduca su enlace de recuperación sin usar; null si no tiene ninguno que valga. */
+  recoveryExpiresAt: string | null;
 };
 
 /**
@@ -70,7 +72,7 @@ export async function getClientAccess(
   const { data, error } = await supabase
     .from("clients")
     .select(
-      "name, email, status, user_id, invites:invitations(id, status, expires_at, used_at)",
+      "name, email, status, user_id, invites:invitations(id, status, expires_at, used_at), recoveries:invitations(status, expires_at)",
     )
     .eq("id", clientId)
     .eq("trainer_id", trainerId)
@@ -78,6 +80,11 @@ export async function getClientAccess(
     // La última: al generar otra, la anterior se revoca, así que es la única que puede valer
     .order("created_at", { referencedTable: "invites", ascending: false })
     .limit(1, { referencedTable: "invites" })
+    // Solo puede haber una pendiente (índice único); si ha caducado, no cuenta
+    .eq("recoveries.type", "recovery")
+    .eq("recoveries.status", "pending")
+    .gt("recoveries.expires_at", now.toISOString())
+    .limit(1, { referencedTable: "recoveries" })
     .maybeSingle();
   if (error)
     throw new Error("No se ha podido leer el cliente", { cause: error });
@@ -102,5 +109,6 @@ export async function getClientAccess(
       now,
     ),
     invite,
+    recoveryExpiresAt: data.recoveries[0]?.expires_at ?? null,
   };
 }

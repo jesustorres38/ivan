@@ -15,8 +15,13 @@ import { cn } from "@/lib/utils";
 
 import { AccessBadge } from "../../access-badge";
 
-import { createInviteAction, revokeInviteAction } from "./actions";
+import {
+  createInviteAction,
+  createRecoveryAction,
+  revokeInviteAction,
+} from "./actions";
 import { InvitePanel } from "./invite-panel";
+import { RecoveryPanel } from "./recovery-panel";
 import { RevokeInviteButton } from "./revoke-invite-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,9 +30,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Acceso a la app de un cliente (diseño: docs/designs/10-acceso-del-cliente): su estado y la
- * invitación para compartir por WhatsApp, que se puede generar de nuevo o anular. La recuperación
- * de contraseña llega con #61. Uno que no existe o es de otro entrenador da 404.
+ * Acceso a la app de un cliente (diseño: docs/designs/10-acceso-del-cliente): su estado y, para
+ * compartir por WhatsApp, la invitación (se puede generar de nuevo o anular) o, si ya tiene
+ * cuenta, el enlace de recuperación de contraseña. Uno que no existe o es de otro entrenador da 404.
  */
 export default async function ClientAccessPage({
   params,
@@ -49,6 +54,16 @@ export default async function ClientAccessPage({
       day: "numeric",
       month: "short",
       year: "numeric",
+      timeZone: appTimeZone,
+    });
+  }
+  /** Con hora: el enlace de recuperación dura solo 24 horas. */
+  function dateTime(value: string) {
+    return format.dateTime(new Date(value), {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
       timeZone: appTimeZone,
     });
   }
@@ -111,7 +126,31 @@ export default async function ClientAccessPage({
           ) : null}
         </section>
 
-        {client.access === "active" ? null : (
+        {client.access === "active" ? (
+          <section
+            aria-labelledby="recovery-title"
+            className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
+          >
+            <div className="flex flex-col gap-1">
+              <h2 id="recovery-title" className="text-title-md">
+                {t("recoveryTitle")}
+              </h2>
+              <p className="text-muted-foreground">{t("recoveryHint")}</p>
+            </div>
+            {client.recoveryExpiresAt ? (
+              <p className="text-label-md text-muted-foreground">
+                {t("recoveryPending", {
+                  date: dateTime(client.recoveryExpiresAt),
+                })}
+              </p>
+            ) : null}
+            <RecoveryPanel
+              clientName={client.name}
+              hasPending={client.recoveryExpiresAt !== null}
+              action={createRecoveryAction.bind(null, clientId)}
+            />
+          </section>
+        ) : (
           <section
             aria-labelledby="invite-title"
             className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"

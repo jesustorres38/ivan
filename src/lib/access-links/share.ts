@@ -33,3 +33,16 @@ export async function clientInviteMessage(name: string, url: string) {
   const values = { name: firstName(name) };
   return [es("invite", values), en("invite", values), url].join("\n");
 }
+
+/**
+ * Mensaje de WhatsApp con el enlace de recuperación de un cliente. Ya tiene cuenta, así que va en
+ * su idioma.
+ */
+export async function clientRecoveryMessage(
+  name: string,
+  locale: string,
+  url: string,
+) {
+  const t = await getTranslatorFor(locale, "ClientAccess.share");
+  return t("recovery", { name: firstName(name), link: url });
+}
