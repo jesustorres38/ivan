@@ -59,38 +59,77 @@ beforeEach(() => {
   calls.length = 0;
 });
 
+const row = (
+  status: "pending" | "used" | "revoked",
+  expires_at: string,
+  used_at: string | null = null,
+) => ({ id: "i1", status, expires_at, used_at });
+
 describe("getClientAccess", () => {
-  it("trae el cliente del entrenador con su última invitación pendiente", async () => {
-    result = { data: { ...client, invites: [pending] }, error: null };
+  it("trae el cliente del entrenador con su última invitación", async () => {
+    result = {
+      data: { ...client, invites: [row("pending", pending.expires_at)] },
+      error: null,
+    };
 
     await expect(getClientAccess(fakeDb(), "t1", "c1", now)).resolves.toEqual({
       name: "Nora Vidal",
       email: "nora@ivanbcn.test",
       status: "active",
       access: "pending",
-      inviteExpiresAt: "2026-12-10T10:00:00Z",
+      invite: {
+        id: "i1",
+        state: "pending",
+        expiresAt: pending.expires_at,
+        usedAt: null,
+      },
     });
     expect(calls).toContainEqual(["eq", "id", "c1"]);
     expect(calls).toContainEqual(["eq", "trainer_id", "t1"]);
     expect(calls).toContainEqual(["eq", "invites.type", "invite"]);
-    expect(calls).toContainEqual(["eq", "invites.status", "pending"]);
+    // De cualquier estado: también usada, anulada o caducada
+    expect(calls).not.toContainEqual(["eq", "invites.status", "pending"]);
+    expect(calls).toContainEqual([
+      "order",
+      "created_at",
+      { referencedTable: "invites", ascending: false },
+    ]);
   });
 
-  it("con cuenta, no muestra la fecha de ninguna invitación", async () => {
+  it.each([
+    [
+      "caducada",
+      row("pending", expired.expires_at),
+      null,
+      "expired",
+      "expired",
+    ],
+    ["anulada", row("revoked", pending.expires_at), null, "revoked", "none"],
+    [
+      "usada",
+      row("used", pending.expires_at, "2026-12-05T18:00:00Z"),
+      "u1",
+      "used",
+      "active",
+    ],
+  ])("una invitación %s", async (_, invite, userId, state, access) => {
     result = {
-      data: { ...client, user_id: "u1", invites: [pending] },
+      data: { ...client, user_id: userId, invites: [invite] },
       error: null,
     };
     await expect(
       getClientAccess(fakeDb(), "t1", "c1", now),
-    ).resolves.toMatchObject({ access: "active", inviteExpiresAt: null });
+    ).resolves.toMatchObject({
+      access,
+      invite: { state, usedAt: invite.used_at },
+    });
   });
 
   it("sin invitaciones, sin acceso", async () => {
     result = { data: { ...client, invites: [] }, error: null };
     await expect(
       getClientAccess(fakeDb(), "t1", "c1", now),
-    ).resolves.toMatchObject({ access: "none", inviteExpiresAt: null });
+    ).resolves.toMatchObject({ access: "none", invite: null });
   });
 
   it("devuelve null si no existe o es de otro entrenador", async () => {

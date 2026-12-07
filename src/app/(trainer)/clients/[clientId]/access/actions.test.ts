@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createInviteAction } from "./actions";
+import { createInviteAction, revokeInviteAction } from "./actions";
 
 vi.mock("server-only", () => ({}));
 
@@ -17,19 +17,26 @@ vi.mock("@/lib/access-links/service", () => ({
 
 const maybeSingle = vi.fn();
 const eq = vi.fn();
+const update = vi.fn();
+let revokeResult: { data: unknown; error: unknown };
 const supabase = {
-  from: () => ({
-    select: () => {
-      const chain = {
-        eq: (...args: unknown[]) => {
-          eq(...args);
-          return chain;
-        },
-        maybeSingle,
-      };
-      return chain;
-    },
-  }),
+  from: () => {
+    const chain = {
+      update: (...args: unknown[]) => {
+        update(...args);
+        return chain;
+      },
+      eq: (...args: unknown[]) => {
+        eq(...args);
+        return chain;
+      },
+      // Leer el cliente acaba en maybeSingle(); anular, en select("id")
+      select: (columns?: string) =>
+        columns === "id" ? Promise.resolve(revokeResult) : chain,
+      maybeSingle,
+    };
+    return chain;
+  },
 };
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => supabase,
@@ -57,6 +64,7 @@ beforeEach(() => {
   requireRole.mockResolvedValue({ id: "trainer-1", role: "trainer" });
   maybeSingle.mockResolvedValue({ data: client, error: null });
   createAccessLink.mockResolvedValue({ id: "i1", token: TOKEN });
+  revokeResult = { data: [{ id: "i1" }], error: null };
 });
 
 afterEach(() => {
@@ -85,6 +93,7 @@ describe("createInviteAction", () => {
       new Date("2026-12-07T09:59:00Z"),
     );
     const url = `https://ivanbcn.netlify.app/access/${TOKEN}`;
+    expect(state.link?.inviteId).toBe("i1");
     expect(state.link?.url).toBe(url);
     expect(state.link?.message).toMatch(/^Hola Nora, .*\nHi Nora, .*\n/);
     expect(state.link?.message.endsWith(`\n${url}`)).toBe(true);
@@ -118,6 +127,47 @@ describe("createInviteAction", () => {
   it("si no se puede crear el enlace, unexpected", async () => {
     createAccessLink.mockRejectedValue(new Error("RLS"));
     await expect(createInviteAction(CLIENT_ID)).resolves.toEqual({
+      error: "unexpected",
+    });
+  });
+});
+
+describe("revokeInviteAction", () => {
+  it("solo la puede usar un entrenador", async () => {
+    requireRole.mockRejectedValue(new Error("REDIRECT:/home"));
+    await expect(revokeInviteAction(CLIENT_ID)).rejects.toThrow(
+      "REDIRECT:/home",
+    );
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("anula la invitación pendiente del cliente y refresca la página", async () => {
+    await expect(revokeInviteAction(CLIENT_ID)).resolves.toEqual({});
+    expect(update).toHaveBeenCalledWith({ status: "revoked" });
+    expect(eq).toHaveBeenCalledWith("client_id", CLIENT_ID);
+    expect(eq).toHaveBeenCalledWith("type", "invite");
+    expect(eq).toHaveBeenCalledWith("status", "pending");
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("si no había ninguna pendiente, notFound", async () => {
+    revokeResult = { data: [], error: null };
+    await expect(revokeInviteAction(CLIENT_ID)).resolves.toEqual({
+      error: "notFound",
+    });
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("rechaza un id que no es un uuid", async () => {
+    await expect(revokeInviteAction("../otro")).resolves.toEqual({
+      error: "notFound",
+    });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("un error de la base de datos es unexpected", async () => {
+    revokeResult = { data: null, error: { code: "42501" } };
+    await expect(revokeInviteAction(CLIENT_ID)).resolves.toEqual({
       error: "unexpected",
     });
   });
