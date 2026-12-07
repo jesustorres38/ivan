@@ -52,6 +52,54 @@ export type ClientNote = {
   sessionDate: string | null;
 };
 
+/** Columnas de training_sessions que necesita una tarjeta del historial. */
+export const sessionCardColumns =
+  "id, date, duration_min, type, intensity, objective, went_well, to_improve";
+
+/** Columnas de notes que necesita una tarjeta de nota, con la fecha de su sesión. */
+export const noteCardColumns =
+  "id, body, created_at, session_id, training_sessions(date)";
+
+type Tables = Database["public"]["Tables"];
+
+export function toClientSession(
+  row: Pick<
+    Tables["training_sessions"]["Row"],
+    | "id"
+    | "date"
+    | "duration_min"
+    | "type"
+    | "intensity"
+    | "objective"
+    | "went_well"
+    | "to_improve"
+  >,
+): ClientSession {
+  return {
+    id: row.id,
+    date: row.date,
+    durationMin: row.duration_min,
+    type: row.type,
+    intensity: row.intensity,
+    summary: row.objective ?? row.went_well ?? row.to_improve,
+  };
+}
+
+export function toClientNote(
+  row: Pick<
+    Tables["notes"]["Row"],
+    "id" | "body" | "created_at" | "session_id"
+  > & { training_sessions: { date: string } | null },
+): ClientNote {
+  return {
+    id: row.id,
+    body: row.body,
+    createdAt: row.created_at,
+    sessionId: row.session_id,
+    sessionDate: row.training_sessions?.date ?? null,
+  };
+}
+
 export type ClientDetail = {
   id: string;
   name: string;
@@ -88,10 +136,7 @@ export async function getClientDetail(
       .maybeSingle(),
     supabase
       .from("training_sessions")
-      .select(
-        "id, date, duration_min, type, intensity, objective, went_well, to_improve",
-        { count: "exact" },
-      )
+      .select(sessionCardColumns, { count: "exact" })
       .eq("client_id", clientId)
       .eq("trainer_id", trainerId)
       .order("date", { ascending: false })
@@ -99,7 +144,7 @@ export async function getClientDetail(
       .limit(sessionLimit),
     supabase
       .from("notes")
-      .select("id, body, created_at, session_id, training_sessions(date)")
+      .select(noteCardColumns)
       .eq("client_id", clientId)
       .eq("trainer_id", trainerId)
       .order("created_at", { ascending: false }),
@@ -130,21 +175,8 @@ export async function getClientDetail(
     startDate: client.data.start_date,
     status: client.data.status,
     access,
-    sessions: sessions.data.map((session) => ({
-      id: session.id,
-      date: session.date,
-      durationMin: session.duration_min,
-      type: session.type,
-      intensity: session.intensity,
-      summary: session.objective ?? session.went_well ?? session.to_improve,
-    })),
+    sessions: sessions.data.map(toClientSession),
     sessionCount: sessions.count ?? sessions.data.length,
-    notes: notes.data.map((note) => ({
-      id: note.id,
-      body: note.body,
-      createdAt: note.created_at,
-      sessionId: note.session_id,
-      sessionDate: note.training_sessions?.date ?? null,
-    })),
+    notes: notes.data.map(toClientNote),
   };
 }
