@@ -71,7 +71,9 @@ Se aplican al construir cada pantalla:
   - Solo se guarda el hash del token, así que un enlace no se puede volver a ver: la tarjeta del estado no lo muestra, solo el estado y cuándo caduca. El enlace aparece con **Copiar** y **WhatsApp** justo después de generarlo; "Generar otro enlace" lo sustituye y el anterior deja de valer.
   - El mensaje de WhatsApp de la invitación va **en español y en inglés** (ver "Mensajes para compartir enlaces" en `docs/plan.md`).
   - Para invitar hace falta el **correo** del cliente: si no lo tiene, la pantalla lo explica y lleva a editarlo. Un cliente archivado no se invita.
-  - "Generar recuperación" y "Revocar acceso" llegan con [#61](https://github.com/jesustorres38/ivan/issues/61) y [#59](https://github.com/jesustorres38/ivan/issues/59).
+  - **Estado de la invitación** ([#59](https://github.com/jesustorres38/ivan/issues/59)): bajo la etiqueta, qué pasó con la última: cuándo caduca, cuándo caducó sin usarse, cuándo la aceptó o que se anuló.
+  - **"Revocar acceso"** pasa a ser **"Anular invitación"** ([#59](https://github.com/jesustorres38/ivan/issues/59)): anula el enlace pendiente, después de confirmar en un diálogo, y el cliente vuelve a "Sin acceso". Solo aparece mientras hay una invitación que vale. Quitar el acceso a alguien que ya tiene cuenta no está en el MVP.
+  - "Generar recuperación" llega con [#61](https://github.com/jesustorres38/ivan/issues/61).
 - **08 · Nueva / editar nota general** ([#55](https://github.com/jesustorres38/ivan/issues/55)):
   - "Editar nota" es la misma pantalla, con su texto, "Guardar cambios" y una papelera en la cabecera. Antes de borrar, un diálogo pide confirmación. Al guardar, borrar o cerrar se vuelve a la pestaña Notas; al borrar, con el aviso "Nota borrada".
   - Al crear, el campo se enfoca nada más abrir, para dictar o escribir directamente. Una nota vacía no se guarda.

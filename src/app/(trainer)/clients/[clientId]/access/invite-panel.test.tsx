@@ -12,25 +12,32 @@ const message = `Hola Nora, …\nHi Nora, …\n${url}`;
 
 function renderPanel(
   action = vi.fn<() => Promise<object>>(async () => ({
-    link: { url, message },
+    link: { inviteId: "i1", url, message },
   })),
   hasPrevious = false,
+  // Tras generarla, la página se refresca y esta pasa a ser la invitación vigente
+  pendingInviteId: string | null = "i1",
 ) {
-  render(
+  const ui = (pending: string | null) => (
     <NextIntlClientProvider locale="es" messages={es}>
       <InvitePanel
         clientName="Nora Vidal"
         hasPrevious={hasPrevious}
+        pendingInviteId={pending}
         action={action}
       />
-    </NextIntlClientProvider>,
+    </NextIntlClientProvider>
   );
-  return action;
+  const { rerender } = render(ui(pendingInviteId));
+  return {
+    action,
+    rerender: (pending: string | null) => rerender(ui(pending)),
+  };
 }
 
 describe("InvitePanel", () => {
   it("genera la invitación y la muestra con Copiar y WhatsApp", async () => {
-    const action = renderPanel();
+    const { action } = renderPanel();
 
     await userEvent.click(
       screen.getByRole("button", { name: "Generar invitación" }),
@@ -50,6 +57,23 @@ describe("InvitePanel", () => {
     // Uno nuevo invalida este: el botón lo dice
     expect(
       screen.getByRole("button", { name: "Generar otro enlace" }),
+    ).toBeInTheDocument();
+  });
+
+  it("si se anula la invitación, el enlace deja de mostrarse", async () => {
+    const { rerender } = renderPanel();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Generar invitación" }),
+    );
+    expect(
+      await screen.findByRole("group", { name: "Invitación de Nora Vidal" }),
+    ).toBeInTheDocument();
+
+    rerender(null);
+    expect(screen.queryByRole("group")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Generar invitación" }),
     ).toBeInTheDocument();
   });
 

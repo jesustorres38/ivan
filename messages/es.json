@@ -182,8 +182,6 @@
       "expired": "Invitación caducada",
       "none": "Sin acceso"
     },
-    "expiresOn": "Caduca el {date}",
-    "expiredOn": "Caducó el {date}",
     "active": "Ya tiene su cuenta y puede entrar en la app.",
     "inviteTitle": "Invitación",
     "inviteHint": "Genera un enlace para que cree su contraseña y vea sus entrenamientos. Caduca en 7 días.",
@@ -205,6 +203,24 @@
       "hasAccount": "Ya tiene acceso a la app.",
       "archived": "Reactiva al cliente para invitarlo.",
       "unexpected": "No se ha podido generar el enlace. Inténtalo de nuevo en unos minutos."
+    },
+    "invite": {
+      "pending": "La invitación caduca el {date}.",
+      "expired": "La invitación caducó el {date} sin usarse.",
+      "used": "Aceptó la invitación el {date}.",
+      "revoked": "La última invitación se anuló: su enlace ya no vale."
+    },
+    "revoke": {
+      "open": "Anular invitación",
+      "title": "¿Anular la invitación?",
+      "description": "El enlace dejará de valer y no podrá usarlo para entrar. Puedes generar otro cuando quieras.",
+      "cancel": "Cancelar",
+      "confirm": "Anular",
+      "revoking": "Anulando…",
+      "errors": {
+        "notFound": "Esta invitación ya no está pendiente.",
+        "unexpected": "No se ha podido anular. Inténtalo de nuevo en unos minutos."
+      }
     }
   },
   "SessionForm": {

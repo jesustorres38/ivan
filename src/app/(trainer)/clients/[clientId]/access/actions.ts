@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 
+import type { DeleteState } from "@/components/confirm-delete-button";
 import { createAccessLink } from "@/lib/access-links/service";
 import { accessLinkUrl, clientInviteMessage } from "@/lib/access-links/share";
 import { requireRole } from "@/lib/auth/session";
@@ -18,8 +19,11 @@ const CLOCK_MARGIN_MS = 60_000;
 export type InviteState = {
   error?:
     "notFound" | "emailRequired" | "hasAccount" | "archived" | "unexpected";
-  /** Enlace recién generado. El token solo existe aquí: no se puede volver a ver. */
-  link?: { url: string; message: string };
+  /**
+   * Enlace recién generado. El token solo existe aquí: no se puede volver a ver. `inviteId` dice
+   * de qué invitación es, para dejar de mostrarlo si se anula.
+   */
+  link?: { inviteId: string; url: string; message: string };
 };
 
 /**
@@ -54,7 +58,7 @@ export async function createInviteAction(
 
   try {
     // Con el cliente del entrenador: RLS comprueba que es suyo, sin cuenta y como mucho 7 días
-    const { token } = await createAccessLink(
+    const { id, token } = await createAccessLink(
       supabase,
       { type: "invite", email: client.email, clientId },
       new Date(Date.now() - CLOCK_MARGIN_MS),
@@ -63,10 +67,47 @@ export async function createInviteAction(
     // El estado de la pantalla y del detalle pasa a "Invitación pendiente"
     refresh();
     return {
-      link: { url, message: await clientInviteMessage(client.name, url) },
+      link: {
+        inviteId: id,
+        url,
+        message: await clientInviteMessage(client.name, url),
+      },
     };
   } catch (error) {
     console.error("No se ha podido generar la invitación", { clientId, error });
     return { error: "unexpected" };
   }
+}
+
+/**
+ * Anula la invitación pendiente de un cliente: su enlace deja de valer. RLS solo deja pasar de
+ * pendiente a revocada las de sus clientes. Si no había ninguna pendiente (se acaba de usar o ya
+ * se anuló), "notFound".
+ */
+export async function revokeInviteAction(
+  clientId: string,
+): Promise<DeleteState> {
+  await requireRole("trainer");
+  if (!z.uuid().safeParse(clientId).success) return { error: "notFound" };
+
+  const { data, error } = await (
+    await createClient()
+  )
+    .from("invitations")
+    .update({ status: "revoked" })
+    .eq("client_id", clientId)
+    .eq("type", "invite")
+    .eq("status", "pending")
+    .select("id");
+  if (error) {
+    console.error("No se ha podido anular la invitación", {
+      clientId,
+      code: error.code,
+    });
+    return { error: "unexpected" };
+  }
+  if (data.length === 0) return { error: "notFound" };
+
+  refresh();
+  return {};
 }

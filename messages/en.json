@@ -182,8 +182,6 @@
       "expired": "Invitation expired",
       "none": "No access"
     },
-    "expiresOn": "Expires on {date}",
-    "expiredOn": "Expired on {date}",
     "active": "They already have an account and can sign in to the app.",
     "inviteTitle": "Invitation",
     "inviteHint": "Generate a link so they can create their password and see their training sessions. It expires in 7 days.",
@@ -205,6 +203,24 @@
       "hasAccount": "They already have access to the app.",
       "archived": "Reactivate the client to invite them.",
       "unexpected": "Couldn't generate the link. Please try again in a few minutes."
+    },
+    "invite": {
+      "pending": "The invitation expires on {date}.",
+      "expired": "The invitation expired on {date} without being used.",
+      "used": "They accepted the invitation on {date}.",
+      "revoked": "The last invitation was cancelled: its link no longer works."
+    },
+    "revoke": {
+      "open": "Cancel invitation",
+      "title": "Cancel the invitation?",
+      "description": "The link will stop working and they won't be able to use it to sign in. You can generate another one at any time.",
+      "cancel": "Keep it",
+      "confirm": "Cancel invitation",
+      "revoking": "Cancelling…",
+      "errors": {
+        "notFound": "This invitation is no longer pending.",
+        "unexpected": "Couldn't cancel it. Please try again in a few minutes."
+      }
     }
   },
   "SessionForm": {

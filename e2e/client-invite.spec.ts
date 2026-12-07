@@ -86,7 +86,7 @@ test("invita a un cliente y comparte el enlace con un mensaje en español y en i
 
   // El estado pasa a pendiente, con la fecha en que caduca
   await expect(visible(page, "Invitación pendiente")).toBeVisible();
-  await expect(visible(page, /^Caduca el /)).toBeVisible();
+  await expect(visible(page, /^La invitación caduca el /)).toBeVisible();
 
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
@@ -127,4 +127,87 @@ test("el acceso de un cliente de otro entrenador da 404", async ({ page }) => {
   // Sara es clienta de Leo
   await page.goto("/clients/b0000000-0000-4000-8000-000000000005/access");
   await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+});
+
+test("anula la invitación después de confirmar y su enlace deja de valer", async ({
+  page,
+}) => {
+  const clientId = await createTestClient(
+    `Pau Gil E2E ${suffix}`,
+    `pau-${suffix}@ivanbcn.test`,
+  );
+  await page.goto(`/clients/${clientId}/access`);
+  // Sin invitación no hay nada que anular
+  await expect(
+    page.getByRole("button", { name: "Anular invitación" }),
+  ).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Generar invitación" }).click();
+  const url = await page
+    .getByRole("group", { name: /^Invitación de / })
+    .getByLabel("Enlace")
+    .inputValue();
+
+  // Cancelar no anula
+  await page.getByRole("button", { name: "Anular invitación" }).click();
+  const dialog = page.getByRole("alertdialog", {
+    name: "¿Anular la invitación?",
+  });
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(visible(page, "Invitación pendiente")).toBeVisible();
+
+  await page.getByRole("button", { name: "Anular invitación" }).click();
+  await dialog.getByRole("button", { name: "Anular" }).click();
+
+  // Vuelve a "Sin acceso", sin el enlace en pantalla, y se puede invitar de nuevo
+  await expect(visible(page, "Sin acceso")).toBeVisible();
+  await expect(
+    visible(page, "La última invitación se anuló: su enlace ya no vale."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("group", { name: /^Invitación de / }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Generar invitación" }),
+  ).toBeVisible();
+
+  await page.goto(url);
+  await expect(
+    page.getByRole("heading", { name: "Este enlace ya no vale" }),
+  ).toBeVisible();
+});
+
+test("una invitación caducada se ve como caducada y se puede generar otra", async ({
+  page,
+}) => {
+  const clientId = await createTestClient(
+    `Rut Mas E2E ${suffix}`,
+    `rut-${suffix}@ivanbcn.test`,
+  );
+  const { error } = await admin()
+    .from("invitations")
+    .insert({
+      client_id: clientId,
+      type: "invite",
+      email: `rut-${suffix}@ivanbcn.test`,
+      token_hash: "0".repeat(56) + String(suffix).slice(-8),
+      // Creada hace 8 días: caducó ayer
+      created_at: new Date(Date.now() - 8 * 86_400_000).toISOString(),
+      expires_at: new Date(Date.now() - 86_400_000).toISOString(),
+    });
+  if (error) throw error;
+
+  await page.goto(`/clients/${clientId}/access`);
+  await expect(visible(page, "Invitación caducada")).toBeVisible();
+  await expect(
+    visible(page, /^La invitación caducó el .* sin usarse\.$/),
+  ).toBeVisible();
+  // Caducada no vale: no hay nada que anular
+  await expect(
+    page.getByRole("button", { name: "Anular invitación" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Generar otro enlace" }),
+  ).toBeVisible();
 });

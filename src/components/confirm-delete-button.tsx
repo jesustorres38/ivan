@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Ban, Trash2 } from "lucide-react";
 import { useActionState } from "react";
 
 import {
@@ -33,29 +33,44 @@ export type ConfirmDeleteTexts = {
 const initialState: DeleteState = {};
 
 /**
- * Papelera de una cabecera: pide confirmación en un diálogo antes de borrar. Si sale bien, la
- * acción redirige; si no, el error se muestra en el diálogo.
+ * Botón que pide confirmación en un diálogo antes de borrar o anular algo: una papelera para la
+ * cabecera o, con `variant="button"`, un botón ancho con su texto. Si sale bien, la acción
+ * redirige o refresca la página; si no, el error se muestra en el diálogo.
  */
 export function ConfirmDeleteButton({
   texts,
   action,
+  variant = "icon",
 }: {
   texts: ConfirmDeleteTexts;
   action: () => Promise<DeleteState>;
+  variant?: "icon" | "button";
 }) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger
-        aria-label={texts.open}
-        className={cn(
-          buttonVariants({ variant: "outline", size: "icon" }),
-          "text-destructive hover:text-destructive",
-        )}
-      >
-        <Trash2 aria-hidden="true" className="size-5" />
-      </AlertDialogTrigger>
+      {variant === "icon" ? (
+        <AlertDialogTrigger
+          aria-label={texts.open}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "icon" }),
+            "text-destructive hover:text-destructive",
+          )}
+        >
+          <Trash2 aria-hidden="true" className="size-5" />
+        </AlertDialogTrigger>
+      ) : (
+        <AlertDialogTrigger
+          className={cn(
+            buttonVariants({ variant: "outline", size: "lg" }),
+            "w-full text-destructive hover:text-destructive",
+          )}
+        >
+          <Ban aria-hidden="true" />
+          {texts.open}
+        </AlertDialogTrigger>
+      )}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="text-title-lg">
