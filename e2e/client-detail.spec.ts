@@ -78,7 +78,7 @@ test("muestra el estado del acceso de cada cliente", async ({ page }) => {
   await expect(page.getByText("Invitación caducada")).toBeVisible();
 });
 
-test("un cliente archivado se ve con su historial, sin botón de sesión", async ({
+test("un cliente archivado se ve con su historial, sin botón de sesión ni de nota", async ({
   page,
 }) => {
   await page.goto("/clients/b0000000-0000-4000-8000-000000000004");
@@ -87,6 +87,11 @@ test("un cliente archivado se ve con su historial, sin botón de sesión", async
   await expect(page.getByText("Sin acceso")).toBeVisible();
   await expect(page.getByRole("tab", { name: "Historial (45)" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Nueva sesión" })).toHaveCount(0);
+  // Tampoco se le escriben notas nuevas
+  await page.getByRole("tab", { name: /^Notas/ }).click();
+  await expect(page.getByRole("link", { name: "Nueva nota" })).toHaveCount(0);
+  await page.goto("/clients/b0000000-0000-4000-8000-000000000004/notes/new");
+  await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
 });
 
 test("el historial carga 20 sesiones y Ver más trae las siguientes", async ({

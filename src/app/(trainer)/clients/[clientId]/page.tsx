@@ -33,7 +33,10 @@ import {
   clientHistoryPath,
   clientsPath,
   editClientPath,
+  editNotePath,
+  newNotePath,
   newSessionPath,
+  noteDeletedParam,
   sessionDeletedParam,
   sessionPath,
 } from "@/lib/trainer/routes";
@@ -95,7 +98,13 @@ export default async function ClientDetailPage({
 }: PageProps<"/clients/[clientId]">) {
   const [{ clientId }, query] = await Promise.all([params, searchParams]);
   const { tab, sessions } = query;
-  const sessionDeleted = query[sessionDeletedParam] !== undefined;
+  // Aviso al volver de borrar una sesión o una nota
+  const deleted =
+    query[sessionDeletedParam] !== undefined
+      ? { param: sessionDeletedParam, message: "sessionDeleted" as const }
+      : query[noteDeletedParam] !== undefined
+        ? { param: noteDeletedParam, message: "noteDeleted" as const }
+        : null;
   const limit = sessionLimit(sessions);
   const [client, t, tLevel, tType, format] = await Promise.all([
     loadClient(clientId, limit),
@@ -197,39 +206,59 @@ export default async function ClientDetailPage({
       </div>
     );
 
-  const notes =
-    client.notes.length === 0 ? (
-      <EmptyState>{t("empty.notes")}</EmptyState>
-    ) : (
-      <ul className="flex flex-col gap-3">
-        {client.notes.map((note) => {
-          const day = todayIn(appTimeZone, new Date(note.createdAt));
-          return (
-            <li
-              key={note.id}
-              className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4"
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                {note.sessionDate ? (
-                  <p className="text-label-md text-primary">
-                    {t("noteFromSession", {
-                      date: shortDate(note.sessionDate),
-                    })}
-                  </p>
-                ) : null}
-                <time
-                  dateTime={day}
-                  className="ml-auto shrink-0 text-label-md text-muted-foreground"
+  const notes = (
+    <div className="flex flex-col gap-3">
+      {isActive ? (
+        <Link
+          href={newNotePath(client.id)}
+          className={cn(buttonVariants({ variant: "outline" }), "self-end")}
+        >
+          <Plus aria-hidden="true" />
+          {t("addNote")}
+        </Link>
+      ) : null}
+      {client.notes.length === 0 ? (
+        <EmptyState>{t("empty.notes")}</EmptyState>
+      ) : (
+        // Las más nuevas primero. Una nota general se edita tocándola; la de una sesión, con su
+        // sesión: la tarjeta lleva a su detalle
+        <ul className="flex flex-col gap-3">
+          {client.notes.map((note) => {
+            const day = todayIn(appTimeZone, new Date(note.createdAt));
+            return (
+              <li key={note.id}>
+                <Link
+                  href={
+                    note.sessionId
+                      ? sessionPath(client.id, note.sessionId)
+                      : editNotePath(client.id, note.id)
+                  }
+                  className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  {dayText(day)}
-                </time>
-              </div>
-              <p className="whitespace-pre-line">{note.body}</p>
-            </li>
-          );
-        })}
-      </ul>
-    );
+                  <div className="flex items-baseline justify-between gap-3">
+                    {note.sessionDate ? (
+                      <p className="text-label-md text-primary">
+                        {t("noteFromSession", {
+                          date: shortDate(note.sessionDate),
+                        })}
+                      </p>
+                    ) : null}
+                    <time
+                      dateTime={day}
+                      className="ml-auto shrink-0 text-label-md text-muted-foreground"
+                    >
+                      {dayText(day)}
+                    </time>
+                  </div>
+                  <p className="whitespace-pre-line">{note.body}</p>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -281,12 +310,9 @@ export default async function ClientDetailPage({
 
       {/* Abajo queda sitio para la barra fija de "Sesión" del móvil */}
       <main className="mx-auto grid w-full max-w-5xl flex-1 content-start gap-4 px-4 pt-4 pb-28 md:grid-cols-[20rem_1fr] md:gap-6 md:pt-6 md:pb-6">
-        {sessionDeleted ? (
+        {deleted ? (
           <div className="md:col-span-2">
-            <SavedNotice
-              message={t("sessionDeleted")}
-              param={sessionDeletedParam}
-            />
+            <SavedNotice message={t(deleted.message)} param={deleted.param} />
           </div>
         ) : null}
 

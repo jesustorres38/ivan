@@ -19,6 +19,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { NOTE_MAX } from "@/lib/notes/schema";
 import {
   clearSessionDraft,
   isUntouched,
@@ -30,7 +31,6 @@ import {
   DURATION_MIN,
   durationPresets,
   intensityLevels,
-  NOTE_MAX,
   SESSION_TEXT_MAX,
   sessionSchema,
   sessionTypes,

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import type { DeleteState } from "@/components/confirm-delete-button";
 import { requireRole } from "@/lib/auth/session";
 import { appTimeZone, todayIn } from "@/lib/clients/last-session";
 import { deleteSession, updateSession } from "@/lib/sessions/save";
@@ -19,8 +20,6 @@ import {
 } from "@/lib/trainer/routes";
 
 import type { SessionFormState } from "../new/actions";
-
-export type DeleteSessionState = { error?: "notFound" | "unexpected" };
 
 /** Los argumentos enlazados llegan del navegador. */
 function validIds(clientId: string, sessionId: string) {
@@ -64,7 +63,7 @@ export async function updateSessionAction(
 export async function deleteSessionAction(
   clientId: string,
   sessionId: string,
-): Promise<DeleteSessionState> {
+): Promise<DeleteState> {
   const trainer = await requireRole("trainer");
   if (!validIds(clientId, sessionId)) return { error: "notFound" };
 

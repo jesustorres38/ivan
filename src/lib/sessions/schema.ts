@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { NOTE_MAX } from "@/lib/notes/schema";
 import type { Database } from "@/lib/supabase/database.types";
 
 export const sessionTypes = [
@@ -34,8 +35,6 @@ export const intensityLevels = [
 export const DURATION_MIN = 1;
 export const DURATION_MAX = 600;
 export const SESSION_TEXT_MAX = 2000;
-/** Límite de `notes.body`. */
-export const NOTE_MAX = 5000;
 const EARLIEST_DATE = "2000-01-01";
 
 /** Errores de cada campo. Son códigos: el texto está en los mensajes (SessionForm.errors). */

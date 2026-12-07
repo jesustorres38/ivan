@@ -122,19 +122,21 @@ describe("getClientDetail", () => {
     ]);
   });
 
-  it("las notas llevan la fecha de su sesión, o null si son generales", async () => {
+  it("las notas llevan su sesión y su fecha, o null si son generales", async () => {
     results.notes = {
       data: [
         {
           id: "n1",
           body: "De sesión",
           created_at: "2026-12-03T18:00:00Z",
+          session_id: "s1",
           training_sessions: { date: "2026-12-03" },
         },
         {
           id: "n2",
           body: "General",
           created_at: "2026-12-01T18:00:00Z",
+          session_id: null,
           training_sessions: null,
         },
       ],
@@ -143,9 +145,14 @@ describe("getClientDetail", () => {
 
     const detail = await getClientDetail(fakeDb(), "t1", "c1", { now });
 
-    expect(detail?.notes.map((note) => note.sessionDate)).toEqual([
-      "2026-12-03",
-      null,
+    expect(
+      detail?.notes.map(({ sessionId, sessionDate }) => [
+        sessionId,
+        sessionDate,
+      ]),
+    ).toEqual([
+      ["s1", "2026-12-03"],
+      [null, null],
     ]);
   });
 

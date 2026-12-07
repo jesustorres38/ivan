@@ -167,7 +167,9 @@
       "history": "No sessions yet. Log the first one with the “Session” button.",
       "notes": "No notes yet."
     },
-    "sessionDeleted": "Session deleted."
+    "sessionDeleted": "Session deleted.",
+    "addNote": "New note",
+    "noteDeleted": "Note deleted."
   },
   "SessionForm": {
     "title": "New session",
@@ -212,6 +214,42 @@
       "notFound": "This client no longer exists.",
       "unexpected": "Couldn't save. Please try again in a few minutes.",
       "sessionNotFound": "This session no longer exists."
+    }
+  },
+  "NoteForm": {
+    "title": {
+      "new": "New note",
+      "edit": "Edit note"
+    },
+    "forClient": "For {name}",
+    "close": "Close without saving",
+    "visibility": "This note will be highlighted on your client's home screen.",
+    "body": "Message or advice",
+    "bodyPlaceholder": "E.g. Remember to work on your shoulder stretches before and after every session.",
+    "bodyHint": "You can dictate the text with your keyboard's microphone.",
+    "save": {
+      "new": "Save note",
+      "edit": "Save changes"
+    },
+    "saving": "Saving…",
+    "errors": {
+      "bodyRequired": "Write the note.",
+      "bodyTooLong": "The note is too long (5000 characters max).",
+      "notFound": "This client no longer exists.",
+      "noteNotFound": "This note no longer exists.",
+      "unexpected": "Couldn't save. Please try again in a few minutes."
+    },
+    "delete": {
+      "open": "Delete note",
+      "title": "Delete this note?",
+      "description": "It will be deleted for good and your client won't see it anymore.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "deleting": "Deleting…",
+      "errors": {
+        "notFound": "This note no longer exists.",
+        "unexpected": "Couldn't delete. Please try again in a few minutes."
+      }
     }
   },
   "SessionDetail": {

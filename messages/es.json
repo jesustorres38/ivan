@@ -167,7 +167,9 @@
       "history": "Todavía no hay sesiones. Registra la primera con el botón «Sesión».",
       "notes": "Todavía no hay notas."
     },
-    "sessionDeleted": "Sesión borrada."
+    "sessionDeleted": "Sesión borrada.",
+    "addNote": "Nueva nota",
+    "noteDeleted": "Nota borrada."
   },
   "SessionForm": {
     "title": "Nueva sesión",
@@ -212,6 +214,42 @@
       "notFound": "Este cliente ya no existe.",
       "unexpected": "No se ha podido guardar. Inténtalo de nuevo en unos minutos.",
       "sessionNotFound": "Esta sesión ya no existe."
+    }
+  },
+  "NoteForm": {
+    "title": {
+      "new": "Nueva nota",
+      "edit": "Editar nota"
+    },
+    "forClient": "Para {name}",
+    "close": "Cerrar sin guardar",
+    "visibility": "Esta nota aparecerá destacada en el inicio del cliente.",
+    "body": "Mensaje o recomendación",
+    "bodyPlaceholder": "Ej. Recuerda trabajar los estiramientos de hombro antes y después de cada sesión.",
+    "bodyHint": "Puedes dictar el texto usando el micrófono del teclado.",
+    "save": {
+      "new": "Guardar nota",
+      "edit": "Guardar cambios"
+    },
+    "saving": "Guardando…",
+    "errors": {
+      "bodyRequired": "Escribe la nota.",
+      "bodyTooLong": "La nota es demasiado larga (máximo 5000 caracteres).",
+      "notFound": "Este cliente ya no existe.",
+      "noteNotFound": "Esta nota ya no existe.",
+      "unexpected": "No se ha podido guardar. Inténtalo de nuevo en unos minutos."
+    },
+    "delete": {
+      "open": "Borrar nota",
+      "title": "¿Borrar esta nota?",
+      "description": "Se borrará para siempre y el cliente dejará de verla.",
+      "cancel": "Cancelar",
+      "confirm": "Borrar",
+      "deleting": "Borrando…",
+      "errors": {
+        "notFound": "Esta nota ya no existe.",
+        "unexpected": "No se ha podido borrar. Inténtalo de nuevo en unos minutos."
+      }
     }
   },
   "SessionDetail": {

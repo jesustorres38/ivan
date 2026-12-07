@@ -49,3 +49,21 @@ export function editSessionPath(clientId: string, sessionId: string) {
 
 /** Parámetro del detalle del cliente que muestra "Sesión borrada". */
 export const sessionDeletedParam = "sessionDeleted";
+
+/** Pestaña Notas del detalle del cliente: a ella se vuelve desde una nota. */
+export function clientNotesPath(clientId: string) {
+  return `${clientPath(clientId)}?tab=notes`;
+}
+
+/** Nueva nota general de un cliente. */
+export function newNotePath(clientId: string) {
+  return `/clients/${clientId}/notes/new`;
+}
+
+/** Editar (y borrar) una nota general. */
+export function editNotePath(clientId: string, noteId: string) {
+  return `/clients/${clientId}/notes/${noteId}/edit`;
+}
+
+/** Parámetro del detalle del cliente que muestra "Nota borrada". */
+export const noteDeletedParam = "noteDeleted";
