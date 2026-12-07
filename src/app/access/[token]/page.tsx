@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { findAccessLink, type AccessLink } from "@/lib/access-links/service";
 import { isWellFormedToken } from "@/lib/access-links/token";
-import type { UserRole } from "@/lib/auth/roles";
+import { findInvitedClient } from "@/lib/clients/account";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { setPassword, type LinkProblem } from "./actions";
@@ -27,7 +27,8 @@ type LinkView =
   | {
       kind: "form";
       link: AccessLink;
-      profile: { displayName: string; role: UserRole };
+      /** Su nombre y, si es un cliente, el de su entrenador. */
+      invitee: { name: string; trainerName?: string };
     };
 
 async function loadLink(token: string): Promise<LinkView> {
@@ -39,27 +40,33 @@ async function loadLink(token: string): Promise<LinkView> {
   const lookup = await findAccessLink(admin, token);
   if (lookup.state !== "valid") return { kind: "problem", state: lookup.state };
 
-  // La invitación de un cliente sin cuenta llega con F4-03 (#60).
   const { link } = lookup;
-  if (!link.userId) return { kind: "problem", state: "invalid" };
 
+  // Invitación de un cliente sin cuenta: se crea al aceptar (F4-03)
+  if (!link.userId) {
+    const client = await findInvitedClient(admin, link);
+    if (!client) return { kind: "problem", state: "invalid" };
+    return {
+      kind: "form",
+      link,
+      invitee: { name: client.name, trainerName: client.trainerName },
+    };
+  }
+
+  // Alta de entrenador o recuperación: la cuenta ya existe
   const { data: profile } = await admin
     .from("profiles")
-    .select("display_name, role")
+    .select("display_name")
     .eq("id", link.userId)
     .maybeSingle();
   if (!profile) return { kind: "problem", state: "invalid" };
 
-  return {
-    kind: "form",
-    link,
-    profile: { displayName: profile.display_name, role: profile.role },
-  };
+  return { kind: "form", link, invitee: { name: profile.display_name } };
 }
 
 /**
- * Página de un enlace de acceso: alta (diseño 03) o recuperación (diseño 02). Se abre sin sesión;
- * solo quien tiene el enlace puede crear la contraseña de esa cuenta.
+ * Página de un enlace de acceso: alta de cliente o de entrenador (diseño 03) o recuperación (diseño
+ * 02). Se abre sin sesión; solo quien tiene el enlace puede crear la contraseña de esa cuenta.
  */
 export default async function AccessLinkPage({
   params,
@@ -98,15 +105,22 @@ export default async function AccessLinkPage({
               <section className="flex flex-col gap-2">
                 <h1 className="text-display-lg-mobile text-balance">
                   {view.link.type === "invite"
-                    ? t("invite.title", { name: view.profile.displayName })
+                    ? t("invite.title", { name: view.invitee.name })
                     : t("recovery.title")}
                 </h1>
                 <p className="text-pretty text-muted-foreground">
                   {view.link.type === "recovery"
                     ? t("recovery.description")
-                    : view.profile.role === "trainer"
-                      ? t("invite.trainerDescription")
-                      : t("invite.description")}
+                    : view.invitee.trainerName
+                      ? t.rich("invite.clientDescription", {
+                          trainer: view.invitee.trainerName,
+                          strong: (chunks) => (
+                            <strong className="font-semibold text-foreground">
+                              {chunks}
+                            </strong>
+                          ),
+                        })
+                      : t("invite.trainerDescription")}
                 </p>
               </section>
             }

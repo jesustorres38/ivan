@@ -354,7 +354,7 @@
       "badge": "Invitación activa",
       "title": "Hola, {name}",
       "trainerDescription": "Ya tienes tu cuenta de entrenador en ivanbcn. Crea tu contraseña para empezar a registrar las sesiones de tus clientes.",
-      "description": "Ya tienes tu cuenta en ivanbcn. Crea tu contraseña para entrar."
+      "clientDescription": "Tu entrenador <strong>{trainer}</strong> te ha dado acceso a tu historial de sesiones y a sus notas. Crea tu contraseña para entrar."
     },
     "recovery": {
       "badge": "Enlace seguro",
@@ -365,6 +365,7 @@
       "tooShort": "La contraseña debe tener al menos 12 caracteres.",
       "tooLong": "La contraseña es demasiado larga. Usa una más corta.",
       "mismatch": "Las contraseñas no coinciden.",
+      "emailTaken": "Ya hay una cuenta con este correo. Pide a tu entrenador que revise el correo de tu ficha y te envíe otro enlace.",
       "unexpected": "No se ha podido guardar la contraseña. Inténtalo de nuevo en unos minutos; el enlace sigue valiendo."
     },
     "problems": {

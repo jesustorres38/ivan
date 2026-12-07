@@ -9,6 +9,7 @@ import {
 } from "@/lib/access-links/service";
 import { loginPath } from "@/lib/auth/routes";
 import { newPasswordSchema, type NewPasswordError } from "@/lib/auth/schema";
+import { createClientAccount } from "@/lib/clients/account";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,14 +17,15 @@ export type LinkProblem = Exclude<AccessLinkLookup["state"], "valid">;
 
 export type SetPasswordState = {
   /** Error del formulario: se puede corregir y volver a enviar. */
-  error?: NewPasswordError | "unexpected";
+  error?: NewPasswordError | "emailTaken" | "unexpected";
   /** El enlace ha dejado de valer mientras la página estaba abierta. */
   linkProblem?: LinkProblem;
 };
 
 /**
- * Crea la contraseña de la cuenta del enlace (alta de entrenador y recuperación) e inicia sesión.
- * Se llama con el token ya enlazado: `setPassword.bind(null, token)`.
+ * Crea la contraseña de la cuenta del enlace e inicia sesión: alta de entrenador, alta de cliente
+ * (crea su cuenta y la vincula a su ficha) y recuperación. Se llama con el token ya enlazado:
+ * `setPassword.bind(null, token)`.
  */
 export async function setPassword(
   token: string,
@@ -45,10 +47,18 @@ export async function setPassword(
   if (result.state !== "valid") return { linkProblem: result.state };
   const { link } = result;
 
-  // La invitación de un cliente sin cuenta crea la cuenta y la vincula: llega con F4-03 (#60).
+  // La invitación de un cliente sin cuenta la crea y la vincula a su ficha (F4-03)
   if (!link.userId) {
-    await releaseAccessLink(admin, link.id);
-    return { linkProblem: "invalid" };
+    const account = await createClientAccount(admin, link, password);
+    if (!account.ok) {
+      // El enlace vuelve a valer: si el entrenador corrige el problema, se puede reintentar.
+      await releaseAccessLink(admin, link.id);
+      return account.error === "invalid"
+        ? { linkProblem: "invalid" }
+        : { error: account.error };
+    }
+    await signIn(account.email, password);
+    redirect("/");
   }
 
   const { data, error } = await admin.auth.admin.updateUserById(link.userId, {
@@ -65,13 +75,7 @@ export async function setPassword(
     return { error: "unexpected" };
   }
 
-  // La contraseña ya está guardada: a partir de aquí, si algo falla, basta con iniciar sesión.
-  const supabase = await createClient();
-  const { error: signInError } = await supabase.auth.signInWithPassword({
-    email: data.user.email,
-    password,
-  });
-  if (signInError) redirect(loginPath);
+  const supabase = await signIn(data.user.email, password);
 
   // Cierra las demás sesiones: tras recuperar la contraseña, nadie más sigue dentro.
   const { error: signOutError } = await supabase.auth.signOut({
@@ -87,4 +91,15 @@ export async function setPassword(
 
   // La raíz lleva a la pantalla de inicio de cada rol.
   redirect("/");
+}
+
+/**
+ * Inicia sesión con la contraseña que se acaba de guardar. Si falla, basta con entrar desde el
+ * login: la cuenta ya está lista.
+ */
+async function signIn(email: string, password: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) redirect(loginPath);
+  return supabase;
 }

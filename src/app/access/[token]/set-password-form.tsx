@@ -178,9 +178,9 @@ export function SetPasswordForm({ type, email, heading, action }: Props) {
             ) : null}
           </div>
 
-          {state.error === "unexpected" ? (
+          {state.error === "unexpected" || state.error === "emailTaken" ? (
             <p role="alert" className="text-label-md text-destructive">
-              {t("errors.unexpected")}
+              {t(`errors.${state.error}`)}
             </p>
           ) : null}
         </div>
