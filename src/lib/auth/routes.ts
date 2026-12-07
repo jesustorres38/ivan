@@ -1,6 +1,9 @@
 /** Pantalla a la que se manda a quien no tiene sesión. */
 export const loginPath = "/login";
 
+/** Ajustes del entrenador y del cliente: provisional, solo con "Cerrar sesión", hasta F5-04 (#71). */
+export const settingsPath = "/settings";
+
 /** Página de un enlace de acceso (crear contraseña). La abre alguien que aún no tiene sesión. */
 export const accessLinkBasePath = "/access";
 

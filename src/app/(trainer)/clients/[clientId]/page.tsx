@@ -6,6 +6,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { cache, type ReactNode } from "react";
 import { z } from "zod";
 
+import { FocusOnHash } from "@/components/focus-on-hash";
 import { buttonVariants } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
 import {
@@ -14,11 +15,7 @@ import {
   sessionLimit,
   type ClientDetail,
 } from "@/lib/clients/detail";
-import {
-  appTimeZone,
-  describeLastSession,
-  todayIn,
-} from "@/lib/clients/last-session";
+import { getSessionFormat } from "@/lib/sessions/format";
 import { createClient } from "@/lib/supabase/server";
 import {
   clientAccessPath,
@@ -38,7 +35,6 @@ import { AccessBadge } from "../access-badge";
 import { SavedNotice } from "../saved-notice";
 
 import { ClientDetailTabs } from "./client-detail-tabs";
-import { FocusOnHash } from "./focus-on-hash";
 
 export async function generateMetadata({
   params,
@@ -86,31 +82,19 @@ export default async function ClientDetailPage({
         ? { param: noteDeletedParam, message: "noteDeleted" as const }
         : null;
   const limit = sessionLimit(sessions);
-  const [client, t, tLevel, tType, format] = await Promise.all([
+  const [
+    client,
+    t,
+    tLevel,
+    format,
+    { shortDate, dayText, dayOf, sessionMeta },
+  ] = await Promise.all([
     loadClient(clientId, limit),
     getTranslations("ClientDetail"),
     getTranslations("ClientLevel"),
-    getTranslations("SessionType"),
     getFormatter(),
+    getSessionFormat(),
   ]);
-
-  const today = todayIn(appTimeZone);
-  // Las fechas son días (YYYY-MM-DD): se formatean en UTC para que no cambien de día
-  function shortDate(date: string) {
-    return format.dateTime(new Date(`${date}T00:00:00Z`), {
-      day: "numeric",
-      month: "short",
-      year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
-      timeZone: "UTC",
-    });
-  }
-  /** "Hoy", "Ayer" o la fecha corta. */
-  function dayText(date: string) {
-    const day = describeLastSession(date, today);
-    return day.kind === "today" || day.kind === "yesterday"
-      ? t(day.kind)
-      : shortDate(date);
-  }
 
   const isActive = client.status === "active";
   const remaining = client.sessionCount - client.sessions.length;
@@ -137,15 +121,7 @@ export default async function ClientDetailPage({
               >
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-label-md text-primary">
-                    {[
-                      tType(session.type),
-                      t("session.duration", { minutes: session.durationMin }),
-                      session.intensity === null
-                        ? null
-                        : t("session.intensity", { value: session.intensity }),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    {sessionMeta(session)}
                   </p>
                   <time
                     dateTime={session.date}
@@ -202,7 +178,7 @@ export default async function ClientDetailPage({
         // sesión: la tarjeta lleva a su detalle
         <ul className="flex flex-col gap-3">
           {client.notes.map((note) => {
-            const day = todayIn(appTimeZone, new Date(note.createdAt));
+            const day = dayOf(note.createdAt);
             return (
               <li key={note.id}>
                 <Link
