@@ -10,6 +10,11 @@ vi.mock("@/lib/access-links/service", () => ({
   releaseAccessLink: (...args: unknown[]) => releaseAccessLink(...args),
 }));
 
+const createClientAccount = vi.fn();
+vi.mock("@/lib/clients/account", () => ({
+  createClientAccount: (...args: unknown[]) => createClientAccount(...args),
+}));
+
 const updateUserById = vi.fn();
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({ auth: { admin: { updateUserById } } }),
@@ -112,17 +117,61 @@ describe("setPassword", () => {
     expect(signInWithPassword).not.toHaveBeenCalled();
   });
 
-  it("no acepta todavía la invitación de un cliente sin cuenta (#60)", async () => {
-    consumeAccessLink.mockResolvedValue({
-      state: "valid",
-      link: { ...link, type: "invite", userId: null, clientId: "client-1" },
+  describe("invitación de un cliente sin cuenta", () => {
+    const invite = {
+      ...link,
+      type: "invite",
+      email: "iker@ivanbcn.test",
+      userId: null,
+      clientId: "client-1",
+    };
+
+    beforeEach(() => {
+      consumeAccessLink.mockResolvedValue({ state: "valid", link: invite });
+      createClientAccount.mockResolvedValue({
+        ok: true,
+        userId: "user-2",
+        email: "iker@ivanbcn.test",
+      });
     });
 
-    await expect(setPassword(TOKEN, {}, form())).resolves.toEqual({
-      linkProblem: "invalid",
+    it("crea su cuenta, inicia sesión y va al inicio", async () => {
+      await expect(setPassword(TOKEN, {}, form())).rejects.toThrow(
+        "REDIRECT:/",
+      );
+
+      expect(createClientAccount).toHaveBeenCalledWith(
+        expect.anything(),
+        invite,
+        PASSWORD,
+      );
+      expect(signInWithPassword).toHaveBeenCalledWith({
+        email: "iker@ivanbcn.test",
+        password: PASSWORD,
+      });
+      expect(updateUserById).not.toHaveBeenCalled();
+      // Cuenta nueva: no hay otras sesiones que cerrar
+      expect(signOut).not.toHaveBeenCalled();
+      expect(releaseAccessLink).not.toHaveBeenCalled();
     });
-    expect(releaseAccessLink).toHaveBeenCalledWith(expect.anything(), "link-1");
-    expect(updateUserById).not.toHaveBeenCalled();
+
+    it.each([
+      ["invalid", { linkProblem: "invalid" }],
+      ["emailTaken", { error: "emailTaken" }],
+      ["unexpected", { error: "unexpected" }],
+    ])(
+      "si no se puede crear (%s), lo dice y el enlace vuelve a valer",
+      async (error, expected) => {
+        createClientAccount.mockResolvedValue({ ok: false, error });
+
+        await expect(setPassword(TOKEN, {}, form())).resolves.toEqual(expected);
+        expect(releaseAccessLink).toHaveBeenCalledWith(
+          expect.anything(),
+          "link-1",
+        );
+        expect(signInWithPassword).not.toHaveBeenCalled();
+      },
+    );
   });
 
   it("si la contraseña se guarda pero no se puede iniciar sesión, lleva al login", async () => {

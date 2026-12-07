@@ -47,6 +47,14 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.afterAll(async () => {
+  // Las cuentas creadas al aceptar (en cascada, su perfil); después, sus fichas
+  const { data, error } = await admin().auth.admin.listUsers();
+  if (error) throw error;
+  for (const user of data.users) {
+    if (user.email?.endsWith(`-${suffix}@ivanbcn.test`)) {
+      await admin().auth.admin.deleteUser(user.id);
+    }
+  }
   await admin().from("clients").delete().like("name", `% E2E ${suffix}`);
 });
 
@@ -210,4 +218,105 @@ test("una invitación caducada se ve como caducada y se puede generar otra", asy
   await expect(
     page.getByRole("button", { name: "Generar otro enlace" }),
   ).toBeVisible();
+});
+
+/** Genera la invitación desde "Acceso a la app" y devuelve su enlace. */
+async function generateInvite(page: Page, clientId: string) {
+  await page.goto(`/clients/${clientId}/access`);
+  await page.getByRole("button", { name: "Generar invitación" }).click();
+  return page
+    .getByRole("group", { name: /^Invitación de / })
+    .getByLabel("Enlace")
+    .inputValue();
+}
+
+test("el cliente acepta la invitación, crea su contraseña y ve su historial anterior", async ({
+  page,
+  browser,
+}) => {
+  const name = `Ane Vidal E2E ${suffix}`;
+  const email = `ane-${suffix}@ivanbcn.test`;
+  const password = "una-contraseña-de-prueba";
+  const clientId = await createTestClient(name, email);
+  // Una sesión de antes de tener cuenta
+  const { error } = await admin().from("training_sessions").insert({
+    client_id: clientId,
+    trainer_id: marta,
+    date: "2026-11-02",
+    duration_min: 60,
+    type: "technique",
+  });
+  if (error) throw error;
+  const url = await generateInvite(page, clientId);
+
+  // El cliente abre el enlace en su móvil, sin sesión
+  const context = await browser.newContext();
+  const clientPage = await context.newPage();
+  await clientPage.goto(url);
+  await expect(
+    clientPage.getByRole("heading", { level: 1, name: `Hola, ${name}` }),
+  ).toBeVisible();
+  await expect(
+    clientPage.getByText(/^Tu entrenador Marta Ruiz te ha dado acceso/),
+  ).toBeVisible();
+  await expect(clientPage.getByText(email)).toBeVisible();
+  const results = await new AxeBuilder({ page: clientPage }).analyze();
+  expect(results.violations).toEqual([]);
+
+  await clientPage.getByLabel("Crea tu contraseña").fill(password);
+  await clientPage.getByLabel("Confirmar contraseña").fill(password);
+  await clientPage.getByRole("button", { name: "Activar mi cuenta" }).click();
+  await expect(clientPage).toHaveURL(/\/home$/);
+
+  // Su cuenta lleva el email del enlace y ve el historial de antes de tenerla (RLS)
+  const asClient = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const { error: signInError } = await asClient.auth.signInWithPassword({
+    email,
+    password,
+  });
+  expect(signInError).toBeNull();
+  const { data: sessions } = await asClient
+    .from("training_sessions")
+    .select("date")
+    .eq("client_id", clientId);
+  expect(sessions).toEqual([{ date: "2026-11-02" }]);
+
+  // El enlace no sirve dos veces
+  await clientPage.goto(url);
+  await expect(
+    clientPage.getByRole("heading", { name: "Este enlace ya se ha usado" }),
+  ).toBeVisible();
+  await context.close();
+
+  // El entrenador lo ve con acceso
+  await page.goto(`/clients/${clientId}/access`);
+  await expect(visible(page, "Con acceso")).toBeVisible();
+});
+
+test("si el correo del cliente cambia, su invitación anterior no vale", async ({
+  page,
+  browser,
+}) => {
+  const clientId = await createTestClient(
+    `Bea Soto E2E ${suffix}`,
+    `bea-${suffix}@ivanbcn.test`,
+  );
+  const url = await generateInvite(page, clientId);
+  const { error } = await admin()
+    .from("clients")
+    .update({ email: `bea-nuevo-${suffix}@ivanbcn.test` })
+    .eq("id", clientId);
+  if (error) throw error;
+
+  const context = await browser.newContext();
+  const clientPage = await context.newPage();
+  await clientPage.goto(url);
+  await expect(
+    clientPage.getByRole("heading", { name: "Este enlace no es válido" }),
+  ).toBeVisible();
+  await context.close();
 });
