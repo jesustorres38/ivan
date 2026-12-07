@@ -1,7 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
-import { accessLinkUrl, clientInviteMessage, firstName } from "./share";
+import {
+  accessLinkUrl,
+  clientInviteMessage,
+  clientRecoveryMessage,
+  firstName,
+} from "./share";
 
 vi.mock("server-only", () => ({}));
 
@@ -44,6 +49,20 @@ describe("clientInviteMessage", () => {
         "Hi Lucía, here is your link to access ivanbcn and see your training sessions (expires in 7 days):",
         url,
       ].join("\n"),
+    );
+  });
+});
+
+describe("clientRecoveryMessage", () => {
+  it("va en el idioma del cliente, con el enlace dentro", async () => {
+    const url = `https://ivanbcn.netlify.app/access/${TOKEN}`;
+    await expect(
+      clientRecoveryMessage("Lucía Fernández", "es", url),
+    ).resolves.toBe(
+      `Hola Lucía, aquí tienes tu enlace para crear una nueva contraseña en ivanbcn: ${url} (caduca en 24 horas)`,
+    );
+    await expect(clientRecoveryMessage("Lucía", "en", url)).resolves.toMatch(
+      /^Hi Lucía, here is your link to set a new password/,
     );
   });
 });

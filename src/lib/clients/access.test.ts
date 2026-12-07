@@ -53,6 +53,7 @@ const client = {
   email: "nora@ivanbcn.test",
   status: "active",
   user_id: null,
+  recoveries: [],
 };
 
 beforeEach(() => {
@@ -83,6 +84,7 @@ describe("getClientAccess", () => {
         expiresAt: pending.expires_at,
         usedAt: null,
       },
+      recoveryExpiresAt: null,
     });
     expect(calls).toContainEqual(["eq", "id", "c1"]);
     expect(calls).toContainEqual(["eq", "trainer_id", "t1"]);
@@ -123,6 +125,32 @@ describe("getClientAccess", () => {
       access,
       invite: { state, usedAt: invite.used_at },
     });
+  });
+
+  it("con una recuperación pendiente, dice cuándo caduca", async () => {
+    result = {
+      data: {
+        ...client,
+        user_id: "u1",
+        invites: [row("used", pending.expires_at, "2026-12-05T18:00:00Z")],
+        recoveries: [{ status: "pending", expires_at: pending.expires_at }],
+      },
+      error: null,
+    };
+    await expect(
+      getClientAccess(fakeDb(), "t1", "c1", now),
+    ).resolves.toMatchObject({
+      access: "active",
+      recoveryExpiresAt: pending.expires_at,
+    });
+    // Solo las pendientes y sin caducar
+    expect(calls).toContainEqual(["eq", "recoveries.type", "recovery"]);
+    expect(calls).toContainEqual(["eq", "recoveries.status", "pending"]);
+    expect(calls).toContainEqual([
+      "gt",
+      "recoveries.expires_at",
+      now.toISOString(),
+    ]);
   });
 
   it("sin invitaciones, sin acceso", async () => {

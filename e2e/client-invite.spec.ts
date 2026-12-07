@@ -116,11 +116,18 @@ test("sin correo no se puede invitar: lleva a añadirlo", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/clients/${clientId}/edit$`));
 });
 
-test("un cliente con cuenta no se invita", async ({ page }) => {
+test("un cliente con cuenta no se invita: solo se le puede recuperar la contraseña", async ({
+  page,
+}) => {
   // Lucía ya tiene cuenta (seed)
   await page.goto("/clients/b0000000-0000-4000-8000-000000000001/access");
   await expect(visible(page, "Con acceso")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Generar/ })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /^Generar (invitación|otro enlace)$/ }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Generar recuperación (24 h)" }),
+  ).toBeVisible();
 });
 
 test("el acceso de un cliente de otro entrenador da 404", async ({ page }) => {

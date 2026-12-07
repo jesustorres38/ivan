@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createInviteAction, revokeInviteAction } from "./actions";
+import {
+  createInviteAction,
+  createRecoveryAction,
+  revokeInviteAction,
+} from "./actions";
 
 vi.mock("server-only", () => ({}));
 
@@ -40,6 +44,11 @@ const supabase = {
 };
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => supabase,
+}));
+
+const getUserById = vi.fn();
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: () => ({ auth: { admin: { getUserById } } }),
 }));
 
 const refresh = vi.fn();
@@ -168,6 +177,99 @@ describe("revokeInviteAction", () => {
   it("un error de la base de datos es unexpected", async () => {
     revokeResult = { data: null, error: { code: "42501" } };
     await expect(revokeInviteAction(CLIENT_ID)).resolves.toEqual({
+      error: "unexpected",
+    });
+  });
+});
+
+describe("createRecoveryAction", () => {
+  const withAccount = {
+    name: "Lucía Fernández",
+    user_id: "u1",
+    account: { locale: "en" },
+  };
+
+  beforeEach(() => {
+    maybeSingle.mockResolvedValue({ data: withAccount, error: null });
+    getUserById.mockResolvedValue({
+      data: { user: { email: "lucia@ivanbcn.test" } },
+      error: null,
+    });
+  });
+
+  it("solo la puede usar un entrenador", async () => {
+    requireRole.mockRejectedValue(new Error("REDIRECT:/home"));
+    await expect(createRecoveryAction(CLIENT_ID)).rejects.toThrow(
+      "REDIRECT:/home",
+    );
+    expect(createAccessLink).not.toHaveBeenCalled();
+  });
+
+  it("genera la recuperación de su cliente con el email de su cuenta y el mensaje en su idioma", async () => {
+    const state = await createRecoveryAction(CLIENT_ID);
+
+    expect(eq).toHaveBeenCalledWith("id", CLIENT_ID);
+    expect(eq).toHaveBeenCalledWith("trainer_id", "trainer-1");
+    expect(getUserById).toHaveBeenCalledWith("u1");
+    // Con el cliente del entrenador (RLS: 24 horas como máximo) y un minuto de margen
+    expect(createAccessLink).toHaveBeenCalledWith(
+      supabase,
+      {
+        type: "recovery",
+        email: "lucia@ivanbcn.test",
+        clientId: CLIENT_ID,
+        userId: "u1",
+      },
+      new Date("2026-12-07T09:59:00Z"),
+    );
+    const url = `https://ivanbcn.netlify.app/access/${TOKEN}`;
+    expect(state).toEqual({
+      link: {
+        url,
+        message: `Hi Lucía, here is your link to set a new password on ivanbcn: ${url} (expires in 24 hours)`,
+      },
+    });
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("un cliente sin cuenta no tiene recuperación", async () => {
+    maybeSingle.mockResolvedValue({
+      data: { ...withAccount, user_id: null, account: null },
+      error: null,
+    });
+    await expect(createRecoveryAction(CLIENT_ID)).resolves.toEqual({
+      error: "noAccount",
+    });
+    expect(createAccessLink).not.toHaveBeenCalled();
+  });
+
+  it("un cliente que no es suyo o un id que no es uuid es notFound", async () => {
+    maybeSingle.mockResolvedValue({ data: null, error: null });
+    await expect(createRecoveryAction(CLIENT_ID)).resolves.toEqual({
+      error: "notFound",
+    });
+    await expect(createRecoveryAction("../otro")).resolves.toEqual({
+      error: "notFound",
+    });
+    expect(createAccessLink).not.toHaveBeenCalled();
+  });
+
+  it("si no se puede leer su cuenta o crear el enlace, unexpected", async () => {
+    getUserById.mockResolvedValue({
+      data: { user: null },
+      error: { status: 404 },
+    });
+    await expect(createRecoveryAction(CLIENT_ID)).resolves.toEqual({
+      error: "unexpected",
+    });
+    expect(createAccessLink).not.toHaveBeenCalled();
+
+    getUserById.mockResolvedValue({
+      data: { user: { email: "lucia@ivanbcn.test" } },
+      error: null,
+    });
+    createAccessLink.mockRejectedValue(new Error("RLS"));
+    await expect(createRecoveryAction(CLIENT_ID)).resolves.toEqual({
       error: "unexpected",
     });
   });
