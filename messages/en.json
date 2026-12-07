@@ -354,7 +354,7 @@
       "badge": "Active invitation",
       "title": "Hi, {name}",
       "trainerDescription": "Your trainer account on ivanbcn is ready. Create your password to start logging your clients' sessions.",
-      "description": "Your ivanbcn account is ready. Create your password to sign in."
+      "clientDescription": "Your trainer <strong>{trainer}</strong> has given you access to your session history and their notes. Create your password to sign in."
     },
     "recovery": {
       "badge": "Secure link",
@@ -365,6 +365,7 @@
       "tooShort": "The password must be at least 12 characters long.",
       "tooLong": "The password is too long. Use a shorter one.",
       "mismatch": "The passwords do not match.",
+      "emailTaken": "There is already an account with this email. Ask your trainer to check the email on your profile and send you a new link.",
       "unexpected": "Could not save the password. Please try again in a few minutes; the link is still valid."
     },
     "problems": {
