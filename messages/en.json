@@ -169,7 +169,43 @@
     },
     "sessionDeleted": "Session deleted.",
     "addNote": "New note",
-    "noteDeleted": "Note deleted."
+    "noteDeleted": "Note deleted.",
+    "manageAccess": "Manage access"
+  },
+  "ClientAccess": {
+    "title": "App access",
+    "back": "Back to {name}",
+    "status": "Access status",
+    "access": {
+      "active": "Has access",
+      "pending": "Invitation pending",
+      "expired": "Invitation expired",
+      "none": "No access"
+    },
+    "expiresOn": "Expires on {date}",
+    "expiredOn": "Expired on {date}",
+    "active": "They already have an account and can sign in to the app.",
+    "inviteTitle": "Invitation",
+    "inviteHint": "Generate a link so they can create their password and see their training sessions. It expires in 7 days.",
+    "regenerateHint": "If you generate another link, the previous one stops working.",
+    "generate": "Generate invitation",
+    "regenerate": "Generate another link",
+    "generating": "Generating…",
+    "linkTitle": "Invitation for {name}",
+    "expiry": "Expires in 7 days",
+    "emailRequired": "To invite them you need their email: they'll use it to sign in.",
+    "addEmail": "Add email",
+    "archived": "This client is archived. Reactivate them to send an invitation.",
+    "share": {
+      "invite": "Hi {name}, here is your link to access ivanbcn and see your training sessions (expires in 7 days):"
+    },
+    "errors": {
+      "notFound": "This client no longer exists.",
+      "emailRequired": "Add their email to invite them.",
+      "hasAccount": "They already have access to the app.",
+      "archived": "Reactivate the client to invite them.",
+      "unexpected": "Couldn't generate the link. Please try again in a few minutes."
+    }
   },
   "SessionForm": {
     "title": "New session",

@@ -1,13 +1,12 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
 import { z } from "zod";
 
 import { createAccessLink } from "@/lib/access-links/service";
+import { accessLinkUrl, firstName } from "@/lib/access-links/share";
 import type { AccessLinkType } from "@/lib/access-links/token";
 import { createTrainer } from "@/lib/admin/trainers";
-import { accessLinkPath } from "@/lib/auth/routes";
 import { requireRole } from "@/lib/auth/session";
 import { getTranslatorFor } from "@/i18n/translator";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -130,14 +129,10 @@ async function shareableLink(
     userId: trainer.id,
   });
 
-  // El origen de la petición: el mismo dominio en local, en los deploy previews y en producción.
-  const requestHeaders = await headers();
-  const origin =
-    requestHeaders.get("origin") ?? `https://${requestHeaders.get("host")}`;
-  const url = new URL(accessLinkPath(token), origin).toString();
+  const url = await accessLinkUrl(token);
 
   const t = await getTranslatorFor(trainer.locale, "AdminTrainers.share");
-  const name = trainer.displayName.split(" ")[0];
+  const name = firstName(trainer.displayName);
   return {
     type,
     trainerName: trainer.displayName,

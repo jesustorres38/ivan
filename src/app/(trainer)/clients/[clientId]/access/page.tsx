@@ -1,0 +1,145 @@
+import { ArrowLeft } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { z } from "zod";
+
+import { buttonVariants } from "@/components/ui/button";
+import { requireRole } from "@/lib/auth/session";
+import { getClientAccess } from "@/lib/clients/access";
+import { appTimeZone } from "@/lib/clients/last-session";
+import { createClient } from "@/lib/supabase/server";
+import { clientPath, editClientPath } from "@/lib/trainer/routes";
+import { cn } from "@/lib/utils";
+
+import { AccessBadge } from "../../access-badge";
+
+import { createInviteAction } from "./actions";
+import { InvitePanel } from "./invite-panel";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("ClientAccess");
+  return { title: `${t("title")} · ivanbcn` };
+}
+
+/**
+ * Acceso a la app de un cliente (diseño: docs/designs/10-acceso-del-cliente): su estado y la
+ * invitación para compartir por WhatsApp. Revocar y la recuperación de contraseña llegan con
+ * #59 y #61. Uno que no existe o es de otro entrenador da 404.
+ */
+export default async function ClientAccessPage({
+  params,
+}: PageProps<"/clients/[clientId]/access">) {
+  const { clientId } = await params;
+  if (!z.uuid().safeParse(clientId).success) notFound();
+
+  const trainer = await requireRole("trainer");
+  const [client, t, format] = await Promise.all([
+    getClientAccess(await createClient(), trainer.id, clientId),
+    getTranslations("ClientAccess"),
+    getFormatter(),
+  ]);
+  if (!client) notFound();
+
+  const inviteDate = client.inviteExpiresAt
+    ? format.dateTime(new Date(client.inviteExpiresAt), {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: appTimeZone,
+      })
+    : null;
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-b border-border">
+        <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3">
+          <Link
+            href={clientPath(clientId)}
+            aria-label={t("back", { name: client.name })}
+            className={buttonVariants({ variant: "outline", size: "icon" })}
+          >
+            <ArrowLeft aria-hidden="true" className="size-5" />
+          </Link>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h1 className="font-heading text-headline-md tracking-tight">
+              {t("title")}
+            </h1>
+            <p className="truncate text-label-sm text-muted-foreground">
+              {client.name}
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 py-4">
+        <section
+          aria-labelledby="access-status"
+          className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="access-status" className="text-label-lg">
+              {t("status")}
+            </h2>
+            <AccessBadge access={client.access}>
+              {t(`access.${client.access}`)}
+            </AccessBadge>
+          </div>
+          {inviteDate ? (
+            <p className="text-label-md text-muted-foreground">
+              {t(client.access === "pending" ? "expiresOn" : "expiredOn", {
+                date: inviteDate,
+              })}
+            </p>
+          ) : null}
+          {client.access === "active" ? (
+            <p className="text-muted-foreground">{t("active")}</p>
+          ) : null}
+        </section>
+
+        {client.access === "active" ? null : (
+          <section
+            aria-labelledby="invite-title"
+            className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
+          >
+            <div className="flex flex-col gap-1">
+              <h2 id="invite-title" className="text-title-md">
+                {t("inviteTitle")}
+              </h2>
+              <p className="text-muted-foreground">{t("inviteHint")}</p>
+            </div>
+            {client.status !== "active" ? (
+              <p className="rounded-lg bg-muted px-4 py-3">{t("archived")}</p>
+            ) : !client.email ? (
+              <>
+                <p className="rounded-lg bg-muted px-4 py-3">
+                  {t("emailRequired")}
+                </p>
+                <Link
+                  href={editClientPath(clientId)}
+                  className={cn(buttonVariants({ size: "lg" }), "w-full")}
+                >
+                  {t("addEmail")}
+                </Link>
+              </>
+            ) : (
+              <>
+                {client.access === "none" ? null : (
+                  <p className="text-label-md text-muted-foreground">
+                    {t("regenerateHint")}
+                  </p>
+                )}
+                <InvitePanel
+                  clientName={client.name}
+                  hasPrevious={client.access !== "none"}
+                  action={createInviteAction.bind(null, clientId)}
+                />
+              </>
+            )}
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}

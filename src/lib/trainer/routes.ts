@@ -32,6 +32,11 @@ export function newSessionPath(
 /** Parámetro de la lista que muestra "Sesión guardada" (lleva el id del cliente). */
 export const sessionSavedParam = "sessionSaved";
 
+/** Acceso a la app de un cliente: invitación y estado. */
+export function clientAccessPath(clientId: string) {
+  return `/clients/${clientId}/access`;
+}
+
 /** Editar cliente. */
 export function editClientPath(clientId: string) {
   return `/clients/${clientId}/edit`;

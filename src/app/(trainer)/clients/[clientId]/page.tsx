@@ -1,12 +1,4 @@
-import {
-  ArrowLeft,
-  CircleAlert,
-  CircleCheck,
-  CircleMinus,
-  Clock,
-  Pencil,
-  Plus,
-} from "lucide-react";
+import { ArrowLeft, KeyRound, Pencil, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,7 +12,6 @@ import {
   getClientDetail,
   SESSIONS_PAGE_SIZE,
   sessionLimit,
-  type ClientAccess,
   type ClientDetail,
 } from "@/lib/clients/detail";
 import {
@@ -30,6 +21,7 @@ import {
 } from "@/lib/clients/last-session";
 import { createClient } from "@/lib/supabase/server";
 import {
+  clientAccessPath,
   clientHistoryPath,
   clientsPath,
   editClientPath,
@@ -42,6 +34,7 @@ import {
 } from "@/lib/trainer/routes";
 import { cn } from "@/lib/utils";
 
+import { AccessBadge } from "../access-badge";
 import { SavedNotice } from "../saved-notice";
 
 import { ClientDetailTabs } from "./client-detail-tabs";
@@ -74,19 +67,6 @@ const loadClient = cache(
     return client;
   },
 );
-
-const accessBadge = {
-  active: {
-    icon: CircleCheck,
-    className: "bg-success-container text-on-success-container",
-  },
-  pending: { icon: Clock, className: "bg-surface-container-high text-primary" },
-  expired: {
-    icon: CircleAlert,
-    className: "bg-destructive/10 text-destructive",
-  },
-  none: { icon: CircleMinus, className: "bg-muted text-muted-foreground" },
-} satisfies Record<ClientAccess, unknown>;
 
 /**
  * Detalle del cliente (diseño: docs/designs/05-detalle-del-cliente): perfil arriba (a la izquierda
@@ -133,8 +113,6 @@ export default async function ClientDetailPage({
   }
 
   const isActive = client.status === "active";
-  const access = accessBadge[client.access];
-  const AccessIcon = access.icon;
   const remaining = client.sessionCount - client.sessions.length;
 
   const history =
@@ -353,18 +331,18 @@ export default async function ClientDetailPage({
             </div>
           ) : null}
 
-          {/* La gestión del enlace de acceso llega con la fase 4 (#58, #59) */}
-          <div className="border-t border-border pt-3">
-            <p
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-label-md",
-                access.className,
-              )}
-            >
-              <AccessIcon aria-hidden="true" className="size-4" />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+            <AccessBadge access={client.access}>
               <span className="sr-only">{t("access.label")}: </span>
               {t(`access.${client.access}`)}
-            </p>
+            </AccessBadge>
+            <Link
+              href={clientAccessPath(client.id)}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <KeyRound aria-hidden="true" />
+              {t("manageAccess")}
+            </Link>
           </div>
         </section>
 

@@ -169,7 +169,43 @@
     },
     "sessionDeleted": "Sesión borrada.",
     "addNote": "Nueva nota",
-    "noteDeleted": "Nota borrada."
+    "noteDeleted": "Nota borrada.",
+    "manageAccess": "Gestionar acceso"
+  },
+  "ClientAccess": {
+    "title": "Acceso a la app",
+    "back": "Volver a {name}",
+    "status": "Estado del acceso",
+    "access": {
+      "active": "Con acceso",
+      "pending": "Invitación pendiente",
+      "expired": "Invitación caducada",
+      "none": "Sin acceso"
+    },
+    "expiresOn": "Caduca el {date}",
+    "expiredOn": "Caducó el {date}",
+    "active": "Ya tiene su cuenta y puede entrar en la app.",
+    "inviteTitle": "Invitación",
+    "inviteHint": "Genera un enlace para que cree su contraseña y vea sus entrenamientos. Caduca en 7 días.",
+    "regenerateHint": "Si generas otro enlace, el anterior deja de valer.",
+    "generate": "Generar invitación",
+    "regenerate": "Generar otro enlace",
+    "generating": "Generando…",
+    "linkTitle": "Invitación de {name}",
+    "expiry": "Caduca en 7 días",
+    "emailRequired": "Para invitarlo hace falta su correo electrónico: con él entrará en la app.",
+    "addEmail": "Añadir correo",
+    "archived": "Está archivado. Reactívalo para invitarlo.",
+    "share": {
+      "invite": "Hola {name}, aquí tienes tu enlace para acceder a ivanbcn y ver tus entrenamientos (caduca en 7 días):"
+    },
+    "errors": {
+      "notFound": "Este cliente ya no existe.",
+      "emailRequired": "Añade su correo electrónico para invitarlo.",
+      "hasAccount": "Ya tiene acceso a la app.",
+      "archived": "Reactiva al cliente para invitarlo.",
+      "unexpected": "No se ha podido generar el enlace. Inténtalo de nuevo en unos minutos."
+    }
   },
   "SessionForm": {
     "title": "Nueva sesión",

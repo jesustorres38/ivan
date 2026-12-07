@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTrainerAction, generateLinkAction } from "./actions";
 
 const requireRole = vi.fn();
+vi.mock("server-only", () => ({}));
+
 vi.mock("@/lib/auth/session", () => ({
   requireRole: (...args: unknown[]) => requireRole(...args),
 }));
