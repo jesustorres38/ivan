@@ -5,14 +5,19 @@ import { z } from "zod";
 
 import type { DeleteState } from "@/components/confirm-delete-button";
 import { createAccessLink } from "@/lib/access-links/service";
-import { accessLinkUrl, clientInviteMessage } from "@/lib/access-links/share";
+import {
+  accessLinkUrl,
+  clientInviteMessage,
+  clientRecoveryMessage,
+} from "@/lib/access-links/share";
 import { requireRole } from "@/lib/auth/session";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Margen frente a la hora de la base de datos: RLS no deja que una invitación caduque después de
- * now() + 7 días, y el reloj del servidor de la app puede ir un poco por delante. Así caduca un
- * minuto antes y nunca se rechaza por eso.
+ * Margen frente a la hora de la base de datos: RLS no deja que un enlace caduque después de
+ * now() + 7 días (invitación) o + 24 horas (recuperación), y el reloj del servidor de la app puede
+ * ir un poco por delante. Así caduca un minuto antes y nunca se rechaza por eso.
  */
 const CLOCK_MARGIN_MS = 60_000;
 
@@ -110,4 +115,75 @@ export async function revokeInviteAction(
 
   refresh();
   return {};
+}
+
+export type RecoveryState = {
+  error?: "notFound" | "noAccount" | "unexpected";
+  /** Enlace recién generado. Como el de la invitación, solo se puede ver esta vez. */
+  link?: { url: string; message: string };
+};
+
+/**
+ * Genera un enlace de recuperación (24 horas) para un cliente con cuenta que ha olvidado su
+ * contraseña. Si tenía otro pendiente, deja de valer. Al usarlo, se cierran sus demás sesiones.
+ */
+export async function createRecoveryAction(
+  clientId: string,
+): Promise<RecoveryState> {
+  const trainer = await requireRole("trainer");
+  if (!z.uuid().safeParse(clientId).success) return { error: "notFound" };
+
+  const supabase = await createClient();
+  const { data: client, error } = await supabase
+    .from("clients")
+    .select("name, user_id, account:profiles!clients_user_id_fkey(locale)")
+    .eq("id", clientId)
+    .eq("trainer_id", trainer.id)
+    .maybeSingle();
+  if (error) {
+    console.error("No se ha podido leer el cliente", {
+      clientId,
+      code: error.code,
+    });
+    return { error: "unexpected" };
+  }
+  if (!client) return { error: "notFound" };
+  if (!client.user_id || !client.account) return { error: "noAccount" };
+  const userId = client.user_id;
+
+  try {
+    // El email de su cuenta, que puede no coincidir con el de la ficha si se cambió después
+    const { data: auth, error: authError } =
+      await createAdminClient().auth.admin.getUserById(userId);
+    if (authError || !auth.user.email) {
+      throw new Error("No se ha podido leer la cuenta del cliente", {
+        cause: authError,
+      });
+    }
+
+    // Con el cliente del entrenador: RLS comprueba que es la cuenta de su cliente y 24 horas
+    const { token } = await createAccessLink(
+      supabase,
+      { type: "recovery", email: auth.user.email, clientId, userId },
+      new Date(Date.now() - CLOCK_MARGIN_MS),
+    );
+    const url = await accessLinkUrl(token);
+    refresh();
+    return {
+      link: {
+        url,
+        message: await clientRecoveryMessage(
+          client.name,
+          client.account.locale,
+          url,
+        ),
+      },
+    };
+  } catch (error) {
+    console.error("No se ha podido generar la recuperación", {
+      clientId,
+      error,
+    });
+    return { error: "unexpected" };
+  }
 }

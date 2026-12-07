@@ -194,15 +194,24 @@
     "emailRequired": "Para invitarlo hace falta su correo electrónico: con él entrará en la app.",
     "addEmail": "Añadir correo",
     "archived": "Está archivado. Reactívalo para invitarlo.",
+    "recoveryTitle": "Recuperar contraseña",
+    "recoveryHint": "Si ha olvidado su contraseña, genera un enlace para que cree una nueva. Caduca en 24 horas y, al usarlo, se cierra su sesión en los demás dispositivos.",
+    "generateRecovery": "Generar recuperación (24 h)",
+    "regenerateRecovery": "Generar otro enlace de recuperación",
+    "recoveryLinkTitle": "Recuperación de {name}",
+    "recoveryExpiry": "Caduca en 24 horas",
+    "recoveryPending": "Hay un enlace de recuperación sin usar que caduca el {date}. Si generas otro, deja de valer.",
     "share": {
-      "invite": "Hola {name}, aquí tienes tu enlace para acceder a ivanbcn y ver tus entrenamientos (caduca en 7 días):"
+      "invite": "Hola {name}, aquí tienes tu enlace para acceder a ivanbcn y ver tus entrenamientos (caduca en 7 días):",
+      "recovery": "Hola {name}, aquí tienes tu enlace para crear una nueva contraseña en ivanbcn: {link} (caduca en 24 horas)"
     },
     "errors": {
       "notFound": "Este cliente ya no existe.",
       "emailRequired": "Añade su correo electrónico para invitarlo.",
       "hasAccount": "Ya tiene acceso a la app.",
       "archived": "Reactiva al cliente para invitarlo.",
-      "unexpected": "No se ha podido generar el enlace. Inténtalo de nuevo en unos minutos."
+      "unexpected": "No se ha podido generar el enlace. Inténtalo de nuevo en unos minutos.",
+      "noAccount": "Todavía no tiene cuenta: invítalo primero."
     },
     "invite": {
       "pending": "La invitación caduca el {date}.",
