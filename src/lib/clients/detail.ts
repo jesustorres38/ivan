@@ -2,7 +2,11 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { accessLinkState } from "@/lib/access-links/token";
+import {
+  clientAccess,
+  latestInviteColumns,
+  type ClientAccess,
+} from "@/lib/clients/access";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Db = SupabaseClient<Database>;
@@ -27,14 +31,7 @@ export function sessionLimit(param: string | string[] | undefined) {
   );
 }
 
-/**
- * Acceso del cliente a su área:
- * - `active`: ya tiene cuenta.
- * - `pending`: tiene una invitación sin usar y sin caducar.
- * - `expired`: su invitación caducó sin usarse.
- * - `none`: nunca se le ha invitado (o se revocó la invitación).
- */
-export type ClientAccess = "active" | "pending" | "expired" | "none";
+export type { ClientAccess };
 
 export type ClientSession = {
   id: string;
@@ -108,7 +105,7 @@ export async function getClientDetail(
       .order("created_at", { ascending: false }),
     supabase
       .from("invitations")
-      .select("status, expires_at")
+      .select(latestInviteColumns)
       .eq("client_id", clientId)
       .eq("type", "invite")
       .eq("status", "pending")
@@ -123,14 +120,7 @@ export async function getClientDetail(
   }
   if (!client.data) return null;
 
-  const invite = invites.data[0];
-  const access: ClientAccess = client.data.user_id
-    ? "active"
-    : invite
-      ? accessLinkState(invite, now) === "pending"
-        ? "pending"
-        : "expired"
-      : "none";
+  const access = clientAccess(client.data.user_id, invites.data[0], now);
 
   return {
     id: client.data.id,
