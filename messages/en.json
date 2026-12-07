@@ -350,6 +350,8 @@
     "wentWell": "What's going well",
     "noTexts": "This session has no goal or comments.",
     "note": "Note visible to the client",
+    "clientNote": "Note from your trainer",
+    "backHome": "Back to home",
     "edit": "Edit session",
     "delete": {
       "open": "Delete session",
