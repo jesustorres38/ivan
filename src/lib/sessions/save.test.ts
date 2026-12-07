@@ -8,6 +8,7 @@ import {
   createSession,
   deleteSession,
   getNewSessionContext,
+  getClientSessionDetail,
   getSessionDetail,
   updateSession,
 } from "./save";
@@ -227,6 +228,56 @@ describe("getSessionDetail", () => {
   it("lanza si falla la consulta", async () => {
     result = { data: null, error: { code: "XX000" } };
     await expect(getSessionDetail(fakeDb(), "t1", "c1", "s1")).rejects.toThrow(
+      "No se ha podido leer la sesión",
+    );
+  });
+});
+
+describe("getClientSessionDetail", () => {
+  it("trae la sesión solo si es de la ficha de su cuenta", async () => {
+    result = {
+      data: {
+        id: "s1",
+        date: "2026-12-04",
+        duration_min: 45,
+        type: "sparring",
+        intensity: null,
+        objective: null,
+        to_improve: "Guardia",
+        went_well: null,
+        client: { name: "Lucía", status: "active" },
+        notes: [],
+      },
+      error: null,
+    };
+
+    await expect(
+      getClientSessionDetail(fakeDb(), "u1", "s1"),
+    ).resolves.toMatchObject({
+      id: "s1",
+      clientName: "Lucía",
+      intensity: null,
+      toImprove: "Guardia",
+      notes: [],
+    });
+    expect(calls).toContainEqual(["eq", "id", "s1"]);
+    expect(calls).toContainEqual(["eq", "client.user_id", "u1"]);
+    expect(calls).toContainEqual([
+      "select",
+      expect.stringContaining("clients!inner"),
+    ]);
+  });
+
+  it("devuelve null si no existe o no es suya", async () => {
+    result = { data: null, error: null };
+    await expect(
+      getClientSessionDetail(fakeDb(), "u1", "s9"),
+    ).resolves.toBeNull();
+  });
+
+  it("lanza si falla la consulta", async () => {
+    result = { data: null, error: { code: "XX000" } };
+    await expect(getClientSessionDetail(fakeDb(), "u1", "s1")).rejects.toThrow(
       "No se ha podido leer la sesión",
     );
   });

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { clientHomePath, clientHomePathWith } from "./routes";
+import {
+  clientHomePath,
+  clientHomePathWith,
+  clientSessionPath,
+} from "./routes";
 
 describe("clientHomePathWith", () => {
   it("sin nada, el inicio", () => {
@@ -13,5 +17,11 @@ describe("clientHomePathWith", () => {
     expect(clientHomePathWith({ allNotes: true, sessions: 40 })).toBe(
       "/home?notes=all&sessions=40",
     );
+  });
+});
+
+describe("clientSessionPath", () => {
+  it("cuelga del inicio", () => {
+    expect(clientSessionPath("s1")).toBe("/home/sessions/s1");
   });
 });
