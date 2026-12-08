@@ -23,3 +23,8 @@ export function clientHomePathWith({
   const query = params.toString();
   return query ? `${clientHomePath}?${query}` : clientHomePath;
 }
+
+/** Detalle de una de sus sesiones, en solo lectura. */
+export function clientSessionPath(sessionId: string) {
+  return `${clientHomePath}/sessions/${sessionId}`;
+}

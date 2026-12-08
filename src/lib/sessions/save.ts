@@ -118,6 +118,44 @@ export type SessionDetail = {
   notes: { id: string; body: string }[];
 };
 
+/** Columnas de una sesión para su detalle, con su cliente y sus notas. */
+export const sessionDetailColumns =
+  "id, date, duration_min, type, intensity, objective, to_improve, went_well, client:clients!inner(name, status), notes(id, body)";
+
+type Tables = Database["public"]["Tables"];
+
+/** Convierte la fila de `sessionDetailColumns` en el detalle que muestran las pantallas. */
+export function toSessionDetail(
+  row: Pick<
+    Tables["training_sessions"]["Row"],
+    | "id"
+    | "date"
+    | "duration_min"
+    | "type"
+    | "intensity"
+    | "objective"
+    | "to_improve"
+    | "went_well"
+  > & {
+    client: Pick<Tables["clients"]["Row"], "name" | "status">;
+    notes: { id: string; body: string }[];
+  },
+): SessionDetail {
+  return {
+    id: row.id,
+    clientName: row.client.name,
+    clientStatus: row.client.status,
+    date: row.date,
+    durationMin: row.duration_min,
+    type: row.type,
+    intensity: row.intensity,
+    objective: row.objective,
+    toImprove: row.to_improve,
+    wentWell: row.went_well,
+    notes: row.notes,
+  };
+}
+
 /**
  * Una sesión de un cliente del entrenador, con el nombre del cliente y sus notas. null si no
  * existe, es de otro cliente o de otro entrenador.
@@ -130,9 +168,7 @@ export async function getSessionDetail(
 ): Promise<SessionDetail | null> {
   const { data, error } = await supabase
     .from("training_sessions")
-    .select(
-      "id, date, duration_min, type, intensity, objective, to_improve, went_well, client:clients(name, status), notes(id, body)",
-    )
+    .select(sessionDetailColumns)
     .eq("id", sessionId)
     .eq("client_id", clientId)
     .eq("trainer_id", trainerId)
@@ -140,21 +176,29 @@ export async function getSessionDetail(
     .maybeSingle();
   if (error)
     throw new Error("No se ha podido leer la sesión", { cause: error });
-  if (!data?.client) return null;
+  return data ? toSessionDetail(data) : null;
+}
 
-  return {
-    id: data.id,
-    clientName: data.client.name,
-    clientStatus: data.client.status,
-    date: data.date,
-    durationMin: data.duration_min,
-    type: data.type,
-    intensity: data.intensity,
-    objective: data.objective,
-    toImprove: data.to_improve,
-    wentWell: data.went_well,
-    notes: data.notes,
-  };
+/**
+ * Una sesión del cliente con sesión, en solo lectura, con sus notas. null si no existe o no es
+ * suya: RLS solo le deja leer las suyas, y el filtro por su cuenta lo deja claro.
+ */
+export async function getClientSessionDetail(
+  supabase: Db,
+  userId: string,
+  sessionId: string,
+): Promise<SessionDetail | null> {
+  const { data, error } = await supabase
+    .from("training_sessions")
+    .select(sessionDetailColumns)
+    .eq("id", sessionId)
+    // Filtra por la ficha (inner join): solo las sesiones de su cuenta
+    .eq("client.user_id", userId)
+    .order("created_at", { referencedTable: "notes", ascending: true })
+    .maybeSingle();
+  if (error)
+    throw new Error("No se ha podido leer la sesión", { cause: error });
+  return data ? toSessionDetail(data) : null;
 }
 
 export type ChangeSessionResult =

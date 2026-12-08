@@ -10,7 +10,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { firstName } from "@/lib/access-links/share";
 import { settingsPath } from "@/lib/auth/routes";
 import { requireRole } from "@/lib/auth/session";
-import { allNotesParam, clientHomePathWith } from "@/lib/client/routes";
+import {
+  allNotesParam,
+  clientHomePathWith,
+  clientSessionPath,
+} from "@/lib/client/routes";
 import { SESSIONS_PAGE_SIZE, sessionLimit } from "@/lib/clients/detail";
 import { getClientHome, RECENT_NOTES } from "@/lib/clients/home";
 import { getSessionFormat } from "@/lib/sessions/format";
@@ -24,7 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Inicio del cliente (diseño: docs/designs/11-inicio-del-cliente): las notas recientes de su
- * entrenador y su historial de sesiones, en solo lectura: no hay nada que crear ni editar.
+ * entrenador y su historial de sesiones, en solo lectura: no hay nada que crear ni editar. Cada
+ * sesión abre su detalle.
  */
 export default async function ClientHomePage({
   searchParams,
@@ -141,12 +146,18 @@ export default async function ClientHomePage({
                           ),
                         })}
                       </span>
-                      {note.sessionDate ? (
+                      {note.sessionId && note.sessionDate ? (
                         <span>
                           {" · "}
-                          {t("notes.fromSession", {
-                            date: shortDate(note.sessionDate),
-                          })}
+                          {/* La nota de una sesión lleva a su detalle */}
+                          <Link
+                            href={clientSessionPath(note.sessionId)}
+                            className="underline underline-offset-2 hover:text-foreground"
+                          >
+                            {t("notes.fromSession", {
+                              date: shortDate(note.sessionDate),
+                            })}
+                          </Link>
                         </span>
                       ) : null}
                     </p>
@@ -202,20 +213,26 @@ export default async function ClientHomePage({
                     // Ancla de "Ver más": el foco llega aquí (ver FocusOnHash)
                     id={`session-${index + 1}`}
                     tabIndex={-1}
-                    className="flex scroll-mt-4 flex-col gap-2 rounded-lg border border-border bg-card p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="scroll-mt-4 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
-                    <div className="flex items-baseline justify-between gap-3">
-                      <p className="text-label-md text-primary">
-                        {sessionMeta(session)}
-                      </p>
-                      <time
-                        dateTime={session.date}
-                        className="shrink-0 text-label-md text-muted-foreground"
-                      >
-                        {dayText(session.date)}
-                      </time>
-                    </div>
-                    {session.summary ? <p>{session.summary}</p> : null}
+                    {/* Toda la tarjeta abre el detalle de la sesión */}
+                    <Link
+                      href={clientSessionPath(session.id)}
+                      className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="text-label-md text-primary">
+                          {sessionMeta(session)}
+                        </p>
+                        <time
+                          dateTime={session.date}
+                          className="shrink-0 text-label-md text-muted-foreground"
+                        >
+                          {dayText(session.date)}
+                        </time>
+                      </div>
+                      {session.summary ? <p>{session.summary}</p> : null}
+                    </Link>
                   </li>
                 ))}
               </ul>

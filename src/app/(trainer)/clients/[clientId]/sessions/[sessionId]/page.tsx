@@ -1,18 +1,15 @@
-import { ArrowLeft, MessageSquareText, Pencil } from "lucide-react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getFormatter, getTranslations } from "next-intl/server";
-import { cache, type ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
+import { cache } from "react";
 import { z } from "zod";
 
+import { SessionDetailBody } from "@/components/sessions/session-detail-body";
 import { buttonVariants } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
-import {
-  appTimeZone,
-  describeLastSession,
-  todayIn,
-} from "@/lib/clients/last-session";
+import { getSessionFormat } from "@/lib/sessions/format";
 import { getSessionDetail, type SessionDetail } from "@/lib/sessions/save";
 import { createClient } from "@/lib/supabase/server";
 import { clientPath, editSessionPath } from "@/lib/trainer/routes";
@@ -60,33 +57,11 @@ export default async function SessionDetailPage({
   params,
 }: PageProps<"/clients/[clientId]/sessions/[sessionId]">) {
   const { clientId, sessionId } = await params;
-  const [session, t, tType, format] = await Promise.all([
+  const [session, t, { longDayText }] = await Promise.all([
     loadSession(clientId, sessionId),
     getTranslations("SessionDetail"),
-    getTranslations("SessionType"),
-    getFormatter(),
+    getSessionFormat(),
   ]);
-
-  // La fecha es un día (YYYY-MM-DD): se formatea en UTC para que no cambie de día
-  const date = format.dateTime(new Date(`${session.date}T00:00:00Z`), {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-  const day = describeLastSession(session.date, todayIn(appTimeZone));
-  const dateText =
-    day.kind === "today" || day.kind === "yesterday"
-      ? t("relativeDate", { day: day.kind, date })
-      : date;
-
-  const texts = (
-    [
-      ["objective", session.objective],
-      ["toImprove", session.toImprove],
-      ["wentWell", session.wentWell],
-    ] as const
-  ).filter(([, value]) => value);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -107,7 +82,7 @@ export default async function SessionDetailPage({
               <span aria-hidden="true">{session.clientName}</span>
             </h1>
             <p className="text-label-md text-muted-foreground">
-              <time dateTime={session.date}>{dateText}</time>
+              <time dateTime={session.date}>{longDayText(session.date)}</time>
             </p>
           </div>
           <DeleteSessionButton
@@ -119,52 +94,7 @@ export default async function SessionDetailPage({
 
       {/* Abajo queda sitio para la barra fija de "Editar sesión" */}
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-4 pb-28">
-        <dl className="grid grid-cols-3 gap-2">
-          <Fact label={t("type")}>
-            <span className="text-title-md text-primary">
-              {tType(session.type)}
-            </span>
-          </Fact>
-          <Fact label={t("duration")}>
-            {t("minutes", { minutes: session.durationMin })}
-          </Fact>
-          <Fact label={t("intensity")}>
-            {session.intensity === null
-              ? t("intensityNone")
-              : t("intensityValue", { value: session.intensity })}
-          </Fact>
-        </dl>
-
-        {texts.length > 0 ? (
-          <dl className="flex flex-col divide-y divide-border rounded-lg border border-border bg-card px-4">
-            {texts.map(([field, value]) => (
-              <div key={field} className="flex flex-col gap-1 py-3">
-                <dt className="text-label-md text-muted-foreground">
-                  {t(field)}
-                </dt>
-                <dd className="whitespace-pre-line">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : (
-          <p className="rounded-lg border border-border bg-card px-4 py-6 text-center text-muted-foreground">
-            {t("noTexts")}
-          </p>
-        )}
-
-        {session.notes.map((note) => (
-          <section
-            key={note.id}
-            aria-label={t("note")}
-            className="flex flex-col gap-2 rounded-lg border border-border bg-muted p-4"
-          >
-            <h2 className="flex items-center gap-1.5 text-label-md text-primary">
-              <MessageSquareText aria-hidden="true" className="size-4" />
-              {t("note")}
-            </h2>
-            <p className="whitespace-pre-line">{note.body}</p>
-          </section>
-        ))}
+        <SessionDetailBody session={session} noteTitle={t("note")} />
       </main>
 
       <footer className="fixed inset-x-0 bottom-0 border-t border-border bg-background p-4">
@@ -178,15 +108,6 @@ export default async function SessionDetailPage({
           </Link>
         </div>
       </footer>
-    </div>
-  );
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1 rounded-lg border border-border bg-card p-3">
-      <dt className="text-label-sm text-muted-foreground">{label}</dt>
-      <dd>{children}</dd>
     </div>
   );
 }

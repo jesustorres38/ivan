@@ -350,6 +350,8 @@
     "wentWell": "Qué se está haciendo bien",
     "noTexts": "Esta sesión no tiene objetivo ni comentarios.",
     "note": "Nota visible para el cliente",
+    "clientNote": "Nota de tu entrenador",
+    "backHome": "Volver al inicio",
     "edit": "Editar sesión",
     "delete": {
       "open": "Borrar sesión",

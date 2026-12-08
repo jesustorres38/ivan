@@ -62,10 +62,17 @@ test("el cliente ve las notas recientes de su entrenador y su historial, sin pod
     "Tres asaltos de sparring controlado",
   );
 
-  // Solo lectura: ni botones ni enlaces para crear, editar o borrar
+  // Solo lectura: ni botones ni enlaces para crear, editar o borrar. Los enlaces solo llevan a
+  // sus sesiones (las 6 tarjetas y la sesión de la nota) y a ver todas las notas
   const main = page.getByRole("main");
   await expect(main.getByRole("button")).toHaveCount(0);
-  await expect(main.getByRole("link")).toHaveText(["Ver todas las notas (4)"]);
+  const hrefs = await main
+    .getByRole("link")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(hrefs).toHaveLength(8);
+  for (const href of hrefs) {
+    expect(href).toMatch(/^\/home(\/sessions\/[0-9a-f-]{36}|\?notes=all)$/);
+  }
 
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
