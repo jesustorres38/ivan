@@ -1,13 +1,6 @@
 import { createTranslator } from "next-intl";
 
-import { defaultLocale } from "./request";
-
-export const locales = ["es", "en"] as const;
-export type Locale = (typeof locales)[number];
-
-export function toLocale(value: string | null | undefined): Locale {
-  return locales.includes(value as Locale) ? (value as Locale) : defaultLocale;
-}
+import { toLocale } from "./routing";
 
 /**
  * Textos en un idioma concreto, que no tiene por qué ser el de quien usa la app. Sirve para los

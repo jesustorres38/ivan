@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { redirectTo } from "@/i18n/redirect";
 
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,7 +21,7 @@ export async function signOut() {
       code: error.code,
     });
   }
-  redirect(loginPath);
+  return redirectTo(loginPath);
 }
 
 /**
@@ -41,5 +41,5 @@ export async function signOutEverywhere(): Promise<SignOutEverywhereState> {
     });
     return { error: "unexpected" };
   }
-  redirect(loginPath);
+  return redirectTo(loginPath);
 }
