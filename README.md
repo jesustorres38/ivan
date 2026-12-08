@@ -189,7 +189,9 @@ pnpm supabase db push
 
 - **Ningún texto de la interfaz va escrito en los componentes**: todos están en `messages/es.json` y `messages/en.json` y se usan con next-intl (`useTranslations` en el cliente, `getTranslations` en el servidor).
 - Un test comprueba que los dos archivos tienen las mismas claves.
-- Por ahora el idioma es siempre español. Las rutas `/es` y `/en` y la detección del idioma del navegador llegan con [#67](https://github.com/jesustorres38/ivan/issues/67).
+- **El idioma va siempre en la URL**: `/es/...` y `/en/...` (carpeta `src/app/[locale]`, configuración en `src/i18n/routing.ts`). Una URL sin idioma (la raíz, el enlace de una invitación...) redirige al último idioma usado (cookie `NEXT_LOCALE`) o, en la primera visita, al del navegador; si no es español ni inglés, al español.
+- Las rutas de la app se escriben sin idioma (`/clients`, en `src/lib/*/routes.ts`) y se enlazan con `Link` de `@/i18n/navigation` y `redirectTo` de `@/i18n/redirect`, que añaden el del usuario. ESLint bloquea `next/link` y el `redirect` de `next/navigation`.
+- El proxy (`src/proxy.ts`) resuelve primero el idioma (middleware de next-intl) y después renueva la sesión de Supabase. Las páginas leen el idioma del segmento `[locale]` (`next/root-params`); las Server Actions, de una cabecera que pone el proxy.
 
 ### Sesión y cliente de Supabase
 
