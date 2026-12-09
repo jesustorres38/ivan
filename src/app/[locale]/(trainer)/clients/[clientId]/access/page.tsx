@@ -8,7 +8,6 @@ import { z } from "zod";
 import { buttonVariants } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
 import { getClientAccess } from "@/lib/clients/access";
-import { appTimeZone } from "@/lib/clients/last-session";
 import { createClient } from "@/lib/supabase/server";
 import { clientPath, editClientPath } from "@/lib/trainer/routes";
 import { cn } from "@/lib/utils";
@@ -50,22 +49,11 @@ export default async function ClientAccessPage({
 
   const { invite } = client;
   function date(value: string) {
-    return format.dateTime(new Date(value), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: appTimeZone,
-    });
+    return format.dateTime(new Date(value), "instantDay");
   }
   /** Con hora: el enlace de recuperación dura solo 24 horas. */
   function dateTime(value: string) {
-    return format.dateTime(new Date(value), {
-      day: "numeric",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: appTimeZone,
-    });
+    return format.dateTime(new Date(value), "instantDateTime");
   }
   /** Qué pasó con su última invitación: pendiente, caducada, aceptada o anulada. */
   const inviteStatus = !invite
