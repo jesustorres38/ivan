@@ -1,6 +1,9 @@
 import { locale as rootLocale } from "next/root-params";
 import { getRequestConfig } from "next-intl/server";
 
+import { appTimeZone } from "@/lib/clients/last-session";
+
+import { formats } from "./formats";
 import { toLocale } from "./routing";
 
 /**
@@ -20,6 +23,9 @@ export default getRequestConfig(async (params) => {
   return {
     locale: resolved,
     messages: (await import(`../../messages/${resolved}.json`)).default,
+    formats,
+    // Por defecto, las fechas se muestran en la hora del gimnasio, no en la del servidor (UTC).
+    timeZone: appTimeZone,
   };
 });
 

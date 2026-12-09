@@ -2,6 +2,7 @@ import "server-only";
 
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { dateOnly } from "@/i18n/formats";
 import {
   appTimeZone,
   describeLastSession,
@@ -27,12 +28,10 @@ export async function getSessionFormat() {
   /** Fecha corta de un día (YYYY-MM-DD), con el año solo si no es el actual. */
   function shortDate(date: string) {
     // Los días se formatean en UTC para que no cambien de día
-    return format.dateTime(new Date(`${date}T00:00:00Z`), {
-      day: "numeric",
-      month: "short",
-      year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
-      timeZone: "UTC",
-    });
+    return format.dateTime(
+      dateOnly(date),
+      date.slice(0, 4) === today.slice(0, 4) ? "dayNoYear" : "day",
+    );
   }
 
   /** "Hoy", "Ayer" o la fecha corta. */
@@ -45,12 +44,7 @@ export async function getSessionFormat() {
 
   /** Fecha completa del detalle de una sesión: "Hoy, 4 dic 2026", "Ayer, …" o la fecha. */
   function longDayText(date: string) {
-    const full = format.dateTime(new Date(`${date}T00:00:00Z`), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    });
+    const full = format.dateTime(dateOnly(date), "day");
     const day = describeLastSession(date, today);
     return day.kind === "today" || day.kind === "yesterday"
       ? tDetail("relativeDate", { day: day.kind, date: full })

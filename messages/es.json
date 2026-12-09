@@ -88,11 +88,6 @@
     "emailHint": "Necesario solo si el cliente consultará su historial",
     "optional": "Opcional",
     "level": "Nivel",
-    "levels": {
-      "beginner": "Principiante",
-      "intermediate": "Intermedio",
-      "advanced": "Avanzado"
-    },
     "goal": "Objetivo general",
     "goalPlaceholder": "Ej. Aprender guardia básica, coordinación de pies y resistencia…",
     "save": "Guardar cliente",

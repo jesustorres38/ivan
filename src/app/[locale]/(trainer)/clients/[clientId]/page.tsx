@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { FocusOnHash } from "@/components/focus-on-hash";
 import { buttonVariants } from "@/components/ui/button";
+import { dateOnly } from "@/i18n/formats";
 import { requireRole } from "@/lib/auth/session";
 import {
   getClientDetail,
@@ -285,15 +286,7 @@ export default async function ClientDetailPage({
             )}
             <span className="text-label-md text-muted-foreground md:ml-auto">
               {t("startDate", {
-                date: format.dateTime(
-                  new Date(`${client.startDate}T00:00:00Z`),
-                  {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                    timeZone: "UTC",
-                  },
-                ),
+                date: format.dateTime(dateOnly(client.startDate), "day"),
               })}
             </span>
           </div>

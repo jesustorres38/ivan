@@ -58,12 +58,7 @@ export default async function ClientsPage({
         return t("lastSession.on", { when: t(`lastSession.${last.kind}`) });
       case "date":
         return t("lastSession.on", {
-          when: format.dateTime(last.date, {
-            day: "numeric",
-            month: "short",
-            year: last.withYear ? "numeric" : undefined,
-            timeZone: "UTC",
-          }),
+          when: format.dateTime(last.date, last.withYear ? "day" : "dayNoYear"),
         });
     }
   }
