@@ -1,6 +1,7 @@
 "use server";
 
-import { redirectTo } from "@/i18n/redirect";
+import { redirectToLocale } from "@/i18n/redirect";
+import { toLocale } from "@/i18n/routing";
 
 import { homePathByRole } from "@/lib/auth/roles";
 import { loginSchema } from "@/lib/auth/schema";
@@ -48,7 +49,7 @@ export async function signIn(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, locale")
     .eq("id", data.user.id)
     .maybeSingle();
 
@@ -59,5 +60,10 @@ export async function signIn(
     return { error: "unexpected", email };
   }
 
-  return redirectTo(homePathByRole[profile.role]);
+  // En el idioma de su perfil, no en el de la URL: el que eligió en Ajustes, desde cualquier
+  // dispositivo.
+  return redirectToLocale(
+    toLocale(profile.locale),
+    homePathByRole[profile.role],
+  );
 }

@@ -22,10 +22,24 @@
       "unexpected": "No se ha podido iniciar sesión. Inténtalo de nuevo en unos minutos."
     }
   },
-  "Placeholder": {
-    "settings": "Ajustes",
-    "settingsSoon": "Pronto podrás cambiar aquí el idioma y la contraseña.",
-    "back": "Volver"
+  "Settings": {
+    "title": "Ajustes",
+    "back": "Volver",
+    "language": {
+      "title": "Idioma",
+      "help": "Disponible en español e inglés",
+      "names": {
+        "es": "Español",
+        "en": "English"
+      },
+      "option": "{name}, {code}",
+      "errors": {
+        "unexpected": "No se ha podido cambiar el idioma. Inténtalo de nuevo en unos minutos."
+      }
+    },
+    "security": {
+      "title": "Seguridad"
+    }
   },
   "SignOut": {
     "signOut": "Cerrar sesión",

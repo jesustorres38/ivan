@@ -22,10 +22,24 @@
       "unexpected": "We couldn't sign you in. Please try again in a few minutes."
     }
   },
-  "Placeholder": {
-    "settings": "Settings",
-    "settingsSoon": "Soon you'll be able to change your language and password here.",
-    "back": "Back"
+  "Settings": {
+    "title": "Settings",
+    "back": "Back",
+    "language": {
+      "title": "Language",
+      "help": "Available in Spanish and English",
+      "names": {
+        "es": "Español",
+        "en": "English"
+      },
+      "option": "{name}, {code}",
+      "errors": {
+        "unexpected": "Could not change the language. Please try again in a few minutes."
+      }
+    },
+    "security": {
+      "title": "Security"
+    }
   },
   "SignOut": {
     "signOut": "Sign out",

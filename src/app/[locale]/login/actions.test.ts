@@ -21,7 +21,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-// Las rutas llevan el idioma de la petición (src/i18n/redirect.ts).
+// La petición llega en español; tras el login manda el idioma del perfil.
 vi.mock("next-intl/server", () => ({ getLocale: async () => "es" }));
 
 function form(email: string, password: string) {
@@ -45,7 +45,7 @@ describe("signIn", () => {
     ["admin", "/admin"],
   ])("lleva al %s a su pantalla de inicio (%s)", async (role, path) => {
     signInWithPassword.mockResolvedValue({ data: { user }, error: null });
-    maybeSingle.mockResolvedValue({ data: { role } });
+    maybeSingle.mockResolvedValue({ data: { role, locale: "es" } });
 
     await expect(
       signIn({}, form("a@ivanbcn.test", "contraseña-larga")),
@@ -54,6 +54,15 @@ describe("signIn", () => {
       email: "a@ivanbcn.test",
       password: "contraseña-larga",
     });
+  });
+
+  it("lleva al idioma guardado en el perfil aunque la URL esté en otro", async () => {
+    signInWithPassword.mockResolvedValue({ data: { user }, error: null });
+    maybeSingle.mockResolvedValue({ data: { role: "trainer", locale: "en" } });
+
+    await expect(
+      signIn({}, form("a@ivanbcn.test", "contraseña-larga")),
+    ).rejects.toThrow("REDIRECT:/en/clients");
   });
 
   it("da el error genérico si las credenciales no son válidas y conserva el email", async () => {

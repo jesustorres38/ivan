@@ -1,46 +1,70 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
-import { Link } from "@/i18n/navigation";
-import { redirectTo } from "@/i18n/redirect";
 import { getTranslations } from "next-intl/server";
 
-import { ComingSoon } from "@/components/placeholder/coming-soon";
+import { SignOutButtons } from "@/components/auth/sign-out-buttons";
 import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import { redirectTo } from "@/i18n/redirect";
 import { homePathByRole } from "@/lib/auth/roles";
 import { loginPath } from "@/lib/auth/routes";
 import { getCurrentProfile } from "@/lib/auth/session";
+
+import { LocaleSwitcher } from "./locale-switcher";
 
 // Depende de la sesión: siempre se resuelve en el servidor al recibir la petición.
 export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Placeholder");
-  return { title: `${t("settings")} · ivanbcn` };
+  const t = await getTranslations("Settings");
+  return { title: `${t("title")} · ivanbcn` };
 }
 
 /**
- * Ajustes del entrenador y del cliente. Provisional: de momento solo sirve para cerrar sesión. La
- * pantalla completa llega con F5-04 (#71). El admin cierra sesión desde su propia pantalla.
+ * Ajustes del entrenador y del cliente (diseño: docs/designs/12-ajustes): idioma y seguridad.
+ * El admin no tiene Ajustes: cierra sesión desde su propia pantalla.
+ *
+ * Pendiente: "Instalar app" (F5-07, #75) y "Cambiar contraseña" (F5-05, #72).
  */
 export default async function SettingsPage() {
   const profile = await getCurrentProfile();
   if (!profile) return redirectTo(loginPath);
   if (profile.role === "admin") return redirectTo(homePathByRole.admin);
 
-  const t = await getTranslations("Placeholder");
+  const t = await getTranslations("Settings");
 
   return (
-    <>
-      <header className="mx-auto w-full max-w-md px-4 pt-3">
-        <Link
-          href={homePathByRole[profile.role]}
-          className={buttonVariants({ variant: "ghost" })}
-        >
-          <ArrowLeft aria-hidden="true" />
-          {t("back")}
-        </Link>
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-b border-border">
+        <div className="mx-auto flex w-full max-w-md items-center gap-3 px-4 py-3">
+          <Link
+            href={homePathByRole[profile.role]}
+            aria-label={t("back")}
+            className={buttonVariants({ variant: "outline", size: "icon" })}
+          >
+            <ArrowLeft aria-hidden="true" className="size-5" />
+          </Link>
+          <h1 className="font-heading text-headline-md tracking-tight">
+            {t("title")}
+          </h1>
+        </div>
       </header>
-      <ComingSoon />
-    </>
+
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pt-4 pb-6">
+        <section className="rounded-lg border border-border bg-card p-4">
+          <LocaleSwitcher />
+        </section>
+
+        <section
+          aria-labelledby="security-title"
+          className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
+        >
+          <h2 id="security-title" className="text-title-md">
+            {t("security.title")}
+          </h2>
+          <SignOutButtons />
+        </section>
+      </main>
+    </div>
   );
 }
