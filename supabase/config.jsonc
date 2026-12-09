@@ -275,7 +275,9 @@
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
       // they signed in with a one-time password, magic link, or recovery link.
-      // "require_current_password": true,
+      // En ivanbcn va a `true`: "Cambiar contraseña" (Ajustes) pide la actual y es Supabase quien la
+      // comprueba. Las altas y recuperaciones usan la API de administración y no la necesitan.
+      "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
       "max_frequency": "1s",
       // Number of characters used in the email OTP.

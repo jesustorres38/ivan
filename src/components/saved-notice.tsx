@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 /**
- * Aviso de confirmación al volver a la lista tras guardar (p. ej. "Sesión de Lucía guardada").
+ * Aviso de confirmación al volver tras guardar (p. ej. "Sesión de Lucía guardada" en la lista o
+ * "Contraseña cambiada" en Ajustes).
  * Viene de un parámetro de la URL, que se quita al mostrarlo: al recargar o volver atrás no sale.
  */
 export function SavedNotice({
@@ -18,7 +19,7 @@ export function SavedNotice({
   /** Parámetro de la URL que lo ha traído. */
   param: string;
 }) {
-  const t = useTranslations("Clients.sessionSaved");
+  const t = useTranslations("SavedNotice");
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {

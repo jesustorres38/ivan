@@ -38,7 +38,47 @@
       }
     },
     "security": {
-      "title": "Security"
+      "title": "Security",
+      "changePassword": "Change password"
+    },
+    "passwordChanged": "Password changed. You have been signed out on your other devices."
+  },
+  "ChangePassword": {
+    "title": "Change password",
+    "back": "Back to Settings",
+    "description": "Use at least 12 characters. When you save it, you will be signed out on your other devices.",
+    "passwordHint": "Mix letters, numbers or use an easy-to-remember phrase",
+    "fields": {
+      "currentPassword": {
+        "label": "Current password",
+        "placeholder": "The one you use to sign in",
+        "show": "Show current password",
+        "hide": "Hide current password"
+      },
+      "password": {
+        "label": "New password",
+        "placeholder": "At least 12 characters",
+        "show": "Show new password",
+        "hide": "Hide new password"
+      },
+      "confirmPassword": {
+        "label": "Confirm new password",
+        "placeholder": "Repeat the new password",
+        "show": "Show confirmation",
+        "hide": "Hide confirmation"
+      }
+    },
+    "submit": "Save password",
+    "saving": "Saving…",
+    "errors": {
+      "currentRequired": "Enter your current password.",
+      "wrongCurrent": "Your current password is incorrect.",
+      "tooShort": "The password must be at least 12 characters long.",
+      "tooLong": "The password is too long. Please use a shorter one.",
+      "samePassword": "The new password must be different from your current one.",
+      "mismatch": "The passwords do not match.",
+      "rateLimited": "Too many attempts. Wait a few minutes and try again.",
+      "unexpected": "Could not change the password. Please try again in a few minutes."
     }
   },
   "SignOut": {
@@ -85,8 +125,7 @@
       "none": "No sessions yet"
     },
     "sessionSaved": {
-      "message": "Session for {name} saved.",
-      "dismiss": "Dismiss"
+      "message": "Session for {name} saved."
     }
   },
   "ClientForm": {
@@ -487,5 +526,8 @@
     "copyFailed": "Could not copy. Select the link and copy it by hand.",
     "whatsapp": "Share on WhatsApp",
     "opensInNewTab": "(opens in a new tab)"
+  },
+  "SavedNotice": {
+    "dismiss": "Dismiss"
   }
 }

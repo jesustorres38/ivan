@@ -1,13 +1,18 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { SignOutButtons } from "@/components/auth/sign-out-buttons";
+import { SavedNotice } from "@/components/saved-notice";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { redirectTo } from "@/i18n/redirect";
 import { homePathByRole } from "@/lib/auth/roles";
-import { loginPath } from "@/lib/auth/routes";
+import {
+  changePasswordPath,
+  loginPath,
+  passwordChangedParam,
+} from "@/lib/auth/routes";
 import { getCurrentProfile } from "@/lib/auth/session";
 
 import { LocaleSwitcher } from "./locale-switcher";
@@ -24,14 +29,18 @@ export async function generateMetadata(): Promise<Metadata> {
  * Ajustes del entrenador y del cliente (diseño: docs/designs/12-ajustes): idioma y seguridad.
  * El admin no tiene Ajustes: cierra sesión desde su propia pantalla.
  *
- * Pendiente: "Instalar app" (F5-07, #75) y "Cambiar contraseña" (F5-05, #72).
+ * Pendiente: "Instalar app" (F5-07, #75).
  */
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: PageProps<"/[locale]/settings">) {
   const profile = await getCurrentProfile();
   if (!profile) return redirectTo(loginPath);
   if (profile.role === "admin") return redirectTo(homePathByRole.admin);
 
   const t = await getTranslations("Settings");
+  // Al volver de cambiar la contraseña
+  const passwordChanged = (await searchParams)[passwordChangedParam] === "1";
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -51,6 +60,13 @@ export default async function SettingsPage() {
       </header>
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pt-4 pb-6">
+        {passwordChanged ? (
+          <SavedNotice
+            param={passwordChangedParam}
+            message={t("passwordChanged")}
+          />
+        ) : null}
+
         <section className="rounded-lg border border-border bg-card p-4">
           <LocaleSwitcher />
         </section>
@@ -62,6 +78,19 @@ export default async function SettingsPage() {
           <h2 id="security-title" className="text-title-md">
             {t("security.title")}
           </h2>
+          <Link
+            href={changePasswordPath}
+            className={buttonVariants({
+              variant: "outline",
+              className: "w-full justify-between",
+            })}
+          >
+            {t("security.changePassword")}
+            <ChevronRight
+              aria-hidden="true"
+              className="size-5 text-on-surface-variant"
+            />
+          </Link>
           <SignOutButtons />
         </section>
       </main>

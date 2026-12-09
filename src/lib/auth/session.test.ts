@@ -32,7 +32,9 @@ const roles: UserRole[] = ["admin", "trainer", "client"];
 
 function signedInAs(role: UserRole) {
   getClaims.mockResolvedValue({ data: { claims: { sub: "user-id" } } });
-  getUser.mockResolvedValue({ data: { user: { id: "user-id" } } });
+  getUser.mockResolvedValue({
+    data: { user: { id: "user-id", email: "a@ivanbcn.test" } },
+  });
   maybeSingle.mockResolvedValue({
     data: { id: "user-id", role, display_name: "Nombre", locale: "en" },
   });
@@ -51,6 +53,7 @@ describe("requireRole", () => {
         id: "user-id",
         role: zone,
         displayName: "Nombre",
+        email: "a@ivanbcn.test",
         locale: "en",
       });
     });

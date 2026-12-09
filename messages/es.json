@@ -38,7 +38,47 @@
       }
     },
     "security": {
-      "title": "Seguridad"
+      "title": "Seguridad",
+      "changePassword": "Cambiar contraseña"
+    },
+    "passwordChanged": "Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos."
+  },
+  "ChangePassword": {
+    "title": "Cambiar contraseña",
+    "back": "Volver a Ajustes",
+    "description": "Usa al menos 12 caracteres. Al guardarla, se cerrará la sesión en tus otros dispositivos.",
+    "passwordHint": "Combina letras, números o una frase fácil de recordar",
+    "fields": {
+      "currentPassword": {
+        "label": "Contraseña actual",
+        "placeholder": "La que usas para entrar",
+        "show": "Mostrar contraseña actual",
+        "hide": "Ocultar contraseña actual"
+      },
+      "password": {
+        "label": "Nueva contraseña",
+        "placeholder": "Mínimo 12 caracteres",
+        "show": "Mostrar nueva contraseña",
+        "hide": "Ocultar nueva contraseña"
+      },
+      "confirmPassword": {
+        "label": "Confirmar nueva contraseña",
+        "placeholder": "Repite la nueva contraseña",
+        "show": "Mostrar confirmación",
+        "hide": "Ocultar confirmación"
+      }
+    },
+    "submit": "Guardar contraseña",
+    "saving": "Guardando…",
+    "errors": {
+      "currentRequired": "Escribe tu contraseña actual.",
+      "wrongCurrent": "La contraseña actual no es correcta.",
+      "tooShort": "La contraseña debe tener al menos 12 caracteres.",
+      "tooLong": "La contraseña es demasiado larga. Usa una más corta.",
+      "samePassword": "La nueva contraseña tiene que ser distinta de la actual.",
+      "mismatch": "Las contraseñas no coinciden.",
+      "rateLimited": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+      "unexpected": "No se ha podido cambiar la contraseña. Inténtalo de nuevo en unos minutos."
     }
   },
   "SignOut": {
@@ -85,8 +125,7 @@
       "none": "Sin sesiones"
     },
     "sessionSaved": {
-      "message": "Sesión de {name} guardada.",
-      "dismiss": "Cerrar aviso"
+      "message": "Sesión de {name} guardada."
     }
   },
   "ClientForm": {
@@ -487,5 +526,8 @@
     "copyFailed": "No se ha podido copiar. Selecciona el enlace y cópialo a mano.",
     "whatsapp": "Compartir por WhatsApp",
     "opensInNewTab": "(se abre en una pestaña nueva)"
+  },
+  "SavedNotice": {
+    "dismiss": "Cerrar aviso"
   }
 }

@@ -4,6 +4,12 @@ export const loginPath = "/login";
 /** Ajustes del entrenador y del cliente: idioma y seguridad. */
 export const settingsPath = "/settings";
 
+/** Cambiar contraseña, desde Ajustes (pide la actual). */
+export const changePasswordPath = "/settings/password";
+
+/** Parámetro de Ajustes que muestra "Contraseña cambiada". */
+export const passwordChangedParam = "passwordChanged";
+
 /** Página de un enlace de acceso (crear contraseña). La abre alguien que aún no tiene sesión. */
 export const accessLinkBasePath = "/access";
 

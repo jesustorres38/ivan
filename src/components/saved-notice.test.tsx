@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 
-import es from "../../../../../messages/es.json";
+import es from "../../messages/es.json";
 
 import { SavedNotice } from "./saved-notice";
 

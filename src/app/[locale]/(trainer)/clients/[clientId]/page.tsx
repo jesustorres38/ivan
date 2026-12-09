@@ -7,6 +7,7 @@ import { cache, type ReactNode } from "react";
 import { z } from "zod";
 
 import { FocusOnHash } from "@/components/focus-on-hash";
+import { SavedNotice } from "@/components/saved-notice";
 import { buttonVariants } from "@/components/ui/button";
 import { dateOnly } from "@/i18n/formats";
 import { requireRole } from "@/lib/auth/session";
@@ -33,7 +34,6 @@ import {
 import { cn } from "@/lib/utils";
 
 import { AccessBadge } from "../access-badge";
-import { SavedNotice } from "../saved-notice";
 
 import { ClientDetailTabs } from "./client-detail-tabs";
 
