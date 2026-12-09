@@ -331,7 +331,7 @@ export function SessionForm({
                     {...register("durationCustom")}
                   />
                   <span aria-hidden="true" className="text-muted-foreground">
-                    min
+                    {t("minutesUnit")}
                   </span>
                 </div>
               ) : null}

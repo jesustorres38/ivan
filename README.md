@@ -188,7 +188,11 @@ pnpm supabase db push
 ### Textos e idiomas
 
 - **Ningún texto de la interfaz va escrito en los componentes**: todos están en `messages/es.json` y `messages/en.json` y se usan con next-intl (`useTranslations` en el cliente, `getTranslations` en el servidor).
-- Un test comprueba que los dos archivos tienen las mismas claves.
+- El CI falla si falta un texto en algún idioma, en tres capas:
+  - **ESLint** (`react/jsx-no-literals`) no deja escribir texto en el JSX; solo se permiten el nombre de la marca y el separador `·`. Los atributos que lee la gente (`aria-label`, `placeholder`...) también se pasan con `t()`.
+  - **Tipos**: `src/global.d.ts` declara las claves de `messages/es.json` para next-intl, así que `t("clave.que.no.existe")` no compila.
+  - **Test** (`src/lib/i18n-messages.test.ts`): todos los idiomas tienen las mismas claves, ningún texto está vacío, todos son ICU válido y las traducciones usan las mismas variables (`{name}`) y etiquetas (`<time>`) que el español.
+- Para añadir un texto: la clave en `es.json` y en `en.json` (mismo sitio en los dos) y `t("Namespace.clave")` en el componente. Los mensajes de error de servidor y de Zod son códigos (`"notFound"`, `"nameRequired"`) que el componente traduce.
 - **El idioma va siempre en la URL**: `/es/...` y `/en/...` (carpeta `src/app/[locale]`, configuración en `src/i18n/routing.ts`). Una URL sin idioma (la raíz, el enlace de una invitación...) redirige al último idioma usado (cookie `NEXT_LOCALE`) o, en la primera visita, al del navegador; si no es español ni inglés, al español.
 - Las rutas de la app se escriben sin idioma (`/clients`, en `src/lib/*/routes.ts`) y se enlazan con `Link` de `@/i18n/navigation` y `redirectTo` de `@/i18n/redirect`, que añaden el del usuario. ESLint bloquea `next/link` y el `redirect` de `next/navigation`.
 - El proxy (`src/proxy.ts`) resuelve primero el idioma (middleware de next-intl) y después renueva la sesión de Supabase. Las páginas leen el idioma del segmento `[locale]` (`next/root-params`); las Server Actions, de una cabecera que pone el proxy.

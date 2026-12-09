@@ -141,7 +141,7 @@
     "startDate": "Joined: {date}",
     "goal": "Overall goal",
     "access": {
-      "label": "Client access",
+      "badge": "<label>Client access: </label>{status}",
       "active": "Has access",
       "pending": "Invitation pending",
       "expired": "Invitation expired",
@@ -263,6 +263,7 @@
     "duration": "Duration",
     "lastDuration": "Last: {minutes} min",
     "minutes": "{minutes} min",
+    "minutesUnit": "min",
     "durationOther": "Other",
     "durationCustom": "Duration in minutes",
     "type": "Session type",
@@ -423,7 +424,7 @@
   },
   "AdminTrainers": {
     "title": "Administration",
-    "admin": "Admin",
+    "header": "ivanbcn · Admin",
     "signOut": "Sign out",
     "createTitle": "Add a trainer",
     "name": "Name",
@@ -449,6 +450,7 @@
     "generateRecovery": "Generate recovery link",
     "generateInvite": "New sign-up link",
     "generating": "Generating…",
+    "forTrainer": ": {name}",
     "linkTitle": {
       "invite": "Sign-up link for {name}",
       "recovery": "Recovery link for {name}"
@@ -469,7 +471,7 @@
   },
   "ShareLink": {
     "link": "Link",
-    "onlyOnce": "It is only shown now: if you lose it, generate another one.",
+    "notice": "{expiry}. It is only shown now: if you lose it, generate another one.",
     "copy": "Copy",
     "copied": "Copied",
     "copiedStatus": "Link copied. Paste it in the chat.",

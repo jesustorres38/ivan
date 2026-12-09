@@ -141,7 +141,7 @@
     "startDate": "Alta: {date}",
     "goal": "Objetivo general",
     "access": {
-      "label": "Acceso del cliente",
+      "badge": "<label>Acceso del cliente: </label>{status}",
       "active": "Con acceso",
       "pending": "Invitación pendiente",
       "expired": "Invitación caducada",
@@ -263,6 +263,7 @@
     "duration": "Duración",
     "lastDuration": "Última: {minutes} min",
     "minutes": "{minutes} min",
+    "minutesUnit": "min",
     "durationOther": "Otra",
     "durationCustom": "Duración en minutos",
     "type": "Tipo de sesión",
@@ -423,7 +424,7 @@
   },
   "AdminTrainers": {
     "title": "Administración",
-    "admin": "Admin",
+    "header": "ivanbcn · Admin",
     "signOut": "Cerrar sesión",
     "createTitle": "Dar de alta entrenador",
     "name": "Nombre",
@@ -449,6 +450,7 @@
     "generateRecovery": "Generar recuperación",
     "generateInvite": "Nuevo enlace de alta",
     "generating": "Generando…",
+    "forTrainer": ": {name}",
     "linkTitle": {
       "invite": "Enlace de alta de {name}",
       "recovery": "Enlace de recuperación de {name}"
@@ -469,7 +471,7 @@
   },
   "ShareLink": {
     "link": "Enlace",
-    "onlyOnce": "Solo se muestra ahora: si lo pierdes, genera otro.",
+    "notice": "{expiry}. Solo se muestra ahora: si lo pierdes, genera otro.",
     "copy": "Copiar",
     "copied": "Copiado",
     "copiedStatus": "Enlace copiado. Pégalo en el chat.",

@@ -309,8 +309,10 @@ export default async function ClientDetailPage({
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
             <AccessBadge access={client.access}>
-              <span className="sr-only">{t("access.label")}: </span>
-              {t(`access.${client.access}`)}
+              {t.rich("access.badge", {
+                label: (chunks) => <span className="sr-only">{chunks}</span>,
+                status: t(`access.${client.access}`),
+              })}
             </AccessBadge>
             <Link
               href={clientAccessPath(client.id)}
