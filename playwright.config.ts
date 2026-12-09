@@ -1,4 +1,11 @@
+import { existsSync } from "node:fs";
+
 import { defineConfig, devices } from "@playwright/test";
+
+// Los tests preparan y limpian datos con las claves de Supabase local, igual que la app. Next.js
+// lee .env.local por su cuenta, pero este proceso no: se carga aquí. Las variables que ya existen
+// (en CI las pone el workflow) no se sobrescriben.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 // Puerto propio para no chocar con `pnpm dev` (3000)
 const PORT = 3100;
