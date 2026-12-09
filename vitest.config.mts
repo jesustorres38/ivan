@@ -9,5 +9,8 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["./vitest.setup.ts"],
+    // next-intl importa "next/server" sin extensión, que Node no resuelve como ESM: que lo
+    // procese Vite.
+    server: { deps: { inline: ["next-intl"] } },
   },
 });

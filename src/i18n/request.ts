@@ -1,14 +1,35 @@
+import { locale as rootLocale } from "next/root-params";
 import { getRequestConfig } from "next-intl/server";
 
-// Idioma fijo por ahora. Las rutas /es y /en y la detección del idioma del navegador llegan con
-// F5-01 (#67); los textos ya están en messages/es.json y messages/en.json.
-export const defaultLocale = "es";
+import { toLocale } from "./routing";
 
-export default getRequestConfig(async () => {
-  const locale = defaultLocale;
+/**
+ * Idioma de la petición: el del segmento [locale] de la URL.
+ *
+ * En las Server Actions no se puede leer el segmento (next/root-params no funciona en ellas); allí
+ * se usa el que el proxy pone en una cabecera de la petición (requestLocale), que sale de la misma
+ * URL. Un idioma explícito (getTranslations({ locale })) tiene prioridad.
+ */
+export default getRequestConfig(async (params) => {
+  // params.requestLocale es un getter que lee las cabeceras: solo se toca si hace falta, para no
+  // convertir en dinámica una página que podría prerenderizarse.
+  const resolved = toLocale(
+    params.locale ?? (await readRouteLocale(() => params.requestLocale)),
+  );
 
   return {
-    locale,
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    locale: resolved,
+    messages: (await import(`../../messages/${resolved}.json`)).default,
   };
 });
+
+async function readRouteLocale(
+  fromHeader: () => Promise<string | undefined>,
+): Promise<string | undefined> {
+  try {
+    return await rootLocale();
+  } catch {
+    // Server Action: next/root-params lanza un error.
+    return fromHeader();
+  }
+}

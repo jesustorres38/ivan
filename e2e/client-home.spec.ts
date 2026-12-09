@@ -71,7 +71,7 @@ test("el cliente ve las notas recientes de su entrenador y su historial, sin pod
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   expect(hrefs).toHaveLength(8);
   for (const href of hrefs) {
-    expect(href).toMatch(/^\/home(\/sessions\/[0-9a-f-]{36}|\?notes=all)$/);
+    expect(href).toMatch(/^\/es\/home(\/sessions\/[0-9a-f-]{36}|\?notes=all)$/);
   }
 
   const results = await new AxeBuilder({ page }).analyze();
@@ -93,7 +93,7 @@ test("desde Ajustes, el cliente cierra sesión", async ({ page }) => {
   // "Volver" lleva a su inicio, no al del entrenador
   await expect(page.getByRole("link", { name: "Volver" })).toHaveAttribute(
     "href",
-    "/home",
+    "/es/home",
   );
   await page
     .getByRole("button", { name: "Cerrar sesión", exact: true })

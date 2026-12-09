@@ -16,6 +16,9 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+// Las rutas llevan el idioma de la petición (src/i18n/redirect.ts).
+vi.mock("next-intl/server", () => ({ getLocale: async () => "es" }));
+
 describe("signOut", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -25,14 +28,14 @@ describe("signOut", () => {
   it("cierra solo la sesión de este dispositivo y lleva al login", async () => {
     supabaseSignOut.mockResolvedValue({ error: null });
 
-    await expect(signOut()).rejects.toThrow("REDIRECT:/login");
+    await expect(signOut()).rejects.toThrow("REDIRECT:/es/login");
     expect(supabaseSignOut).toHaveBeenCalledWith({ scope: "local" });
   });
 
   it("lleva al login aunque falle la red: las cookies ya se han borrado", async () => {
     supabaseSignOut.mockResolvedValue({ error: { status: 0 } });
 
-    await expect(signOut()).rejects.toThrow("REDIRECT:/login");
+    await expect(signOut()).rejects.toThrow("REDIRECT:/es/login");
   });
 });
 
@@ -45,7 +48,7 @@ describe("signOutEverywhere", () => {
   it("cierra todas las sesiones y lleva al login", async () => {
     supabaseSignOut.mockResolvedValue({ error: null });
 
-    await expect(signOutEverywhere()).rejects.toThrow("REDIRECT:/login");
+    await expect(signOutEverywhere()).rejects.toThrow("REDIRECT:/es/login");
     expect(supabaseSignOut).toHaveBeenCalledWith({ scope: "global" });
   });
 

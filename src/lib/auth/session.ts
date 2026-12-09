@@ -1,6 +1,6 @@
 import "server-only";
 
-import { redirect } from "next/navigation";
+import { redirectTo } from "@/i18n/redirect";
 import { connection } from "next/server";
 import { cache } from "react";
 
@@ -60,7 +60,7 @@ export const getCurrentProfile = cache(
  */
 export async function requireRole(role: UserRole): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
-  if (!profile) redirect(loginPath);
-  if (profile.role !== role) redirect(homePathByRole[profile.role]);
+  if (!profile) return redirectTo(loginPath);
+  if (profile.role !== role) return redirectTo(homePathByRole[profile.role]);
   return profile;
 }

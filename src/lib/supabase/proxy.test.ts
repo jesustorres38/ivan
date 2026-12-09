@@ -50,7 +50,7 @@ describe("updateSession", () => {
 
   it("configura las cookies de sesión como httpOnly", async () => {
     getClaims.mockResolvedValue({ data: null, error: null });
-    await updateSession(new NextRequest("http://localhost/"));
+    await updateSession(new NextRequest("http://localhost/es"), "es");
 
     expect(capturedOptions.cookieOptions).toMatchObject({
       httpOnly: true,
@@ -60,17 +60,17 @@ describe("updateSession", () => {
 
   it("valida la sesión en cada petición", async () => {
     getClaims.mockResolvedValue({ data: null, error: null });
-    await updateSession(new NextRequest("http://localhost/"));
+    await updateSession(new NextRequest("http://localhost/es"), "es");
 
     expect(getClaims).toHaveBeenCalledOnce();
   });
 
   it("lee las cookies de la petición", async () => {
     getClaims.mockResolvedValue({ data: null, error: null });
-    const request = new NextRequest("http://localhost/", {
+    const request = new NextRequest("http://localhost/es", {
       headers: { cookie: "sb-127-auth-token=token-actual" },
     });
-    await updateSession(request);
+    await updateSession(request, "es");
 
     expect(capturedOptions.cookies.getAll()).toEqual([
       { name: "sb-127-auth-token", value: "token-actual" },
@@ -94,7 +94,10 @@ describe("updateSession", () => {
       return { data: { claims: { sub: "user-id" } }, error: null };
     });
 
-    const response = await updateSession(new NextRequest("http://localhost/"));
+    const response = await updateSession(
+      new NextRequest("http://localhost/es"),
+      "es",
+    );
     const setCookie = response.headers.get("set-cookie") ?? "";
 
     expect(setCookie).toContain("sb-127-auth-token=token-renovado");
@@ -102,29 +105,36 @@ describe("updateSession", () => {
     expect(response.headers.get("cache-control")).toContain("no-store");
   });
 
-  it.each(["/clients", "/home", "/admin", "/clients/123"])(
+  it.each(["/es/clients", "/es/home", "/es/admin", "/es/clients/123"])(
     "sin sesión, %s lleva al login",
     async (path) => {
       getClaims.mockResolvedValue({ data: null, error: null });
 
       const response = await updateSession(
         new NextRequest(`http://localhost${path}`),
+        "es",
       );
 
       expect(response.status).toBe(307);
-      expect(response.headers.get("location")).toBe("http://localhost/login");
+      expect(response.headers.get("location")).toBe(
+        "http://localhost/es/login",
+      );
     },
   );
 
-  it.each(["/", "/login"])("sin sesión, %s se abre", async (path) => {
-    getClaims.mockResolvedValue({ data: null, error: null });
+  it.each(["/es", "/es/login", "/es/access/token"])(
+    "sin sesión, %s se abre",
+    async (path) => {
+      getClaims.mockResolvedValue({ data: null, error: null });
 
-    const response = await updateSession(
-      new NextRequest(`http://localhost${path}`),
-    );
+      const response = await updateSession(
+        new NextRequest(`http://localhost${path}`),
+        "es",
+      );
 
-    expect(response.headers.get("location")).toBeNull();
-  });
+      expect(response.headers.get("location")).toBeNull();
+    },
+  );
 
   it("con sesión, deja pasar a las rutas protegidas (el rol lo comprueba el layout)", async () => {
     getClaims.mockResolvedValue({
@@ -133,10 +143,22 @@ describe("updateSession", () => {
     });
 
     const response = await updateSession(
-      new NextRequest("http://localhost/clients"),
+      new NextRequest("http://localhost/es/clients"),
+      "es",
     );
 
     expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("manda al login en el idioma de la URL", async () => {
+    getClaims.mockResolvedValue({ data: null, error: null });
+
+    const response = await updateSession(
+      new NextRequest("http://localhost/en/home"),
+      "en",
+    );
+
+    expect(response.headers.get("location")).toBe("http://localhost/en/login");
   });
 
   it("al mandar al login conserva las cookies que borran una sesión caducada", async () => {
@@ -149,10 +171,11 @@ describe("updateSession", () => {
     });
 
     const response = await updateSession(
-      new NextRequest("http://localhost/clients"),
+      new NextRequest("http://localhost/es/clients"),
+      "es",
     );
 
-    expect(response.headers.get("location")).toBe("http://localhost/login");
+    expect(response.headers.get("location")).toBe("http://localhost/es/login");
     expect(response.headers.get("set-cookie") ?? "").toMatch(
       /sb-127-auth-token=;.*Max-Age=0/i,
     );
@@ -165,7 +188,10 @@ describe("updateSession", () => {
       return { data: null, error: null };
     });
 
-    const response = await updateSession(new NextRequest("http://localhost/"));
+    const response = await updateSession(
+      new NextRequest("http://localhost/es"),
+      "es",
+    );
 
     // NextResponse.next({ request }) reenvía las cookies de la petición con esta cabecera
     expect(response.headers.get("x-middleware-request-cookie") ?? "").toContain(

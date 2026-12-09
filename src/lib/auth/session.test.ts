@@ -25,6 +25,9 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+// Las rutas llevan el idioma de la petición (src/i18n/redirect.ts).
+vi.mock("next-intl/server", () => ({ getLocale: async () => "es" }));
+
 const roles: UserRole[] = ["admin", "trainer", "client"];
 
 function signedInAs(role: UserRole) {
@@ -57,7 +60,7 @@ describe("requireRole", () => {
         signedInAs(role);
 
         await expect(requireRole(zone)).rejects.toThrow(
-          `REDIRECT:${homePathByRole[role]}`,
+          `REDIRECT:/es${homePathByRole[role]}`,
         );
       },
     );
@@ -65,7 +68,7 @@ describe("requireRole", () => {
     it("manda al login a quien no tiene sesión", async () => {
       getClaims.mockResolvedValue({ data: null });
 
-      await expect(requireRole(zone)).rejects.toThrow("REDIRECT:/login");
+      await expect(requireRole(zone)).rejects.toThrow("REDIRECT:/es/login");
       expect(maybeSingle).not.toHaveBeenCalled();
     });
 
@@ -73,7 +76,7 @@ describe("requireRole", () => {
       signedInAs(zone);
       maybeSingle.mockResolvedValue({ data: null });
 
-      await expect(requireRole(zone)).rejects.toThrow("REDIRECT:/login");
+      await expect(requireRole(zone)).rejects.toThrow("REDIRECT:/es/login");
     });
 
     it("manda al login si la sesión se cerró desde otro dispositivo", async () => {
@@ -84,7 +87,7 @@ describe("requireRole", () => {
         error: { status: 403, code: "session_not_found" },
       });
 
-      await expect(requireRole(zone)).rejects.toThrow("REDIRECT:/login");
+      await expect(requireRole(zone)).rejects.toThrow("REDIRECT:/es/login");
     });
   });
 });

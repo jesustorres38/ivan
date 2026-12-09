@@ -18,7 +18,7 @@ async function logIn(page: Page, email: string, password: string) {
 
 async function logOut(page: Page) {
   // El entrenador y el cliente cierran sesión desde Ajustes, con el engranaje de su inicio
-  if (["/clients", "/home"].includes(new URL(page.url()).pathname)) {
+  if (/\/(clients|home)$/.test(new URL(page.url()).pathname)) {
     await page.getByRole("link", { name: "Ajustes" }).click();
   }
   await page

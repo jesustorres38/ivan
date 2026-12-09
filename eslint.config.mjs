@@ -30,6 +30,17 @@ const eslintConfig = defineConfig([
               message:
                 "Usa createClient de @/lib/supabase/server (la sesión va en cookies httpOnly) o, para operaciones de administración, createAdminClient de @/lib/supabase/admin.",
             },
+            {
+              name: "next/link",
+              message:
+                "Usa Link de @/i18n/navigation: añade el idioma (/es, /en) a la ruta.",
+            },
+            {
+              name: "next/navigation",
+              importNames: ["redirect"],
+              message:
+                "Usa redirectTo de @/i18n/redirect: añade el idioma (/es, /en) a la ruta.",
+            },
           ],
         },
       ],
