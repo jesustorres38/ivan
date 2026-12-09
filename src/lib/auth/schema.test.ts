@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { newPasswordSchema } from "./schema";
+import { changePasswordSchema, newPasswordSchema } from "./schema";
 
 function errorOf(password: string, confirmPassword = password) {
   const result = newPasswordSchema.safeParse({ password, confirmPassword });
@@ -26,5 +26,36 @@ describe("newPasswordSchema", () => {
     expect(errorOf("a".repeat(73))).toBe("tooLong");
     // 37 eñes son 37 caracteres pero 74 bytes
     expect(errorOf("ñ".repeat(37))).toBe("tooLong");
+  });
+});
+
+describe("changePasswordSchema", () => {
+  function changeErrorOf(
+    currentPassword: string,
+    password: string,
+    confirmPassword = password,
+  ) {
+    const result = changePasswordSchema.safeParse({
+      currentPassword,
+      password,
+      confirmPassword,
+    });
+    return result.success ? null : result.error.issues[0].message;
+  }
+
+  it("acepta la actual y una nueva válida que coincide", () => {
+    expect(changeErrorOf("la-de-antes", "doce-caracts")).toBeNull();
+  });
+
+  it("pide la contraseña actual", () => {
+    expect(changeErrorOf("", "doce-caracts")).toBe("currentRequired");
+  });
+
+  it("aplica a la nueva las mismas reglas que al crearla", () => {
+    expect(changeErrorOf("la-de-antes", "once-caract")).toBe("tooShort");
+    expect(changeErrorOf("la-de-antes", "a".repeat(73))).toBe("tooLong");
+    expect(changeErrorOf("la-de-antes", "doce-caracts", "otra-cosa-xx")).toBe(
+      "mismatch",
+    );
   });
 });

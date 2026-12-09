@@ -218,7 +218,10 @@ La configuración de Auth no va en migraciones. En local está en `supabase/conf
 | Confirmación de email | Desactivada | Authentication → Sign In / Providers → _Confirm email_ | `auth.email.enable_confirmations` |
 | Longitud mínima de contraseña | 12 | Authentication → Sign In / Providers → Email → _Minimum password length_ | `auth.minimum_password_length` |
 | Requisitos de composición | Ninguno | Authentication → Sign In / Providers → Email → _Password requirements_ | `auth.password_requirements` |
+| Pedir la contraseña actual al cambiarla | Activado | Authentication → Sign In / Providers → Email (en GoTrue, `GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_CURRENT_PASSWORD`) | `auth.email.require_current_password` |
 | Inicios de sesión por IP | 5 cada 5 minutos | Authentication → Rate Limits → _Sign-ups and sign-ins_ | `auth.rate_limit.sign_in_sign_ups` |
+
+**"Pedir la contraseña actual" es imprescindible:** Cambiar contraseña (Ajustes) envía la actual a Supabase y es Supabase quien la comprueba. Si el ajuste está desactivado, Supabase la ignora y cambia la contraseña sin comprobarla. Para verificarlo en un entorno: en Ajustes → Cambiar contraseña, una contraseña actual incorrecta tiene que dar "La contraseña actual no es correcta". Las altas y las recuperaciones usan la API de administración y no se ven afectadas.
 
 Con el registro desactivado, las cuentas solo se crean desde el servidor con la API de administración (invitaciones y altas del admin). En local, el límite de inicios de sesión no se aplica al login con contraseña: solo se puede comprobar en staging.
 

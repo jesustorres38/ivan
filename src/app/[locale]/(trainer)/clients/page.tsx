@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { BrandMark } from "@/components/brand/brand-mark";
+import { SavedNotice } from "@/components/saved-notice";
 import { buttonVariants } from "@/components/ui/button";
 import { settingsPath } from "@/lib/auth/routes";
 import { requireRole } from "@/lib/auth/session";
@@ -18,7 +19,6 @@ import { newClientPath, sessionSavedParam } from "@/lib/trainer/routes";
 import { cn } from "@/lib/utils";
 
 import { ClientList, type ClientListItem } from "./client-list";
-import { SavedNotice } from "./saved-notice";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Clients");

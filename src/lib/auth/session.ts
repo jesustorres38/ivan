@@ -14,6 +14,8 @@ export type CurrentProfile = {
   id: string;
   role: UserRole;
   displayName: string;
+  /** Email de la cuenta: lo usan los gestores de contraseñas al cambiarla. */
+  email: string;
   /** Idioma guardado en el perfil: el que eligió en Ajustes o con el que activó su cuenta. */
   locale: Locale;
 };
@@ -52,6 +54,7 @@ export const getCurrentProfile = cache(
       id: profile.id,
       role: profile.role,
       displayName: profile.display_name,
+      email: auth.user.email ?? "",
       locale: toLocale(profile.locale),
     };
   },

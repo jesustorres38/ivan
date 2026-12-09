@@ -79,5 +79,6 @@ Se aplican al construir cada pantalla:
   - Al crear, el campo se enfoca nada más abrir, para dictar o escribir directamente. Una nota vacía no se guarda.
 - **12 · Ajustes** ([#71](https://github.com/jesustorres38/ivan/issues/71)):
   - La sección **Seguridad** tiene también "Cerrar sesión" en este dispositivo, además de "Cerrar sesión en todos los dispositivos".
-  - **Instalar app** llega con [#75](https://github.com/jesustorres38/ivan/issues/75) y **Cambiar contraseña** con [#72](https://github.com/jesustorres38/ivan/issues/72).
+  - **Instalar app** llega con [#75](https://github.com/jesustorres38/ivan/issues/75).
+  - **Cambiar contraseña** ([#72](https://github.com/jesustorres38/ivan/issues/72)) no tiene diseño propio: es una pantalla con cabecera como la de Ajustes y el formulario de 02, con la contraseña actual delante. Al guardar vuelve a Ajustes con el aviso "Contraseña cambiada" y cierra la sesión en los demás dispositivos.
   - Los botones ES y EN anuncian el nombre del idioma en ese idioma y su código ("Español, ES", "English, EN"): el nombre accesible incluye el texto visible, para el control por voz.
