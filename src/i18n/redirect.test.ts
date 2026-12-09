@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { redirectTo } from "./redirect";
+import { redirectTo, redirectToLocale } from "./redirect";
 
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => {
@@ -25,5 +25,14 @@ describe("redirectTo", () => {
     getLocale.mockResolvedValue(locale);
 
     await expect(redirectTo(path)).rejects.toThrow(`REDIRECT:${expected}`);
+  });
+});
+
+describe("redirectToLocale", () => {
+  it("usa el idioma indicado y no el de la petición", () => {
+    expect(() => redirectToLocale("en", "/clients")).toThrow(
+      "REDIRECT:/en/clients",
+    );
+    expect(getLocale).not.toHaveBeenCalled();
   });
 });

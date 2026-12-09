@@ -4,6 +4,7 @@ import { redirectTo } from "@/i18n/redirect";
 import { connection } from "next/server";
 import { cache } from "react";
 
+import { toLocale, type Locale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
 
 import { homePathByRole, type UserRole } from "./roles";
@@ -13,6 +14,8 @@ export type CurrentProfile = {
   id: string;
   role: UserRole;
   displayName: string;
+  /** Idioma guardado en el perfil: el que eligió en Ajustes o con el que activó su cuenta. */
+  locale: Locale;
 };
 
 /**
@@ -39,7 +42,7 @@ export const getCurrentProfile = cache(
       supabase.auth.getUser(),
       supabase
         .from("profiles")
-        .select("id, role, display_name")
+        .select("id, role, display_name, locale")
         .eq("id", userId)
         .maybeSingle(),
     ]);
@@ -49,6 +52,7 @@ export const getCurrentProfile = cache(
       id: profile.id,
       role: profile.role,
       displayName: profile.display_name,
+      locale: toLocale(profile.locale),
     };
   },
 );

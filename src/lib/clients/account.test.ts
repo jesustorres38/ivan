@@ -113,7 +113,9 @@ describe("findInvitedClient", () => {
 
 describe("createClientAccount", () => {
   it("crea la cuenta con el email del enlace, su perfil y la vincula al cliente", async () => {
-    await expect(createClientAccount(admin, link, PASSWORD)).resolves.toEqual({
+    await expect(
+      createClientAccount(admin, link, PASSWORD, "en"),
+    ).resolves.toEqual({
       ok: true,
       userId: "user-1",
       email: "iker@ivanbcn.test",
@@ -128,6 +130,7 @@ describe("createClientAccount", () => {
       id: "user-1",
       role: "client",
       display_name: "Iker Sanz",
+      locale: "en",
     });
     expect(clientsUpdate).toHaveBeenCalledWith({ user_id: "user-1" });
     expect(deleteUser).not.toHaveBeenCalled();
@@ -136,7 +139,9 @@ describe("createClientAccount", () => {
   it("si el cliente ya no se puede invitar, no crea nada", async () => {
     client = { ...client!, user_id: "otra-cuenta" };
 
-    await expect(createClientAccount(admin, link, PASSWORD)).resolves.toEqual({
+    await expect(
+      createClientAccount(admin, link, PASSWORD, "en"),
+    ).resolves.toEqual({
       ok: false,
       error: "invalid",
     });
@@ -146,7 +151,9 @@ describe("createClientAccount", () => {
   it("si no se puede leer el cliente, es un error inesperado", async () => {
     clientError = { code: "08006" };
 
-    await expect(createClientAccount(admin, link, PASSWORD)).resolves.toEqual({
+    await expect(
+      createClientAccount(admin, link, PASSWORD, "en"),
+    ).resolves.toEqual({
       ok: false,
       error: "unexpected",
     });
@@ -159,7 +166,9 @@ describe("createClientAccount", () => {
       error: { status: 422, code: "email_exists" },
     });
 
-    await expect(createClientAccount(admin, link, PASSWORD)).resolves.toEqual({
+    await expect(
+      createClientAccount(admin, link, PASSWORD, "en"),
+    ).resolves.toEqual({
       ok: false,
       error: "emailTaken",
     });
@@ -169,7 +178,9 @@ describe("createClientAccount", () => {
   it("si falla el perfil, borra la cuenta", async () => {
     profilesInsert.mockResolvedValue({ error: { code: "23514" } });
 
-    await expect(createClientAccount(admin, link, PASSWORD)).resolves.toEqual({
+    await expect(
+      createClientAccount(admin, link, PASSWORD, "en"),
+    ).resolves.toEqual({
       ok: false,
       error: "unexpected",
     });
@@ -180,7 +191,9 @@ describe("createClientAccount", () => {
   it("si otra petición ha vinculado antes una cuenta, borra la nueva", async () => {
     linkResult = { data: [], error: null };
 
-    await expect(createClientAccount(admin, link, PASSWORD)).resolves.toEqual({
+    await expect(
+      createClientAccount(admin, link, PASSWORD, "en"),
+    ).resolves.toEqual({
       ok: false,
       error: "invalid",
     });
@@ -190,7 +203,9 @@ describe("createClientAccount", () => {
   it("si falla la vinculación, borra la cuenta", async () => {
     linkResult = { data: null, error: { code: "08006" } };
 
-    await expect(createClientAccount(admin, link, PASSWORD)).resolves.toEqual({
+    await expect(
+      createClientAccount(admin, link, PASSWORD, "en"),
+    ).resolves.toEqual({
       ok: false,
       error: "unexpected",
     });

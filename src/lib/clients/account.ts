@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import type { Locale } from "@/i18n/routing";
 import type { AccessLink } from "@/lib/access-links/service";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -72,6 +73,8 @@ export async function createClientAccount(
   admin: Db,
   link: InviteLink,
   password: string,
+  /** Idioma en que acepta la invitación: el de su perfil desde ese momento. */
+  locale: Locale,
 ): Promise<CreateClientAccountResult> {
   let client: InvitedClient | null;
   try {
@@ -112,6 +115,7 @@ export async function createClientAccount(
     id: userId,
     role: "client",
     display_name: client.name,
+    locale,
   });
   if (profileError) {
     await deleteAccount(admin, userId);

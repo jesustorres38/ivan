@@ -16,8 +16,21 @@ vi.mock("@/lib/clients/account", () => ({
 }));
 
 const updateUserById = vi.fn();
+const profilesUpdate = vi.fn();
+const profilesUpdateEq = vi.fn();
 vi.mock("@/lib/supabase/admin", () => ({
-  createAdminClient: () => ({ auth: { admin: { updateUserById } } }),
+  createAdminClient: () => ({
+    auth: { admin: { updateUserById } },
+    from: (table: string) => {
+      if (table !== "profiles") throw new Error(`Tabla inesperada: ${table}`);
+      return {
+        update: (values: unknown) => {
+          profilesUpdate(values);
+          return { eq: profilesUpdateEq };
+        },
+      };
+    },
+  }),
 }));
 
 const signInWithPassword = vi.fn();
@@ -34,7 +47,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 // Las rutas llevan el idioma de la petición (src/i18n/redirect.ts).
-vi.mock("next-intl/server", () => ({ getLocale: async () => "es" }));
+const getLocale = vi.fn();
+vi.mock("next-intl/server", () => ({ getLocale: () => getLocale() }));
 
 const TOKEN = "t".repeat(43);
 const PASSWORD = "una-contraseña-larga";
@@ -65,6 +79,8 @@ describe("setPassword", () => {
     });
     signInWithPassword.mockResolvedValue({ error: null });
     signOut.mockResolvedValue({ error: null });
+    profilesUpdateEq.mockResolvedValue({ error: null });
+    getLocale.mockResolvedValue("es");
   });
 
   it("guarda la contraseña, inicia sesión, cierra las demás sesiones y va al inicio", async () => {
@@ -82,6 +98,36 @@ describe("setPassword", () => {
     });
     expect(signOut).toHaveBeenCalledWith({ scope: "others" });
     expect(releaseAccessLink).not.toHaveBeenCalled();
+    // Recuperación: conserva el idioma que ya tenía
+    expect(profilesUpdate).not.toHaveBeenCalled();
+  });
+
+  describe("alta de un entrenador", () => {
+    const invite = { ...link, type: "invite" };
+
+    beforeEach(() => {
+      consumeAccessLink.mockResolvedValue({ state: "valid", link: invite });
+    });
+
+    it("guarda en su perfil el idioma en que activa la cuenta", async () => {
+      getLocale.mockResolvedValue("en");
+
+      await expect(setPassword(TOKEN, {}, form())).rejects.toThrow(
+        "REDIRECT:/en",
+      );
+
+      expect(profilesUpdate).toHaveBeenCalledWith({ locale: "en" });
+      expect(profilesUpdateEq).toHaveBeenCalledWith("id", "user-1");
+    });
+
+    it("si no se puede guardar el idioma, la cuenta se activa igualmente", async () => {
+      profilesUpdateEq.mockResolvedValue({ error: { code: "XX000" } });
+
+      await expect(setPassword(TOKEN, {}, form())).rejects.toThrow(
+        "REDIRECT:/es",
+      );
+      expect(signInWithPassword).toHaveBeenCalled();
+    });
   });
 
   it.each([
@@ -140,15 +186,18 @@ describe("setPassword", () => {
       });
     });
 
-    it("crea su cuenta, inicia sesión y va al inicio", async () => {
+    it("crea su cuenta en el idioma de la invitación, inicia sesión y va al inicio", async () => {
+      getLocale.mockResolvedValue("en");
+
       await expect(setPassword(TOKEN, {}, form())).rejects.toThrow(
-        "REDIRECT:/es",
+        "REDIRECT:/en",
       );
 
       expect(createClientAccount).toHaveBeenCalledWith(
         expect.anything(),
         invite,
         PASSWORD,
+        "en",
       );
       expect(signInWithPassword).toHaveBeenCalledWith({
         email: "iker@ivanbcn.test",

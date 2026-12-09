@@ -54,7 +54,7 @@ Se aplican al construir cada pantalla:
   - Los contadores de **Activos** y **Archivados** siguen la búsqueda: si alguien está archivado, se ve al buscarlo aunque el filtro esté en Activos.
   - Una persona sin sesiones muestra **"Sin sesiones"** en vez de la fecha. Si la última sesión es de otro año, la fecha lleva el año.
   - Hay estados vacíos que el diseño no tiene: sin clientes (con el botón "Nuevo cliente"), sin activos, sin archivados y sin resultados al buscar.
-  - El engranaje lleva a unos **Ajustes provisionales** que solo tienen "Cerrar sesión", hasta [#71](https://github.com/jesustorres38/ivan/issues/71).
+  - El engranaje lleva a **Ajustes** ([#71](https://github.com/jesustorres38/ivan/issues/71)).
 - **09 · Crear / editar cliente** ([#45](https://github.com/jesustorres38/ivan/issues/45)):
   - El bloque **"Archivar cliente"** solo tiene sentido al editar y llega con [#46](https://github.com/jesustorres38/ivan/issues/46).
   - El **objetivo general** también lleva la marca "Opcional", igual que el correo.
@@ -77,3 +77,7 @@ Se aplican al construir cada pantalla:
 - **08 · Nueva / editar nota general** ([#55](https://github.com/jesustorres38/ivan/issues/55)):
   - "Editar nota" es la misma pantalla, con su texto, "Guardar cambios" y una papelera en la cabecera. Antes de borrar, un diálogo pide confirmación. Al guardar, borrar o cerrar se vuelve a la pestaña Notas; al borrar, con el aviso "Nota borrada".
   - Al crear, el campo se enfoca nada más abrir, para dictar o escribir directamente. Una nota vacía no se guarda.
+- **12 · Ajustes** ([#71](https://github.com/jesustorres38/ivan/issues/71)):
+  - La sección **Seguridad** tiene también "Cerrar sesión" en este dispositivo, además de "Cerrar sesión en todos los dispositivos".
+  - **Instalar app** llega con [#75](https://github.com/jesustorres38/ivan/issues/75) y **Cambiar contraseña** con [#72](https://github.com/jesustorres38/ivan/issues/72).
+  - Los botones ES y EN anuncian el nombre del idioma en ese idioma y su código ("Español, ES", "English, EN"): el nombre accesible incluye el texto visible, para el control por voz.
