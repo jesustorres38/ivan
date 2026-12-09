@@ -88,11 +88,6 @@
     "emailHint": "Only needed if the client will view their history",
     "optional": "Optional",
     "level": "Level",
-    "levels": {
-      "beginner": "Beginner",
-      "intermediate": "Intermediate",
-      "advanced": "Advanced"
-    },
     "goal": "Overall goal",
     "goalPlaceholder": "E.g. Learn a basic guard, footwork and stamina…",
     "save": "Save client",

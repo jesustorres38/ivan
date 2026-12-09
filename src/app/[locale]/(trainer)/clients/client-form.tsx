@@ -61,6 +61,7 @@ export function ClientForm({
 }: Props) {
   const formId = useId();
   const t = useTranslations("ClientForm");
+  const tLevel = useTranslations("ClientLevel");
   const [state, formAction, isPending] = useActionState(action, initialState);
   const {
     register,
@@ -206,7 +207,7 @@ export function ClientForm({
                       defaultChecked={defaultValues.level === level}
                       {...register("level")}
                     />
-                    {t(`levels.${level}`)}
+                    {tLevel(level)}
                   </label>
                 ))}
               </div>
