@@ -36,7 +36,7 @@ export default async function AdminPage() {
           <div className="flex items-center gap-2">
             <BrandMark />
             <span className="font-heading text-headline-md tracking-tight uppercase">
-              ivanbcn · {t("admin")}
+              {t("header")}
             </span>
           </div>
           <form action={signOut}>

@@ -46,6 +46,24 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    // Ningún texto fijo en los componentes: todo sale de messages/ (es.json, en.json). Los
+    // atributos no se comprueban (className, type…); los que leen las personas (aria-label,
+    // placeholder…) se pasan con t() igualmente.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx"],
+    rules: {
+      "react/jsx-no-literals": [
+        "error",
+        {
+          noStrings: true,
+          ignoreProps: true,
+          // El nombre de la marca y el separador no se traducen.
+          allowedStrings: ["ivanbcn", "IB", "·"],
+        },
+      ],
+    },
+  },
   // Desactiva las reglas de ESLint que chocan con Prettier. Debe ir después de las demás.
   prettier,
   // Override default ignores of eslint-config-next.

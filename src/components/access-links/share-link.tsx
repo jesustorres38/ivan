@@ -56,7 +56,7 @@ export function ShareLink({ url, message, title, expiry }: Props) {
           {title}
         </p>
         <p className="text-label-sm text-muted-foreground">
-          {expiry}. {t("onlyOnce")}
+          {t("notice", { expiry })}
         </p>
       </div>
 

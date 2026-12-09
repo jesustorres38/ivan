@@ -41,7 +41,11 @@ export function SetPasswordForm({ type, email, heading, action }: Props) {
   if (state.linkProblem)
     return <LinkProblemMessage state={state.linkProblem} />;
 
-  const passwordError = state.error === "tooShort" || state.error === "tooLong";
+  // El error de la contraseña (o null), con su tipo: así solo se piden claves que existen
+  const passwordError =
+    state.error === "tooShort" || state.error === "tooLong"
+      ? state.error
+      : null;
   const confirmError = state.error === "mismatch";
 
   return (
@@ -87,7 +91,7 @@ export function SetPasswordForm({ type, email, heading, action }: Props) {
                 required
                 placeholder={t("passwordPlaceholder")}
                 className="pr-12 pl-11"
-                aria-invalid={passwordError || undefined}
+                aria-invalid={passwordError ? true : undefined}
                 aria-describedby={
                   passwordError
                     ? "password-hint password-error"
@@ -124,7 +128,7 @@ export function SetPasswordForm({ type, email, heading, action }: Props) {
                 role="alert"
                 className="text-label-md text-destructive"
               >
-                {t(`errors.${state.error}`)}
+                {t(`errors.${passwordError}`)}
               </p>
             ) : null}
           </div>

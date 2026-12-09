@@ -63,7 +63,9 @@ export function TrainerRow({ trainer }: { trainer: Trainer }) {
               : type === "recovery"
                 ? t("generateRecovery")
                 : t("generateInvite")}
-            <span className="sr-only">: {trainer.displayName}</span>
+            <span className="sr-only">
+              {t("forTrainer", { name: trainer.displayName })}
+            </span>
           </Button>
         </form>
       </div>
