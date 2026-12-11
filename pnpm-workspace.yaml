@@ -3,3 +3,6 @@ allowBuilds:
   # Los trae next-intl para su extractor de mensajes, que no usamos. Next.js compila con su propio SWC.
   "@parcel/watcher": false
   "@swc/core": false
+  # Lo traen @serwist/turbopack y vite como dependencia opcional. El service worker se compila con
+  # esbuild-wasm (lo que Serwist usa por defecto fuera de Windows), que no necesita este script.
+  esbuild: false
