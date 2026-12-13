@@ -38,7 +38,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Todas las rutas menos los archivos estáticos y las imágenes, que no necesitan sesión.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$).*)",
+    // Todas las rutas menos los archivos estáticos, las imágenes, el manifest y el service worker
+    // (/serwist/sw.js), que no necesitan sesión ni idioma.
+    "/((?!_next/static|_next/image|serwist/|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$).*)",
   ],
 };

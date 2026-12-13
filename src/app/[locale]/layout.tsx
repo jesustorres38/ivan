@@ -1,10 +1,12 @@
-import type { Metadata } from "next";
+import { SerwistProvider } from "@serwist/turbopack/react";
+import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Commissioner, Reddit_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { isLocale, locales } from "@/i18n/routing";
+import { appName, icons, serviceWorkerUrl, themeColor } from "@/lib/pwa/config";
 
 import "../globals.css";
 
@@ -30,10 +32,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
 
   return {
-    title: "ivanbcn",
+    title: appName,
     description: t("description"),
+    // iPhone: icono de la pantalla de inicio y abrir a pantalla completa al instalarla
+    icons: { apple: icons.apple },
+    appleWebApp: { capable: true, title: appName, statusBarStyle: "default" },
   };
 }
+
+export const viewport: Viewport = { themeColor };
 
 /** Con cacheComponents, cada parámetro raíz necesita sus valores conocidos para el build. */
 export function generateStaticParams() {
@@ -54,7 +61,16 @@ export default async function RootLayout({
       className={`${barlowCondensed.variable} ${commissioner.variable} ${redditMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        {/* Registra el service worker (src/sw.ts). Sin guardar las páginas visitadas ni recargar al
+            volver la conexión: se perdería lo escrito en un formulario. En desarrollo, apagado. */}
+        <SerwistProvider
+          swUrl={serviceWorkerUrl}
+          disable={process.env.NODE_ENV === "development"}
+          cacheOnNavigation={false}
+          reloadOnOnline={false}
+        >
+          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        </SerwistProvider>
       </body>
     </html>
   );

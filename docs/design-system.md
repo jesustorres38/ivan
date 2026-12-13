@@ -205,7 +205,7 @@ motion:
 
 ## Icono y nombre de la app
 
-Guante blanco con puño rojo sobre el azul `primary`, sin texto. Archivos en `public/icons/` (los enlazará el manifest en F5-06, [#74](https://github.com/jesustorres38/ivan/issues/74)):
+Guante blanco con puño rojo sobre el azul `primary`, sin texto. Archivos en `public/icons/`, enlazados desde el manifest y el layout (F5-06, [#74](https://github.com/jesustorres38/ivan/issues/74); valores en `src/lib/pwa/config.ts`):
 
 | Archivo | Tamaño | Uso |
 | --- | --- | --- |

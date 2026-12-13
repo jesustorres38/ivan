@@ -200,6 +200,15 @@ pnpm supabase db push
 - Las rutas de la app se escriben sin idioma (`/clients`, en `src/lib/*/routes.ts`) y se enlazan con `Link` de `@/i18n/navigation` y `redirectTo` de `@/i18n/redirect`, que añaden el del usuario. ESLint bloquea `next/link` y el `redirect` de `next/navigation`.
 - El proxy (`src/proxy.ts`) resuelve primero el idioma (middleware de next-intl) y después renueva la sesión de Supabase. Las páginas leen el idioma del segmento `[locale]` (`next/root-params`); las Server Actions, de una cabecera que pone el proxy.
 
+### App instalable (PWA)
+
+- **Manifest** en `src/app/manifest.ts` (Next.js lo sirve en `/manifest.webmanifest`). Abre a pantalla completa (`display: standalone`) desde la raíz, que lleva a cada usuario a su idioma. Nombre, colores e iconos en `src/lib/pwa/config.ts` (ver `docs/design-system.md`, "Icono y nombre de la app").
+- **iPhone:** Safari no usa los iconos del manifest. El layout añade `apple-touch-icon` y `appleWebApp` (icono de la pantalla de inicio y abrir sin la barra de Safari).
+- **Service worker** con Serwist (`@serwist/turbopack`): el código está en `src/sw.ts` y `src/app/serwist/[path]/route.ts` lo compila con esbuild-wasm **al construir la app** y lo sirve en `/serwist/sw.js`. Lo registra `SerwistProvider` en el layout (no en `pnpm dev`).
+- **Solo guarda archivos estáticos** (`_next/static` y los iconos de la versión publicada), para que la app abra rápido. **Nunca guarda páginas ni datos**: son privados de cada usuario y el modo sin conexión llega después de la v1.0. Tampoco recarga al volver la conexión, para no perder lo escrito en un formulario.
+- El proxy no toca `/serwist/` ni el manifest: no necesitan sesión ni idioma.
+- `esbuild` aparece en `pnpm-workspace.yaml` con su script de instalación denegado: el service worker se compila con `esbuild-wasm`.
+
 ### Sesión y cliente de Supabase
 
 - **La sesión vive solo en cookies httpOnly.** El JavaScript del navegador no puede leer los tokens, así que no hay cliente de Supabase en el navegador: todo el acceso a datos pasa por Server Components y Server Actions con `createClient` de `src/lib/supabase/server.ts`. ESLint bloquea `createBrowserClient`.
