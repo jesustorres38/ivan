@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { BrandMark } from "@/components/brand/brand-mark";
+import { InstallNotice } from "@/components/pwa/install-notice";
 import { SavedNotice } from "@/components/saved-notice";
 import { buttonVariants } from "@/components/ui/button";
 import { settingsPath } from "@/lib/auth/routes";
@@ -123,6 +124,7 @@ export default async function ClientsPage({
             message={t("sessionSaved.message", { name: savedFor.name })}
           />
         ) : null}
+        <InstallNotice />
         <ClientList
           clients={items}
           initialStatus={status === "archived" ? "archived" : "active"}

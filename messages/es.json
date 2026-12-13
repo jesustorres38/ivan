@@ -529,5 +529,22 @@
   },
   "SavedNotice": {
     "dismiss": "Cerrar aviso"
+  },
+  "InstallApp": {
+    "title": "Instalar app en el móvil",
+    "ios": {
+      "label": "iPhone (Safari)",
+      "steps": "Pulsa <strong>Compartir</strong> y elige <strong>Añadir a pantalla de inicio</strong>."
+    },
+    "android": {
+      "label": "Android (Chrome)",
+      "steps": "Pulsa el menú <strong>⋮</strong> y selecciona <strong>Instalar app</strong>."
+    },
+    "notice": {
+      "title": "Instala ivanbcn en tu móvil",
+      "description": "Ábrela desde la pantalla de inicio, a pantalla completa, como cualquier otra app.",
+      "install": "Instalar",
+      "dismiss": "Cerrar aviso de instalación"
+    }
   }
 }

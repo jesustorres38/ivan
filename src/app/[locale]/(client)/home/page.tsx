@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand/brand-mark";
 import { FocusOnHash } from "@/components/focus-on-hash";
+import { InstallNotice } from "@/components/pwa/install-notice";
 import { buttonVariants } from "@/components/ui/button";
 import { firstName } from "@/lib/access-links/share";
 import { settingsPath } from "@/lib/auth/routes";
@@ -94,6 +95,7 @@ export default async function ClientHomePage({
       {header}
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 py-6">
+        <InstallNotice />
         <section aria-labelledby="notes-title" className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3">
             <h2

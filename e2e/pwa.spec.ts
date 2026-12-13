@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// El resto de e2e bloquea el service worker (playwright.config.ts); aquí es lo que se prueba
+test.use({ serviceWorkers: "allow" });
+
 // App instalable (F5-06): lo que Android e iPhone necesitan para instalarla y abrirla a pantalla
 // completa, y un service worker que solo guarda archivos estáticos, nunca páginas con datos.
 
@@ -101,4 +104,72 @@ test("registra el service worker para toda la app y solo guarda archivos estáti
   for (const url of cached) {
     expect(url, url).toMatch(/^\/(_next\/static|icons)\//);
   }
+});
+
+test.describe("aviso de instalar", () => {
+  const SEED_PASSWORD = "ivanbcn-local-1234";
+
+  async function logInAsMarta(page: import("@playwright/test").Page) {
+    await page.goto("/login");
+    await page.getByLabel("Correo electrónico").fill("marta@ivanbcn.test");
+    await page.getByLabel("Contraseña", { exact: true }).fill(SEED_PASSWORD);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/es\/clients$/);
+  }
+
+  // El proyecto emula un Pixel 7: Android con Chrome
+  test("en Android sale en el inicio, se cierra y no vuelve", async ({
+    page,
+  }) => {
+    await logInAsMarta(page);
+
+    const notice = page.getByRole("region", {
+      name: "Instala ivanbcn en tu móvil",
+    });
+    await expect(notice).toBeVisible();
+    await expect(notice).toContainText("Android (Chrome)");
+
+    await notice
+      .getByRole("button", { name: "Cerrar aviso de instalación" })
+      .click();
+    await expect(notice).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Clientes" })).toBeVisible();
+    await expect(notice).toHaveCount(0);
+  });
+
+  test("en el iPhone explica cómo añadirla desde Safari", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      locale: "es-ES",
+      viewport: { width: 393, height: 852 },
+      isMobile: true,
+      hasTouch: true,
+      userAgent:
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    });
+    const page = await context.newPage();
+    await logInAsMarta(page);
+
+    await expect(
+      page.getByRole("region", { name: "Instala ivanbcn en tu móvil" }),
+    ).toContainText("Pulsa Compartir y elige Añadir a pantalla de inicio.");
+
+    await context.close();
+  });
+
+  test("Ajustes explica cómo instalarla en los dos móviles", async ({
+    page,
+  }) => {
+    await logInAsMarta(page);
+    await page.getByRole("link", { name: "Ajustes" }).click();
+
+    const section = page.getByRole("region", {
+      name: "Instalar app en el móvil",
+    });
+    await expect(section).toContainText("iPhone (Safari)");
+    await expect(section).toContainText("Android (Chrome)");
+  });
 });

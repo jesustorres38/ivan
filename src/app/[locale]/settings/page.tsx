@@ -1,8 +1,9 @@
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronRight, Smartphone } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { SignOutButtons } from "@/components/auth/sign-out-buttons";
+import { InstallInstructions } from "@/components/pwa/install-instructions";
 import { SavedNotice } from "@/components/saved-notice";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -26,10 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Ajustes del entrenador y del cliente (diseño: docs/designs/12-ajustes): idioma y seguridad.
- * El admin no tiene Ajustes: cierra sesión desde su propia pantalla.
- *
- * Pendiente: "Instalar app" (F5-07, #75).
+ * Ajustes del entrenador y del cliente (diseño: docs/designs/12-ajustes): idioma, cómo instalar la
+ * app y seguridad. El admin no tiene Ajustes: cierra sesión desde su propia pantalla.
  */
 export default async function SettingsPage({
   searchParams,
@@ -39,6 +38,7 @@ export default async function SettingsPage({
   if (profile.role === "admin") return redirectTo(homePathByRole.admin);
 
   const t = await getTranslations("Settings");
+  const tInstall = await getTranslations("InstallApp");
   // Al volver de cambiar la contraseña
   const passwordChanged = (await searchParams)[passwordChangedParam] === "1";
 
@@ -69,6 +69,20 @@ export default async function SettingsPage({
 
         <section className="rounded-lg border border-border bg-card p-4">
           <LocaleSwitcher />
+        </section>
+
+        <section
+          aria-labelledby="install-title"
+          className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
+        >
+          <h2
+            id="install-title"
+            className="flex items-center gap-2 text-title-md"
+          >
+            <Smartphone aria-hidden="true" className="size-5 text-primary" />
+            {tInstall("title")}
+          </h2>
+          <InstallInstructions />
         </section>
 
         <section

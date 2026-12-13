@@ -31,6 +31,10 @@ function admin() {
 test("el cliente ve las notas recientes de su entrenador y su historial, sin poder editar", async ({
   page,
 }) => {
+  // Sin el aviso de instalar la app (e2e/pwa.spec.ts): su botón de cerrar no cuenta como editar
+  await page.addInitScript(() => {
+    localStorage.setItem("ivanbcn:install-notice-dismissed", "e2e");
+  });
   await logIn(page, "lucia@ivanbcn.test");
 
   await expect(
