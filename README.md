@@ -206,7 +206,9 @@ pnpm supabase db push
 - **iPhone:** Safari no usa los iconos del manifest. El layout añade `apple-touch-icon` y `appleWebApp` (icono de la pantalla de inicio y abrir sin la barra de Safari).
 - **Service worker** con Serwist (`@serwist/turbopack`): el código está en `src/sw.ts` y `src/app/serwist/[path]/route.ts` lo compila con esbuild-wasm **al construir la app** y lo sirve en `/serwist/sw.js`. Lo registra `SerwistProvider` en el layout (no en `pnpm dev`).
 - **Solo guarda archivos estáticos** (`_next/static` y los iconos de la versión publicada), para que la app abra rápido. **Nunca guarda páginas ni datos**: son privados de cada usuario y el modo sin conexión llega después de la v1.0. Tampoco recarga al volver la conexión, para no perder lo escrito en un formulario.
+- **Aviso «Instala ivanbcn en tu móvil»** (`src/components/pwa/install-notice.tsx`) en el inicio del entrenador y del cliente: solo en iPhone y Android, nunca si la app ya está abierta instalada, y hasta que se cierra o se instala (se recuerda en `localStorage` de ese navegador). En Android, si Chrome lo permite (`beforeinstallprompt`), instala con un botón; si no, y en el iPhone, explica los pasos. Ajustes los explica siempre, para los dos móviles.
 - El proxy no toca `/serwist/` ni el manifest: no necesitan sesión ni idioma.
+- Los e2e bloquean el service worker (`serviceWorkers: "block"` en `playwright.config.ts`) salvo `e2e/pwa.spec.ts`: cada contexto descargaría sus archivos y, con varios workers, satura el servidor local.
 - `esbuild` aparece en `pnpm-workspace.yaml` con su script de instalación denegado: el service worker se compila con `esbuild-wasm`.
 
 ### Sesión y cliente de Supabase

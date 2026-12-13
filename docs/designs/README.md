@@ -79,6 +79,7 @@ Se aplican al construir cada pantalla:
   - Al crear, el campo se enfoca nada más abrir, para dictar o escribir directamente. Una nota vacía no se guarda.
 - **12 · Ajustes** ([#71](https://github.com/jesustorres38/ivan/issues/71)):
   - La sección **Seguridad** tiene también "Cerrar sesión" en este dispositivo, además de "Cerrar sesión en todos los dispositivos".
-  - **Instalar app** llega con [#75](https://github.com/jesustorres38/ivan/issues/75).
+  - **Instalar app en el móvil** ([#75](https://github.com/jesustorres38/ivan/issues/75)): como en el diseño, con los pasos para iPhone y Android. El texto del menú de Android dice «Instalar app», que es lo que muestra Chrome hoy.
+  - Además, el inicio del entrenador y del cliente muestra un aviso «Instala ivanbcn en tu móvil» (no está en Figma; lo pide el brief): solo en el móvil, con los pasos de ese móvil, hasta que se cierra o se instala.
   - **Cambiar contraseña** ([#72](https://github.com/jesustorres38/ivan/issues/72)) no tiene diseño propio: es una pantalla con cabecera como la de Ajustes y el formulario de 02, con la contraseña actual delante. Al guardar vuelve a Ajustes con el aviso "Contraseña cambiada" y cierra la sesión en los demás dispositivos.
   - Los botones ES y EN anuncian el nombre del idioma en ese idioma y su código ("Español, ES", "English, EN"): el nombre accesible incluye el texto visible, para el control por voz.
