@@ -22,6 +22,9 @@ export default defineConfig({
   use: {
     baseURL,
     locale: "es-ES",
+    // Sin service worker: cada contexto nuevo descargaría los archivos que guarda (~1,6 MB) y,
+    // con varios workers en paralelo, el servidor local se satura. Lo prueba e2e/pwa.spec.ts.
+    serviceWorkers: "block",
     trace: "on-first-retry",
   },
   projects: [{ name: "mobile-chrome", use: { ...devices["Pixel 7"] } }],
