@@ -172,7 +172,11 @@ test("la nota de una sesión abre su sesión y no se edita como nota general", a
   if (noteError) throw noteError;
 
   await page.goto(`/clients/${tomas.id}?tab=notes`);
-  await ourNotes(page).getByRole("link").click();
+  // Solo esta: con un único worker (CI), la nota general del primer test sigue ahí
+  await ourNotes(page)
+    .filter({ hasText: "Codo pegado" })
+    .getByRole("link")
+    .click();
   await expect(page).toHaveURL(
     new RegExp(`/clients/${tomas.id}/sessions/${session.id}$`),
   );
