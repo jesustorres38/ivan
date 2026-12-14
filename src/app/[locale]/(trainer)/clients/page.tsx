@@ -137,7 +137,7 @@ export default async function ClientsPage({
       </main>
 
       {items.length > 0 ? (
-        <div className="fixed inset-x-0 bottom-0 border-t border-border bg-background p-4 md:hidden">
+        <footer className="fixed inset-x-0 bottom-0 border-t border-border bg-background p-4 md:hidden">
           <Link
             href={newClientPath}
             className={cn(
@@ -148,7 +148,7 @@ export default async function ClientsPage({
             <UserPlus aria-hidden="true" />
             {t("newClient")}
           </Link>
-        </div>
+        </footer>
       ) : null}
     </div>
   );

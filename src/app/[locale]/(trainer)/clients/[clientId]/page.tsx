@@ -327,7 +327,7 @@ export default async function ClientDetailPage({
       </main>
 
       {isActive ? (
-        <div className="fixed inset-x-0 bottom-0 border-t border-border bg-background p-4 md:hidden">
+        <footer className="fixed inset-x-0 bottom-0 border-t border-border bg-background p-4 md:hidden">
           <Link
             href={newSessionPath(client.id, "detail")}
             aria-label={t("addSessionLabel")}
@@ -336,7 +336,7 @@ export default async function ClientDetailPage({
             <Plus aria-hidden="true" />
             {t("addSession")}
           </Link>
-        </div>
+        </footer>
       ) : null}
     </div>
   );
