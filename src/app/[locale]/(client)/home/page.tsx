@@ -95,7 +95,6 @@ export default async function ClientHomePage({
       {header}
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 py-6">
-        <InstallNotice />
         <section aria-labelledby="notes-title" className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3">
             <h2
@@ -263,6 +262,8 @@ export default async function ClientHomePage({
             </>
           )}
         </section>
+        {/* Al final: solo se pinta en el navegador y arriba empujaría el contenido (CLS) */}
+        <InstallNotice />
       </main>
     </div>
   );
