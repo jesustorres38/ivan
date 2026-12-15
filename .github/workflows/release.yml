@@ -1,0 +1,70 @@
+name: Release
+
+# Versiones y despliegue a producción (F6-01, ADR-006).
+# - Cada merge a main actualiza el PR de versión de release-please (versión según Conventional
+#   Commits, CHANGELOG.md y package.json).
+# - Al fusionar ese PR se crean el tag (vX.Y.Z) y la release de GitHub, y la rama `production`
+#   avanza hasta ese tag. Netlify publica producción solo desde `production`.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Dos merges seguidos no se pisan: el segundo espera
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Versión y changelog
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5.0.1
+        id: release
+        with:
+          # Los PR que abre GITHUB_TOKEN no lanzan CI. Si main exige los checks de CI, hace falta
+          # un token propio (secreto RELEASE_PLEASE_TOKEN, ver ADR-006); si no existe, se usa el
+          # del workflow.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  production:
+    name: Publicar en producción
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      name: production
+      url: https://ivanbcn.netlify.app
+    permissions:
+      contents: write
+    steps:
+      # Con la API, sin checkout. Sin force solo avanza (fast-forward): si `production` tuviera
+      # commits que no están en el tag, falla en vez de borrarlos. Netlify ve el cambio y despliega.
+      - name: Mover la rama production al tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${TAG}" --jq .sha)
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/production" --silent 2>/dev/null; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/heads/production" \
+              -f sha="$sha" -F force=false --silent
+          else
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f ref=refs/heads/production -f sha="$sha" --silent
+          fi
+          echo "production → ${TAG} (${sha})" >> "$GITHUB_STEP_SUMMARY"
