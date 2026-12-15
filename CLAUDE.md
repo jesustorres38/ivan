@@ -47,7 +47,7 @@ Las issues de GitHub son la fuente de verdad del trabajo pendiente: `gh issue li
 - **RLS solo con la sesión abierta** ([ADR-005](docs/adr/005-rls-solo-con-sesion-abierta.md)): cada tabla de `public` tiene una política restrictiva con `private.session_is_active()`. Una tabla nueva también la necesita.
 - Valores enumerados (`type`, `level`, `status`) se guardan como **códigos en inglés** y se traducen en la UI.
 - La fecha de la sesión es `date` (sin hora).
-- Producción se despliega **en cada merge a `main`** mientras no haya usuarios reales ([ADR-004](docs/adr/004-produccion-en-cada-merge.md)). Netlify está en el plan Free Legacy: 300 minutos de build al mes, sin créditos.
+- Producción se despliega **solo al publicar una versión** ([ADR-006](docs/adr/006-produccion-al-publicar-version.md)): release-please mantiene un PR de versión; al fusionarlo se crea el tag y la rama `production` avanza hasta él. Netlify publica desde `production`. Está en el plan Free Legacy: 300 minutos de build al mes, sin créditos.
 - Modo claro solo en el MVP. Sin modo sin conexión, fotos, notificaciones ni gráficas hasta después de la v1.0.
 
 ## Modelo de datos
