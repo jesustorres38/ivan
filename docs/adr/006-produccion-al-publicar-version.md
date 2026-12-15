@@ -18,7 +18,7 @@ El [ADR-004](004-produccion-en-cada-merge.md) decidió desplegar producción en 
 1. Cada merge a `main` actualiza un PR de versión (`chore(main): release X.Y.Z`) con el `CHANGELOG.md` y la versión de `package.json`, calculada a partir de los Conventional Commits (`feat` sube la versión menor y `fix` el parche; en `0.x`, un cambio incompatible también sube la menor).
 2. Al fusionar ese PR, el workflow [`release.yml`](../../.github/workflows/release.yml) crea el tag `vX.Y.Z` y la release de GitHub, y **avanza la rama `production` hasta el tag** (solo fast-forward, nunca `--force`).
 3. En Netlify, la **rama de producción es `production`**, no `main`. Los merges a `main` no hacen ningún build. Las deploy previews por PR siguen igual.
-4. El PR de versión no tiene deploy preview: `netlify.toml` ignora su rama (`release-please--branches--main`), porque solo cambia el changelog y la versión y se actualiza con cada merge.
+4. El PR de versión no tiene deploy preview: `netlify.toml` ignora sus ramas (`release-please--…`), porque solo cambia el changelog y la versión y se actualiza con cada merge.
 
 Volver a una versión anterior es mover `production` hacia atrás o usar _Publish deploy_ sobre un deploy anterior en Netlify.
 

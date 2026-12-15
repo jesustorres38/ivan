@@ -4,5 +4,6 @@
 [build]
   # El PR de versión de release-please se actualiza con cada merge a main: no necesita deploy
   # preview (solo cambia CHANGELOG.md y la versión) y gastaría minutos de build (ADR-006).
-  # Salir con 0 = no hacer el build.
-  ignore = 'test "$HEAD" = "release-please--branches--main"'
+  # Su rama es release-please--branches--main--components--ivanbcn (el nombre del paquete va en
+  # ella). Salir con 0 = no hacer el build.
+  ignore = 'case "$HEAD" in release-please--*) exit 0 ;; *) exit 1 ;; esac'
