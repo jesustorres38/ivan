@@ -28,7 +28,8 @@ export type CurrentProfile = {
  * getClaims valida la firma del token, pero sin preguntar al servidor: un token de una sesión
  * cerrada desde otro dispositivo ("cerrar sesión en todos los dispositivos") sigue siendo válido
  * hasta que caduca (1 h). Por eso también se llama a getUser, que pregunta al servidor de Auth si
- * la sesión sigue viva. Va en paralelo con la consulta del perfil para no sumar latencia.
+ * la sesión sigue viva. Va en paralelo con la consulta del perfil para no sumar latencia. La
+ * base de datos tampoco da datos a ese token: RLS exige que la sesión siga abierta (ADR-005).
  */
 export const getCurrentProfile = cache(
   async (): Promise<CurrentProfile | null> => {

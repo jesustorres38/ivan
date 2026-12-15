@@ -157,6 +157,8 @@ Los valores de `type`, `level` y `status` se guardan como códigos en inglés y 
 | Cliente | Leer solo su propio perfil | Leer solo los suyos | Sin acceso; la aceptación pasa por una función segura |
 | Admin | Gestionar entrenadores | Sin acceso a datos de entrenamiento | Sin acceso |
 
+Además, en todas las tablas, nada se lee ni se escribe con el token de una sesión que ya se ha cerrado ("cerrar sesión en todos los dispositivos"), aunque el token aún no haya caducado ([ADR-005](adr/005-rls-solo-con-sesion-abierta.md)).
+
 ### Buenas prácticas que entran desde el día uno
 
 - Todo cambio de esquema es una migración SQL versionada en el repo (Supabase CLI), nunca un cambio a mano en el panel.
