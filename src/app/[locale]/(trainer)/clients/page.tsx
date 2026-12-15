@@ -124,7 +124,6 @@ export default async function ClientsPage({
             message={t("sessionSaved.message", { name: savedFor.name })}
           />
         ) : null}
-        <InstallNotice />
         <ClientList
           clients={items}
           initialStatus={status === "archived" ? "archived" : "active"}
@@ -134,6 +133,8 @@ export default async function ClientsPage({
             </h1>
           }
         />
+        {/* Al final: solo se pinta en el navegador y arriba empujaría el contenido (CLS) */}
+        <InstallNotice />
       </main>
 
       {items.length > 0 ? (
