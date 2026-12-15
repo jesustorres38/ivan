@@ -1,0 +1,8 @@
+# Solo lo que no se puede configurar en el panel de Netlify; el resto (comando de build, variables
+# por contexto, rama de producción) sigue allí.
+
+[build]
+  # El PR de versión de release-please se actualiza con cada merge a main: no necesita deploy
+  # preview (solo cambia CHANGELOG.md y la versión) y gastaría minutos de build (ADR-006).
+  # Salir con 0 = no hacer el build.
+  ignore = 'test "$HEAD" = "release-please--branches--main"'

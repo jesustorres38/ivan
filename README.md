@@ -132,6 +132,20 @@ En cada PR, GitHub Actions ejecuta [`.github/workflows/ci.yml`](.github/workflow
 
 Para repetir las comprobaciones en local: `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e`.
 
+### Versiones
+
+Producción solo se despliega al publicar una versión ([ADR-006](docs/adr/006-produccion-al-publicar-version.md)), con [release-please](https://github.com/googleapis/release-please) ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
+
+1. Cada merge a `main` actualiza el PR **`chore(main): release X.Y.Z`** con el `CHANGELOG.md` (se crea con la primera versión) y la versión de `package.json`. La versión sale de los commits: `feat` sube la menor y `fix` el parche.
+2. Para publicar, se fusiona ese PR. Se crean el tag `vX.Y.Z` y la release de GitHub, y la rama **`production`** avanza hasta el tag.
+3. Netlify despliega producción desde `production`. Los merges a `main` no la tocan; las deploy previews de los PR siguen igual.
+
+Configuración en Netlify (Project configuration → Build & deploy → Branches and deploy contexts): rama de producción `production`, _Branch deploys_ en _None_ y _Deploy Previews_ activadas. `netlify.toml` evita la preview del PR de versión.
+
+Si `main` exige los checks de CI para fusionar, el PR de versión necesita el secreto `RELEASE_PLEASE_TOKEN` (Settings → Secrets and variables → Actions): un token _fine-grained_ con acceso solo a este repo y permisos _Contents_ y _Pull requests_ de lectura y escritura. Con el token por defecto de Actions, CI no se lanza en ese PR.
+
+Para volver a la versión anterior: en Netlify, _Deploys_ → el deploy de esa versión → _Publish deploy_.
+
 ### Hooks de Git
 
 `pnpm install` los activa con Husky:
@@ -159,7 +173,7 @@ Si se sube una clave por error, borrarla en otro commit no basta, porque sigue e
 | --- | --- | --- |
 | Local | Docker (`pnpm supabase start`) | `pnpm dev` |
 | Staging | Proyecto `ivanbcn-staging` (Fráncfort, `eu-central-1`) | Deploy previews de Netlify |
-| Producción | Proyecto `ivanbcn-prod` (Fráncfort, `eu-central-1`) | <https://ivanbcn.netlify.app> (cada merge a `main`, ver [ADR-004](docs/adr/004-produccion-en-cada-merge.md)) |
+| Producción | Proyecto `ivanbcn-prod` (Fráncfort, `eu-central-1`) | <https://ivanbcn.netlify.app> (rama `production`, al publicar una versión: ver [Versiones](#versiones) y [ADR-006](docs/adr/006-produccion-al-publicar-version.md)) |
 
 Hasta que la fase 6 automatice las migraciones ([#80](https://github.com/jesustorres38/ivan/issues/80)), se aplican a staging a mano, después de probarlas en local y con el PR ya revisado. Pide la contraseña de la base de datos de staging:
 

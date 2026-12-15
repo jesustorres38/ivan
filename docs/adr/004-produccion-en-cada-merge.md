@@ -1,6 +1,6 @@
 # ADR-004: Despliegue a producción en cada merge a `main`
 
-- **Estado:** Aceptada
+- **Estado:** Sustituida por [ADR-006](006-produccion-al-publicar-version.md)
 - **Fecha:** 2026-12-02
 
 ## Contexto
