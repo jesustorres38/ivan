@@ -52,11 +52,22 @@ insert into public.invitations (id, client_id, type, email, token_hash, expires_
   ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000c2', 'invite',
    'a2@example.com', repeat('a', 64), now() + interval '7 days');
 
--- Cambia de usuario dentro de la transacción (llamar siempre como postgres, tras `reset role`)
-create function pg_temp.login(uid uuid) returns void language sql as $$
-  select set_config('role', 'authenticated', true),
-         set_config('request.jwt.claims',
-                    json_build_object('sub', uid, 'role', 'authenticated')::text, true);
+-- Cambia de usuario dentro de la transacción (llamar siempre como postgres, tras `reset role`).
+-- Como un login real: abre una sesión en auth.sessions (o reutiliza la del usuario) y la pone en
+-- el token, porque RLS exige que siga abierta (20261215121653_rechazar_sesiones_cerradas.sql).
+create function pg_temp.login(uid uuid) returns void language plpgsql as $$
+declare
+  sid uuid;
+begin
+  select id into sid from auth.sessions where user_id = uid limit 1;
+  if sid is null then
+    insert into auth.sessions (id, user_id) values (gen_random_uuid(), uid) returning id into sid;
+  end if;
+  perform set_config('role', 'authenticated', true),
+          set_config('request.jwt.claims',
+                     json_build_object('sub', uid, 'role', 'authenticated',
+                                       'session_id', sid)::text, true);
+end;
 $$;
 
 -- ---------------------------------------------------------------------------------------------
