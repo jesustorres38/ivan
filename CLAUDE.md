@@ -44,6 +44,7 @@ Las issues de GitHub son la fuente de verdad del trabajo pendiente: `gh issue li
 - Registro público y confirmación de email **desactivados**. Contraseña mínima de 12 caracteres. Errores de login genéricos.
 - Sesiones largas: cookies httpOnly con `@supabase/ssr`, middleware que refresca la sesión, "cerrar sesión en todos los dispositivos".
 - **Multi-entrenador desde el inicio**: cada fila de cliente, sesión y nota lleva `trainer_id`; RLS garantiza el aislamiento.
+- **RLS solo con la sesión abierta** ([ADR-005](docs/adr/005-rls-solo-con-sesion-abierta.md)): cada tabla de `public` tiene una política restrictiva con `private.session_is_active()`. Una tabla nueva también la necesita.
 - Valores enumerados (`type`, `level`, `status`) se guardan como **códigos en inglés** y se traducen en la UI.
 - La fecha de la sesión es `date` (sin hora).
 - Producción se despliega **en cada merge a `main`** mientras no haya usuarios reales ([ADR-004](docs/adr/004-produccion-en-cada-merge.md)). Netlify está en el plan Free Legacy: 300 minutos de build al mes, sin créditos.
