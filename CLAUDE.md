@@ -61,7 +61,7 @@ Las issues de GitHub son la fuente de verdad del trabajo pendiente: `gh issue li
 3. El PR incluye **`Closes #<n>`** y la checklist de la Definition of Done. **Squash merge**.
 4. Al empezar una issue, **asígnala** a quien la trabaja (abierta + asignada = en curso).
 5. Nunca push directo a `main`. Nunca commitear secretos (`.env*` fuera del repo; claves en GitHub Environments y Netlify).
-6. Todo cambio de esquema es una **migración versionada**; nunca cambios a mano en el panel de Supabase. Regenerar tipos tras cada migración con `pnpm db:types` (CI lo comprueba).
+6. Todo cambio de esquema es una **migración versionada**; nunca cambios a mano en el panel de Supabase. Regenerar tipos tras cada migración con `pnpm db:types` (CI lo comprueba). Se aplican solas: a staging en cada merge a `main` y a producción al publicar una versión (`.github/workflows/migrations.yml`).
 7. La clave `service_role` solo en el servidor.
 
 ### Definition of Done
