@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/jesustorres38/ivan/compare/v0.2.0...v0.2.1) (2026-12-16)
+
+
+### Correcciones
+
+* las migraciones van a la base remota y sin pedir confirmación ([#164](https://github.com/jesustorres38/ivan/issues/164)) ([b3aade5](https://github.com/jesustorres38/ivan/commit/b3aade5c0d6af2378e8175ae1bc923045a24cdb9))
+
 ## [0.2.0](https://github.com/jesustorres38/ivan/compare/v0.1.0...v0.2.0) (2026-12-15)
 
 
