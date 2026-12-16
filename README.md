@@ -175,13 +175,14 @@ Si se sube una clave por error, borrarla en otro commit no basta, porque sigue e
 | Staging | Proyecto `ivanbcn-staging` (Fráncfort, `eu-central-1`) | Deploy previews de Netlify |
 | Producción | Proyecto `ivanbcn-prod` (Fráncfort, `eu-central-1`) | <https://ivanbcn.netlify.app> (rama `production`, al publicar una versión: ver [Versiones](#versiones) y [ADR-006](docs/adr/006-produccion-al-publicar-version.md)) |
 
-Hasta que la fase 6 automatice las migraciones ([#80](https://github.com/jesustorres38/ivan/issues/80)), se aplican a staging a mano, después de probarlas en local y con el PR ya revisado. Pide la contraseña de la base de datos de staging:
+**Las migraciones se aplican solas** ([`.github/workflows/migrations.yml`](.github/workflows/migrations.yml), F6-02):
 
-```bash
-pnpm supabase link --project-ref <Project ID de staging>
-pnpm supabase db push --dry-run   # muestra qué migraciones faltan
-pnpm supabase db push
-```
+- **Staging:** en cada merge a `main`.
+- **Producción:** al publicar una versión, antes de mover la rama `production`. Si una migración falla, producción no se despliega: se corrige con una migración nueva (o se arregla el problema) y se relanza el job desde Actions.
+- `supabase db push` solo aplica las que faltan en `supabase_migrations.schema_migrations` y nunca carga el seed. El resumen de cada ejecución muestra cuáles eran.
+- También se puede lanzar a mano: Actions → **Migraciones** → _Run workflow_ → entorno.
+
+Nada de cambios a mano en el panel ni en el SQL Editor: el siguiente `db push` no sabría que ya están aplicados y fallaría.
 
 **Netlify** (Project configuration → Environment variables), con un valor distinto por contexto de despliegue: el de producción en _Production_ y el de staging en _Deploy Previews_ y _Branch deploys_.
 
@@ -191,11 +192,11 @@ pnpm supabase db push
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → **Connect**, o Project Settings → API Keys (`sb_publishable_…`) | No |
 | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret keys (`sb_secret_…`) | Sí |
 
-**GitHub Environments** `staging` y `production` (Settings → Environments), para las migraciones automáticas de la fase 6. `production` solo admite despliegues desde `main`.
+**GitHub Environments** `staging` y `production` (Settings → Environments), para las migraciones automáticas. `production` solo admite despliegues desde `main`.
 
 | Nombre | Tipo | Dónde se obtiene |
 | --- | --- | --- |
-| `SUPABASE_ACCESS_TOKEN` | Secreto | Supabase → Account → Access Tokens. Se crea en F6-02 ([#80](https://github.com/jesustorres38/ivan/issues/80)), uno por entorno, con acceso solo a su proyecto y los permisos mínimos que necesite el workflow |
+| `SUPABASE_ACCESS_TOKEN` | Secreto | Supabase → Account → Access Tokens. Uno por entorno (`ivan-ci-staging`, `ivan-ci-production`) para poder revocarlos por separado. Un token personal de Supabase da acceso a todos los proyectos de la cuenta: guárdalo solo en su environment |
 | `SUPABASE_PROJECT_REF` | Variable (no es secreto: aparece en la URL pública) | Supabase → Project Settings → General (Project ID) |
 | `SUPABASE_DB_PASSWORD` | Secreto | La contraseña elegida al crear el proyecto |
 

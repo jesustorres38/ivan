@@ -226,7 +226,7 @@ En local y en CI los tests corren contra Supabase en Docker (`supabase start`).
 3. Pull request: GitHub Actions ejecuta lint, comprobación de tipos, tests unitarios y de componentes, tests de RLS y build.
 4. Netlify crea un deploy preview por PR (gratis) conectado a Supabase de staging; Playwright corre contra esa preview.
 5. Squash merge a `main`: se aplican las migraciones a staging y release-please actualiza un PR de versión con el changelog.
-6. Al fusionar el PR de versión: tag `vX.Y.Z`, release de GitHub y la rama `production` avanza hasta el tag; Netlify despliega a ivanbcn.netlify.app ([ADR-006](adr/006-produccion-al-publicar-version.md)).
+6. Al fusionar el PR de versión: tag `vX.Y.Z`, release de GitHub, migraciones a producción y, si salen bien, la rama `production` avanza hasta el tag; Netlify despliega a ivanbcn.netlify.app ([ADR-006](adr/006-produccion-al-publicar-version.md)).
 
 ### Entornos
 
