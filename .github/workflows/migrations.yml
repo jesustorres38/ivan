@@ -9,7 +9,10 @@ name: Migraciones
 # - SUPABASE_PROJECT_REF (variable)
 #
 # `db push` solo aplica las migraciones que faltan en supabase_migrations.schema_migrations y no
-# carga el seed. Se puede lanzar a mano desde Actions para un entorno concreto.
+# carga el seed. Con la CLI 3, va a la base local salvo con --remote (el proyecto enlazado) y pide
+# confirmación antes de cambiar una base alojada (--yes). La contraseña va con --password: sin
+# ella, la CLI entra por la API y el token necesitaría permiso de escritura en la base de datos.
+# Se puede lanzar a mano desde Actions para un entorno concreto (producción, solo desde main).
 
 on:
   workflow_call:
@@ -76,9 +79,9 @@ jobs:
           {
             echo "### Migraciones pendientes en ${ENVIRONMENT}"
             echo '```'
-            pnpm -s supabase db push --dry-run 2>&1
+            pnpm -s supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --dry-run 2>&1
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
       # Si una migración falla, el job falla y quien lo llama no sigue (producción no se despliega)
       - name: Aplicar migraciones
-        run: pnpm supabase db push
+        run: pnpm supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes

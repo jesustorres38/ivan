@@ -196,7 +196,7 @@ Nada de cambios a mano en el panel ni en el SQL Editor: el siguiente `db push` n
 
 | Nombre | Tipo | Dónde se obtiene |
 | --- | --- | --- |
-| `SUPABASE_ACCESS_TOKEN` | Secreto | Supabase → Account → Access Tokens. Uno por entorno (`ivan-ci-staging`, `ivan-ci-production`) para poder revocarlos por separado. Un token personal de Supabase da acceso a todos los proyectos de la cuenta: guárdalo solo en su environment |
+| `SUPABASE_ACCESS_TOKEN` | Secreto | Supabase → Account → Access Tokens. Uno por entorno (`ivan-ci-staging`, `ivan-ci-production`), con _Resource access_ **Project** limitado a su proyecto y solo lectura: `projects_read`, `database_pooling_config_read` y `branching_production_read` (los que lista `supabase db push --help`). Las migraciones van por Postgres con la contraseña, así que no necesita `database_write`. Caduca: al hacerlo, el job de migraciones falla con un error de autenticación y hay que generar otro |
 | `SUPABASE_PROJECT_REF` | Variable (no es secreto: aparece en la URL pública) | Supabase → Project Settings → General (Project ID) |
 | `SUPABASE_DB_PASSWORD` | Secreto | La contraseña elegida al crear el proyecto |
 
