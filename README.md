@@ -199,6 +199,7 @@ Nada de cambios a mano en el panel ni en el SQL Editor: el siguiente `db push` n
 | `SUPABASE_ACCESS_TOKEN` | Secreto | Supabase → Account → Access Tokens. Uno por entorno (`ivan-ci-staging`, `ivan-ci-production`), con _Resource access_ **Project** limitado a su proyecto y solo lectura: `projects_read`, `database_pooling_config_read` y `branching_production_read` (los que lista `supabase db push --help`). Las migraciones van por Postgres con la contraseña, así que no necesita `database_write`. Caduca: al hacerlo, el job de migraciones falla con un error de autenticación y hay que generar otro |
 | `SUPABASE_PROJECT_REF` | Variable (no es secreto: aparece en la URL pública) | Supabase → Project Settings → General (Project ID) |
 | `SUPABASE_DB_PASSWORD` | Secreto | La contraseña elegida al crear el proyecto |
+| `BACKUP_AGE_RECIPIENT` | Variable, solo en `production` | Clave pública de age (`age1…`) para cifrar la copia diaria. La privada no va en GitHub ([`docs/backups.md`](docs/backups.md)) |
 
 ### Textos e idiomas
 
@@ -258,6 +259,7 @@ Con el registro desactivado, las cuentas solo se crean desde el servidor con la 
 - **Brief de diseño:** [`docs/design-brief.md`](docs/design-brief.md)
 - **Design system:** [`docs/design-system.md`](docs/design-system.md) y [`docs/design-tokens.json`](docs/design-tokens.json). En el código, los tokens están en `src/app/globals.css`, tanto con los nombres de shadcn/ui (`bg-primary`, `text-muted-foreground`) como con los del design system (`bg-surface-container-low`, `text-on-surface-variant`, `text-label-lg`…)
 - **Pantallas:** [`docs/designs/`](docs/designs/README.md), con una captura y el HTML de Stitch de cada una y la issue que la construye
+- **Copias de seguridad y cómo restaurarlas:** [`docs/backups.md`](docs/backups.md)
 - **Guía para trabajar en el repo (también para Claude Code):** [`CLAUDE.md`](CLAUDE.md)
 
 ## Licencia
