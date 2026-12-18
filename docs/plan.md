@@ -236,7 +236,7 @@ En local y en CI los tests corren contra Supabase en Docker (`supabase start`).
 
 ### Operación y extras de portafolio
 
-- Sentry para errores, y analítica básica respetuosa con la privacidad.
+- Sentry para errores, sin datos personales (README → «Errores (Sentry)»), y analítica básica respetuosa con la privacidad.
 - Backup diario con pg_dump desde GitHub Actions, cifrado con age y guardado 30 días como artifact privado ([`backups.md`](backups.md)).
 - Dependabot para actualizar dependencias.
 - README con capturas, diagrama de arquitectura y decisiones técnicas documentadas (ADR).
