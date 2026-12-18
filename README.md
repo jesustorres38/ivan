@@ -191,6 +191,9 @@ Nada de cambios a mano en el panel ni en el SQL Editor: el siguiente `db push` n
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → botón **Connect**, o `https://<Project ID>.supabase.co` | No |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → **Connect**, o Project Settings → API Keys (`sb_publishable_…`) | No |
 | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret keys (`sb_secret_…`) | Sí |
+| `NEXT_PUBLIC_SENTRY_DSN` | Sentry → Project Settings → Client Keys (DSN). Solo en _Production_ (y en _Deploy Previews_ si quieres ver también sus errores) | No: va en el JavaScript público |
+| `SENTRY_AUTH_TOKEN` | Sentry → Settings → Organization Tokens. Solo para subir los source maps | Sí |
+| `SENTRY_ORG` y `SENTRY_PROJECT` | Los _slugs_ de la organización y del proyecto en Sentry | No |
 
 **GitHub Environments** `staging` y `production` (Settings → Environments), para las migraciones automáticas. `production` solo admite despliegues desde `main`.
 
@@ -200,6 +203,17 @@ Nada de cambios a mano en el panel ni en el SQL Editor: el siguiente `db push` n
 | `SUPABASE_PROJECT_REF` | Variable (no es secreto: aparece en la URL pública) | Supabase → Project Settings → General (Project ID) |
 | `SUPABASE_DB_PASSWORD` | Secreto | La contraseña elegida al crear el proyecto |
 | `BACKUP_AGE_RECIPIENT` | Variable, solo en `production` | Clave pública de age (`age1…`) para cifrar la copia diaria. La privada no va en GitHub ([`docs/backups.md`](docs/backups.md)) |
+
+### Errores (Sentry)
+
+Sentry recoge los errores sin capturar del navegador, del servidor (Server Components, Server Actions y rutas) y del proxy. La configuración está en [`src/lib/sentry/options.ts`](src/lib/sentry/options.ts) y la cargan `src/instrumentation.ts` y `src/instrumentation-client.ts`.
+
+- **Sin `NEXT_PUBLIC_SENTRY_DSN` no se envía nada**: así funcionan el desarrollo en local, CI y los E2E.
+- **Solo errores**, sin trazas de rendimiento ni Session Replay. Así no se pasa del plan gratuito.
+- **Sin datos personales.** `dataCollection` desactiva el usuario, las cookies, las cabeceras, los cuerpos de las peticiones, la query string y las variables locales. Antes de enviar cada evento, [`scrub.ts`](src/lib/sentry/scrub.ts) quita los emails de los mensajes, el token de los enlaces `/access/<token>` y los datos de las migas, salvo las URLs ya limpias. Hay tests en `scrub.test.ts`.
+- Cada evento lleva el entorno (el `CONTEXT` de Netlify: `production`, `deploy-preview`…) y la versión (`ivanbcn@<versión de package.json>`). Con `SENTRY_AUTH_TOKEN`, el build sube los source maps a Sentry y no los publica.
+
+Para comprobarlo en un entorno desplegado, entra como admin y abre `/es/admin/sentry-test?q=Lucía`. Esa ruta lanza un error con un email en el mensaje. En Sentry tiene que aparecer como `Error de prueba de Sentry (#81) lanzado por [email]`, con la URL sin `?q=…` y sin usuario.
 
 ### Textos e idiomas
 
