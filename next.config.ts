@@ -1,10 +1,21 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import packageJson from "./package.json" with { type: "json" };
+
+// Netlify pone CONTEXT al compilar: production, deploy-preview, branch-deploy…
+const sentryEnvironment = process.env.CONTEXT ?? "development";
+const sentryRelease = `ivanbcn@${packageJson.version}`;
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Para Sentry (src/lib/sentry/options.ts): entorno y versión, en el navegador y en el servidor
+  env: {
+    NEXT_PUBLIC_APP_VERSION: packageJson.version,
+    NEXT_PUBLIC_SENTRY_ENVIRONMENT: sentryEnvironment,
+  },
   async headers() {
     return [
       {
@@ -32,4 +43,14 @@ const nextConfig: NextConfig = {
 // Carga src/i18n/request.ts
 const withNextIntl = createNextIntlPlugin();
 
-export default withNextIntl(nextConfig);
+// Sube los source maps a Sentry (y no los publica) solo si hay SENTRY_AUTH_TOKEN, que está en
+// Netlify. Sin él, en local y en CI, compila igual sin subir nada.
+export default withSentryConfig(withNextIntl(nextConfig), {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  release: { name: sentryRelease },
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+  telemetry: false,
+  silent: !process.env.CI,
+});
