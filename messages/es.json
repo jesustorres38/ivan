@@ -126,7 +126,8 @@
     },
     "sessionSaved": {
       "message": "Sesión de {name} guardada."
-    }
+    },
+    "clientDeleted": "Cliente borrado."
   },
   "ClientForm": {
     "title": {
@@ -515,6 +516,18 @@
     "share": {
       "invite": "Hola {name}, aquí tienes tu enlace para activar tu cuenta de entrenador en ivanbcn: {link} (caduca en 7 días)",
       "recovery": "Hola {name}, aquí tienes tu enlace para crear una nueva contraseña en ivanbcn: {link} (caduca en 24 horas)"
+    },
+    "delete": {
+      "open": "Borrar a {name}",
+      "title": "¿Borrar a {name}?",
+      "description": "Se borrarán para siempre su cuenta y todos sus datos: sus clientes (también sus cuentas de la app), sesiones, notas y enlaces. No se puede deshacer.",
+      "cancel": "Cancelar",
+      "confirm": "Borrar",
+      "deleting": "Borrando…",
+      "errors": {
+        "notFound": "Este entrenador ya no existe.",
+        "unexpected": "No se ha podido borrar. Inténtalo de nuevo en unos minutos."
+      }
     }
   },
   "ShareLink": {
@@ -545,6 +558,92 @@
       "description": "Ábrela desde la pantalla de inicio, a pantalla completa, como cualquier otra app.",
       "install": "Instalar",
       "dismiss": "Cerrar aviso de instalación"
+    }
+  },
+  "ClientDelete": {
+    "title": "Borrar cliente",
+    "description": "Para siempre, con todo su historial. Si solo deja de venir, archívalo.",
+    "open": "Borrar cliente",
+    "dialog": {
+      "title": "¿Borrar a {name}?",
+      "withAccount": "Se borrarán para siempre su ficha, sus sesiones, sus notas y su cuenta de la app. No se puede deshacer.",
+      "withoutAccount": "Se borrarán para siempre su ficha, sus sesiones y sus notas. No se puede deshacer.",
+      "cancel": "Cancelar",
+      "confirm": "Borrar",
+      "deleting": "Borrando…"
+    },
+    "errors": {
+      "notFound": "Este cliente ya no existe.",
+      "unexpected": "No se ha podido borrar. Inténtalo de nuevo en unos minutos."
+    }
+  },
+  "Legal": {
+    "nav": "Información legal",
+    "privacyLink": "Privacidad",
+    "noticeLink": "Aviso legal",
+    "back": "Volver",
+    "updated": "Última actualización: 19 de diciembre de 2026",
+    "privacy": {
+      "title": "Política de privacidad",
+      "sections": {
+        "controller": {
+          "title": "Responsable",
+          "body": "<p>El responsable de los datos es {name}, que desarrolla y mantiene ivanbcn. Para cualquier cuestión sobre tus datos, escribe a <mail>{email}</mail>.</p><p>Cada entrenador decide qué apunta sobre sus clientes. Si eres cliente, también puedes dirigirte a tu entrenador.</p>"
+        },
+        "data": {
+          "title": "Qué datos se tratan",
+          "body": "<p>De cada cuenta: nombre, correo electrónico, idioma y contraseña. La contraseña se guarda cifrada y nadie puede leerla.</p><p>De cada cliente, lo que apunta su entrenador: nombre, correo (opcional), nivel, objetivo, fecha de inicio, las sesiones (fecha, duración, tipo, intensidad y observaciones) y las notas.</p><p>La app no está pensada para datos de salud: apunta solo lo necesario para el entrenamiento.</p>"
+        },
+        "purpose": {
+          "title": "Para qué y con qué base legal",
+          "body": "<p>Solo para prestar el servicio: que el entrenador lleve el seguimiento de sus clientes y que cada cliente consulte el suyo. La base legal es la prestación del servicio que pides al usar la app (art. 6.1.b del RGPD). No hay publicidad ni analítica, y los datos no se venden ni se ceden.</p><p>Los errores técnicos se registran sin datos personales, para poder corregirlos (interés legítimo, art. 6.1.f del RGPD).</p>"
+        },
+        "processors": {
+          "title": "Proveedores",
+          "body": "<p>Los datos se guardan en Supabase, en servidores de la Unión Europea (Fráncfort). La web se sirve desde Netlify, los errores técnicos se envían a Sentry sin datos personales y las copias de seguridad, cifradas, se guardan en GitHub. Netlify, Sentry y GitHub son empresas de EE. UU. que aplican las cláusulas contractuales tipo de la Comisión Europea.</p>"
+        },
+        "retention": {
+          "title": "Cuánto tiempo",
+          "body": "<p>Mientras exista la cuenta o la ficha del cliente. Al borrarlas, los datos desaparecen de la app al momento y de las copias de seguridad en un máximo de 30 días.</p>"
+        },
+        "rights": {
+          "title": "Tus derechos",
+          "body": "<p>Puedes pedir acceder a tus datos, corregirlos, llevártelos, oponerte a su tratamiento o borrarlos escribiendo a <mail>{email}</mail>. Si eres cliente, tu entrenador también puede borrar tu ficha y tu cuenta desde la app. Si eres entrenador, lo hace el administrador.</p><p>Si crees que no se han respetado tus derechos, puedes reclamar ante la Agencia Española de Protección de Datos (<aepd>aepd.es</aepd>).</p>"
+        },
+        "cookies": {
+          "title": "Cookies",
+          "body": "<p>Solo se usan cookies técnicas, necesarias para que la app funcione: la de la sesión, para no tener que entrar cada vez, y la del idioma. No hay cookies de publicidad ni de analítica, y por eso no se pide consentimiento.</p>"
+        }
+      }
+    },
+    "notice": {
+      "title": "Aviso legal",
+      "sections": {
+        "owner": {
+          "title": "Titular",
+          "body": "<p>ivanbcn es una aplicación de {name}. Contacto: <mail>{email}</mail>.</p>"
+        },
+        "purpose": {
+          "title": "Objeto",
+          "body": "<p>ivanbcn ayuda a entrenadores personales de boxeo a registrar las sesiones y notas de sus clientes, y a los clientes a consultarlas. Es gratuita y solo se entra por invitación.</p>"
+        },
+        "use": {
+          "title": "Uso",
+          "body": "<p>Cada usuario responde de lo que escribe y de guardar en secreto su contraseña y los enlaces de acceso que recibe. El entrenador solo debe apuntar sobre sus clientes lo necesario para el entrenamiento.</p>"
+        },
+        "liability": {
+          "title": "Responsabilidad",
+          "body": "<p>Se procura que la app funcione siempre y sin errores, pero no se garantiza. Se hace una copia de seguridad diaria; aun así, el titular no responde de interrupciones del servicio ni de pérdidas de datos ajenas a su control.</p>"
+        },
+        "ip": {
+          "title": "Propiedad intelectual",
+          "body": "<p>El código de ivanbcn se publica con licencia MIT. Los datos que apunta cada entrenador son suyos y de sus clientes.</p>"
+        },
+        "law": {
+          "title": "Legislación",
+          "body": "<p>Este aviso se rige por la legislación española.</p>"
+        }
+      }
     }
   }
 }

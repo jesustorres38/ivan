@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { SignOutButtons } from "@/components/auth/sign-out-buttons";
+import { LegalLinks } from "@/components/legal/legal-links";
 import { InstallInstructions } from "@/components/pwa/install-instructions";
 import { SavedNotice } from "@/components/saved-notice";
 import { buttonVariants } from "@/components/ui/button";
@@ -106,6 +107,10 @@ export default async function SettingsPage({
             />
           </Link>
           <SignOutButtons />
+        </section>
+
+        <section className="px-1 pt-2">
+          <LegalLinks />
         </section>
       </main>
     </div>

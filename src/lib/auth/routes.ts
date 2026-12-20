@@ -17,6 +17,10 @@ export function accessLinkPath(token: string) {
   return `${accessLinkBasePath}/${token}`;
 }
 
+/** Política de privacidad y aviso legal: públicas, se enlazan desde el login (F6-05, #83). */
+export const privacyPath = "/privacy";
+export const legalNoticePath = "/legal";
+
 /**
  * Rutas que se pueden abrir sin sesión. Todas las demás la exigen: una ruta nueva queda protegida
  * por defecto y hay que añadirla aquí a propósito para hacerla pública (p. ej. los enlaces de
@@ -24,7 +28,13 @@ export function accessLinkPath(token: string) {
  *
  * La raíz es pública porque ella misma decide adónde ir: al inicio del rol o al login.
  */
-const publicPaths = ["/", loginPath, accessLinkBasePath];
+const publicPaths = [
+  "/",
+  loginPath,
+  accessLinkBasePath,
+  privacyPath,
+  legalNoticePath,
+];
 
 export function isPublicPath(pathname: string) {
   return publicPaths.some(
