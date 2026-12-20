@@ -6,6 +6,8 @@ import { z } from "zod";
 import { createAccessLink } from "@/lib/access-links/service";
 import { accessLinkUrl, firstName } from "@/lib/access-links/share";
 import type { AccessLinkType } from "@/lib/access-links/token";
+import type { DeleteState } from "@/components/confirm-delete-button";
+import { deleteTrainerAccount } from "@/lib/accounts/delete";
 import { createTrainer } from "@/lib/admin/trainers";
 import { requireRole } from "@/lib/auth/session";
 import { getTranslatorFor } from "@/i18n/translator";
@@ -117,6 +119,24 @@ export async function generateLinkAction(
     });
     return { error: "unexpected" };
   }
+}
+
+/**
+ * Borra a un entrenador con todos sus datos: sus clientes (y las cuentas de estos), sesiones,
+ * notas y enlaces (derecho de supresión, F6-05 #83).
+ */
+export async function deleteTrainerAction(
+  trainerId: string,
+): Promise<DeleteState> {
+  await requireRole("admin");
+  // El argumento enlazado llega del navegador; deleteTrainerAccount comprueba que es un entrenador
+  if (!z.uuid().safeParse(trainerId).success) return { error: "notFound" };
+
+  const result = await deleteTrainerAccount(createAdminClient(), trainerId);
+  if (!result.ok) return { error: result.error };
+
+  refresh();
+  return {};
 }
 
 async function shareableLink(
