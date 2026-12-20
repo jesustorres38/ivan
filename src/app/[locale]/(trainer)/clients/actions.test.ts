@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { saveClientAction, setClientStatusAction } from "./actions";
+import {
+  deleteClientAction,
+  saveClientAction,
+  setClientStatusAction,
+} from "./actions";
 
 const requireRole = vi.fn();
 vi.mock("@/lib/auth/session", () => ({
@@ -16,6 +20,12 @@ vi.mock("@/lib/clients/save", () => ({
 }));
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }));
+
+const deleteClientAccount = vi.fn();
+vi.mock("@/lib/accounts/delete", () => ({
+  deleteClientAccount: (...args: unknown[]) => deleteClientAccount(...args),
+}));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({}) }));
 
 const redirect = vi.fn((path: string) => {
   throw new Error(`REDIRECT:${path}`);
@@ -142,5 +152,42 @@ describe("setClientStatusAction", () => {
     await expect(setClientStatusAction(CLIENT_ID, "archived")).resolves.toEqual(
       { error: "unexpected" },
     );
+  });
+});
+
+describe("deleteClientAction", () => {
+  it("solo la puede usar un entrenador", async () => {
+    requireRole.mockRejectedValue(new Error("REDIRECT:/login"));
+
+    await expect(deleteClientAction(CLIENT_ID)).rejects.toThrow("REDIRECT");
+    expect(deleteClientAccount).not.toHaveBeenCalled();
+  });
+
+  it("rechaza un id que no es un uuid", async () => {
+    await expect(deleteClientAction("../otro")).resolves.toEqual({
+      error: "notFound",
+    });
+    expect(deleteClientAccount).not.toHaveBeenCalled();
+  });
+
+  it("borra solo clientes del entrenador de la sesión y vuelve a la lista", async () => {
+    deleteClientAccount.mockResolvedValue({ ok: true });
+
+    await expect(deleteClientAction(CLIENT_ID)).rejects.toThrow(
+      "REDIRECT:/es/clients?clientDeleted=1",
+    );
+    expect(deleteClientAccount).toHaveBeenCalledWith(
+      {},
+      "trainer-1",
+      CLIENT_ID,
+    );
+  });
+
+  it("devuelve el error si no se ha podido borrar", async () => {
+    deleteClientAccount.mockResolvedValue({ ok: false, error: "notFound" });
+
+    await expect(deleteClientAction(CLIENT_ID)).resolves.toEqual({
+      error: "notFound",
+    });
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Trash2 } from "lucide-react";
+import { Ban, Trash2, type LucideIcon } from "lucide-react";
 import { useActionState } from "react";
 
 import {
@@ -41,10 +41,13 @@ export function ConfirmDeleteButton({
   texts,
   action,
   variant = "icon",
+  icon: Icon = Ban,
 }: {
   texts: ConfirmDeleteTexts;
   action: () => Promise<DeleteState>;
   variant?: "icon" | "button";
+  /** Icono del botón ancho (por defecto, el de anular). */
+  icon?: LucideIcon;
 }) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
@@ -67,7 +70,7 @@ export function ConfirmDeleteButton({
             "w-full text-destructive hover:text-destructive",
           )}
         >
-          <Ban aria-hidden="true" />
+          <Icon aria-hidden="true" />
           {texts.open}
         </AlertDialogTrigger>
       )}

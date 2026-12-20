@@ -3,6 +3,8 @@
 import { redirectTo } from "@/i18n/redirect";
 import { z } from "zod";
 
+import type { DeleteState } from "@/components/confirm-delete-button";
+import { deleteClientAccount } from "@/lib/accounts/delete";
 import { requireRole } from "@/lib/auth/session";
 import {
   saveClient,
@@ -15,8 +17,13 @@ import {
   type ClientField,
   type ClientFieldError,
 } from "@/lib/clients/schema";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { clientPath, clientsPath } from "@/lib/trainer/routes";
+import {
+  clientDeletedParam,
+  clientPath,
+  clientsPath,
+} from "@/lib/trainer/routes";
 
 export type ClientFormState = {
   fieldErrors?: Partial<Record<ClientField, ClientFieldError>>;
@@ -93,4 +100,25 @@ export async function setClientStatusAction(
   return redirectTo(
     status === "archived" ? `${clientsPath}?status=archived` : clientsPath,
   );
+}
+
+/**
+ * Borra a un cliente con su cuenta de la app, su historial y sus notas (derecho de supresión,
+ * F6-05 #83) y vuelve a la lista con el aviso "Cliente borrado".
+ */
+export async function deleteClientAction(
+  clientId: string,
+): Promise<DeleteState> {
+  const trainer = await requireRole("trainer");
+  // El argumento enlazado llega del navegador
+  if (!z.uuid().safeParse(clientId).success) return { error: "notFound" };
+
+  const result = await deleteClientAccount(
+    createAdminClient(),
+    trainer.id,
+    clientId,
+  );
+  if (!result.ok) return { error: result.error };
+
+  return redirectTo(`${clientsPath}?${clientDeletedParam}=1`);
 }

@@ -16,7 +16,11 @@ import {
 } from "@/lib/clients/last-session";
 import { listClients } from "@/lib/clients/list";
 import { createClient } from "@/lib/supabase/server";
-import { newClientPath, sessionSavedParam } from "@/lib/trainer/routes";
+import {
+  clientDeletedParam,
+  newClientPath,
+  sessionSavedParam,
+} from "@/lib/trainer/routes";
 import { cn } from "@/lib/utils";
 
 import { ClientList, type ClientListItem } from "./client-list";
@@ -122,6 +126,12 @@ export default async function ClientsPage({
           <SavedNotice
             param={sessionSavedParam}
             message={t("sessionSaved.message", { name: savedFor.name })}
+          />
+        ) : null}
+        {query[clientDeletedParam] !== undefined ? (
+          <SavedNotice
+            param={clientDeletedParam}
+            message={t("clientDeleted")}
           />
         ) : null}
         <ClientList
