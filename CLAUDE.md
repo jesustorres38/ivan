@@ -21,6 +21,7 @@ Producción: `https://ivanbcn.netlify.app`. Presupuesto: 0 € en el MVP (todo e
 | [`docs/plan.md`](docs/plan.md) | Plan completo: alcance, stack, autenticación, modelo de datos, RLS, pantallas, testing, CI/CD, metodología, decisiones y riesgos |
 | [`docs/backlog.md`](docs/backlog.md) | Los 69 tickets por fase y épica, con criterios de aceptación |
 | [`docs/design-brief.md`](docs/design-brief.md) | Brief enviado al diseñador (Figma) |
+| [`docs/desarrollo.md`](docs/desarrollo.md) | Guía de desarrollo y operación: Supabase local, tests, CI, versiones, entornos, secretos, Sentry, idiomas, PWA |
 
 Las issues de GitHub son la fuente de verdad del trabajo pendiente: `gh issue list --milestone "Fase 0 · Fundamentos"`, `gh issue view <n>`.
 

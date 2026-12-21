@@ -4,7 +4,7 @@ name: Migraciones
 # Lo llama release.yml: staging en cada merge a main; producción al publicar una versión, antes de
 # mover la rama `production` (si falla, no se despliega).
 #
-# Necesita en el GitHub Environment del entorno (README → Entornos):
+# Necesita en el GitHub Environment del entorno (docs/desarrollo.md → Entornos):
 # - SUPABASE_ACCESS_TOKEN (secreto) y SUPABASE_DB_PASSWORD (secreto)
 # - SUPABASE_PROJECT_REF (variable)
 #

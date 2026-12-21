@@ -236,11 +236,11 @@ En local y en CI los tests corren contra Supabase en Docker (`supabase start`).
 
 ### Operación y extras de portafolio
 
-- Sentry para errores, sin datos personales (README → «Errores (Sentry)»), y analítica básica respetuosa con la privacidad.
+- Sentry para errores, sin datos personales ([`desarrollo.md`](desarrollo.md#errores-sentry)), y analítica básica respetuosa con la privacidad.
 - Backup diario con pg_dump desde GitHub Actions, cifrado con age y guardado 30 días como artifact privado ([`backups.md`](backups.md)).
 - Dependabot para actualizar dependencias.
 - README con capturas, diagrama de arquitectura y decisiones técnicas documentadas (ADR).
-- Política de privacidad y aviso legal sencillos (RGPD): datos mínimos y derecho a borrar la cuenta (el entrenador borra a sus clientes y el admin a los entrenadores; README → «Privacidad y borrado de cuentas»). Exportar los datos se atiende a mano, por email, hasta después de la v1.0.
+- Política de privacidad y aviso legal sencillos (RGPD): datos mínimos y derecho a borrar la cuenta (el entrenador borra a sus clientes y el admin a los entrenadores; [`desarrollo.md`](desarrollo.md#privacidad-y-borrado-de-cuentas)). Exportar los datos se atiende a mano, por email, hasta después de la v1.0.
 
 ## Fases y hitos
 
