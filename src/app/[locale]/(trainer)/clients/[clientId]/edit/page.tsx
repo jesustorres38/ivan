@@ -8,10 +8,15 @@ import { getClientForEdit } from "@/lib/clients/save";
 import { createClient } from "@/lib/supabase/server";
 import { clientPath } from "@/lib/trainer/routes";
 
-import { saveClientAction, setClientStatusAction } from "../../actions";
+import {
+  deleteClientAction,
+  saveClientAction,
+  setClientStatusAction,
+} from "../../actions";
 import { ClientForm } from "../../client-form";
 
 import { ClientStatusSection } from "./client-status-section";
+import { DeleteClientSection } from "./delete-client-section";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("ClientForm");
@@ -52,6 +57,11 @@ export default async function EditClientPage({
           client.id,
           client.status === "active" ? "archived" : "active",
         )}
+      />
+      <DeleteClientSection
+        name={client.name}
+        hasAccount={client.user_id !== null}
+        action={deleteClientAction.bind(null, client.id)}
       />
     </ClientForm>
   );

@@ -126,7 +126,8 @@
     },
     "sessionSaved": {
       "message": "Session for {name} saved."
-    }
+    },
+    "clientDeleted": "Client deleted."
   },
   "ClientForm": {
     "title": {
@@ -515,6 +516,18 @@
     "share": {
       "invite": "Hi {name}, here is your link to activate your trainer account on ivanbcn: {link} (expires in 7 days)",
       "recovery": "Hi {name}, here is your link to set a new password on ivanbcn: {link} (expires in 24 hours)"
+    },
+    "delete": {
+      "open": "Delete {name}",
+      "title": "Delete {name}?",
+      "description": "Their account and all their data will be deleted forever: their clients (including their app accounts), sessions, notes and links. This can't be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "deleting": "Deleting…",
+      "errors": {
+        "notFound": "This trainer no longer exists.",
+        "unexpected": "Couldn't delete. Please try again in a few minutes."
+      }
     }
   },
   "ShareLink": {
@@ -545,6 +558,92 @@
       "description": "Open it from your home screen, full screen, like any other app.",
       "install": "Install",
       "dismiss": "Dismiss install notice"
+    }
+  },
+  "ClientDelete": {
+    "title": "Delete client",
+    "description": "Forever, with their whole history. If they just stopped coming, archive them.",
+    "open": "Delete client",
+    "dialog": {
+      "title": "Delete {name}?",
+      "withAccount": "Their profile, sessions, notes and app account will be deleted forever. This can't be undone.",
+      "withoutAccount": "Their profile, sessions and notes will be deleted forever. This can't be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "deleting": "Deleting…"
+    },
+    "errors": {
+      "notFound": "This client no longer exists.",
+      "unexpected": "Couldn't delete. Please try again in a few minutes."
+    }
+  },
+  "Legal": {
+    "nav": "Legal information",
+    "privacyLink": "Privacy",
+    "noticeLink": "Legal notice",
+    "back": "Back",
+    "updated": "Last updated: 19 December 2026",
+    "privacy": {
+      "title": "Privacy policy",
+      "sections": {
+        "controller": {
+          "title": "Data controller",
+          "body": "<p>The data controller is {name}, who builds and maintains ivanbcn. For any question about your data, write to <mail>{email}</mail>.</p><p>Each trainer decides what they record about their clients. If you are a client, you can also contact your trainer.</p>"
+        },
+        "data": {
+          "title": "What data is processed",
+          "body": "<p>For each account: name, email, language and password. The password is stored encrypted and nobody can read it.</p><p>For each client, what their trainer records: name, email (optional), level, goal, start date, sessions (date, duration, type, intensity and comments) and notes.</p><p>The app is not meant for health data: record only what training needs.</p>"
+        },
+        "purpose": {
+          "title": "Purpose and legal basis",
+          "body": "<p>Only to provide the service: so the trainer can follow their clients and each client can check their own history. The legal basis is providing the service you ask for by using the app (Art. 6(1)(b) GDPR). There are no ads or analytics, and data is never sold or shared.</p><p>Technical errors are logged without personal data so they can be fixed (legitimate interest, Art. 6(1)(f) GDPR).</p>"
+        },
+        "processors": {
+          "title": "Providers",
+          "body": "<p>Data is stored with Supabase, on servers in the European Union (Frankfurt). The website is served by Netlify, technical errors are sent to Sentry without personal data, and encrypted backups are kept on GitHub. Netlify, Sentry and GitHub are US companies that apply the European Commission's standard contractual clauses.</p>"
+        },
+        "retention": {
+          "title": "How long",
+          "body": "<p>For as long as the account or the client's profile exists. Once deleted, the data disappears from the app immediately and from backups within 30 days.</p>"
+        },
+        "rights": {
+          "title": "Your rights",
+          "body": "<p>You can ask to access, correct, take away, object to the processing of, or delete your data by writing to <mail>{email}</mail>. If you are a client, your trainer can also delete your profile and account from the app. If you are a trainer, the administrator does it.</p><p>If you think your rights have not been respected, you can complain to the Spanish Data Protection Agency (<aepd>aepd.es</aepd>).</p>"
+        },
+        "cookies": {
+          "title": "Cookies",
+          "body": "<p>Only technical cookies needed for the app to work are used: the session one, so you don't have to sign in every time, and the language one. There are no advertising or analytics cookies, so no consent is requested.</p>"
+        }
+      }
+    },
+    "notice": {
+      "title": "Legal notice",
+      "sections": {
+        "owner": {
+          "title": "Owner",
+          "body": "<p>ivanbcn is an app by {name}. Contact: <mail>{email}</mail>.</p>"
+        },
+        "purpose": {
+          "title": "Purpose",
+          "body": "<p>ivanbcn helps personal boxing trainers record their clients' sessions and notes, and lets clients check them. It is free and access is by invitation only.</p>"
+        },
+        "use": {
+          "title": "Use",
+          "body": "<p>Each user is responsible for what they write and for keeping their password and the access links they receive secret. Trainers should record only what training needs about their clients.</p>"
+        },
+        "liability": {
+          "title": "Liability",
+          "body": "<p>We try to keep the app always working and free of errors, but this is not guaranteed. A backup is made every day; even so, the owner is not liable for service interruptions or data loss beyond their control.</p>"
+        },
+        "ip": {
+          "title": "Intellectual property",
+          "body": "<p>ivanbcn's code is published under the MIT licence. The data each trainer records belongs to them and their clients.</p>"
+        },
+        "law": {
+          "title": "Governing law",
+          "body": "<p>This notice is governed by Spanish law.</p>"
+        }
+      }
     }
   }
 }

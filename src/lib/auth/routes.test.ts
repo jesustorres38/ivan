@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { isPublicPath } from "./routes";
 
 describe("isPublicPath", () => {
-  it.each(["/", "/login", "/login/", "/access/token"])(
+  it.each(["/", "/login", "/login/", "/access/token", "/privacy", "/legal"])(
     "%s es pública",
     (path) => {
       expect(isPublicPath(path)).toBe(true);
@@ -17,6 +17,8 @@ describe("isPublicPath", () => {
     "/admin",
     "/loginx",
     "/accessx",
+    "/privacyx",
+    "/legalx",
     "/otra",
   ])("%s exige sesión", (path) => {
     expect(isPublicPath(path)).toBe(false);

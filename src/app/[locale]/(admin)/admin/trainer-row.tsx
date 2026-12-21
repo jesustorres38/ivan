@@ -4,11 +4,16 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { ShareLink } from "@/components/access-links/share-link";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { Button } from "@/components/ui/button";
 import type { Trainer } from "@/lib/admin/trainers";
 import { cn } from "@/lib/utils";
 
-import { generateLinkAction, type GenerateLinkState } from "./actions";
+import {
+  deleteTrainerAction,
+  generateLinkAction,
+  type GenerateLinkState,
+} from "./actions";
 
 const initialState: GenerateLinkState = {};
 
@@ -48,26 +53,40 @@ export function TrainerRow({ trainer }: { trainer: Trainer }) {
             {t(`access.${trainer.access}`)}
           </span>
         </span>
-        <form
-          action={formAction}
-          className="col-span-2 mt-2 md:col-span-1 md:mt-0 md:justify-self-end"
-        >
-          <Button
-            type="submit"
-            variant="outline"
-            className="w-full text-primary md:w-auto"
-            disabled={isPending}
-          >
-            {isPending
-              ? t("generating")
-              : type === "recovery"
-                ? t("generateRecovery")
-                : t("generateInvite")}
-            <span className="sr-only">
-              {t("forTrainer", { name: trainer.displayName })}
-            </span>
-          </Button>
-        </form>
+        <div className="col-span-2 mt-2 flex gap-2 md:col-span-1 md:mt-0 md:justify-self-end">
+          <form action={formAction} className="flex-1 md:flex-none">
+            <Button
+              type="submit"
+              variant="outline"
+              className="w-full text-primary md:w-auto"
+              disabled={isPending}
+            >
+              {isPending
+                ? t("generating")
+                : type === "recovery"
+                  ? t("generateRecovery")
+                  : t("generateInvite")}
+              <span className="sr-only">
+                {t("forTrainer", { name: trainer.displayName })}
+              </span>
+            </Button>
+          </form>
+          <ConfirmDeleteButton
+            action={deleteTrainerAction.bind(null, trainer.id)}
+            texts={{
+              open: t("delete.open", { name: trainer.displayName }),
+              title: t("delete.title", { name: trainer.displayName }),
+              description: t("delete.description"),
+              cancel: t("delete.cancel"),
+              confirm: t("delete.confirm"),
+              deleting: t("delete.deleting"),
+              errors: {
+                notFound: t("delete.errors.notFound"),
+                unexpected: t("delete.errors.unexpected"),
+              },
+            }}
+          />
+        </div>
       </div>
 
       {state.error ? (

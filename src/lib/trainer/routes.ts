@@ -29,6 +29,9 @@ export function newSessionPath(
 /** Parámetro de la lista que muestra "Sesión guardada" (lleva el id del cliente). */
 export const sessionSavedParam = "sessionSaved";
 
+/** Parámetro de la lista que muestra "Cliente borrado". */
+export const clientDeletedParam = "clientDeleted";
+
 /** Acceso a la app de un cliente: invitación y estado. */
 export function clientAccessPath(clientId: string) {
   return `/clients/${clientId}/access`;

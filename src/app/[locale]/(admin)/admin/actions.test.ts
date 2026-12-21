@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createTrainerAction, generateLinkAction } from "./actions";
+import {
+  createTrainerAction,
+  deleteTrainerAction,
+  generateLinkAction,
+} from "./actions";
 
 const requireRole = vi.fn();
 vi.mock("server-only", () => ({}));
@@ -13,6 +17,11 @@ vi.mock("@/lib/auth/session", () => ({
 const createTrainer = vi.fn();
 vi.mock("@/lib/admin/trainers", () => ({
   createTrainer: (...args: unknown[]) => createTrainer(...args),
+}));
+
+const deleteTrainerAccount = vi.fn();
+vi.mock("@/lib/accounts/delete", () => ({
+  deleteTrainerAccount: (...args: unknown[]) => deleteTrainerAccount(...args),
 }));
 
 const createAccessLink = vi.fn();
@@ -178,5 +187,43 @@ describe("generateLinkAction", () => {
     expect(await generateLinkAction("t1", "invite")).toEqual({
       error: "unexpected",
     });
+  });
+});
+
+describe("deleteTrainerAction", () => {
+  const TRAINER_ID = "a0000000-0000-4000-8000-000000000002";
+
+  it("solo la puede usar el admin", async () => {
+    requireRole.mockRejectedValue(new Error("REDIRECT:/clients"));
+
+    await expect(deleteTrainerAction(TRAINER_ID)).rejects.toThrow("REDIRECT");
+    expect(deleteTrainerAccount).not.toHaveBeenCalled();
+  });
+
+  it("rechaza un id que no es un uuid", async () => {
+    await expect(deleteTrainerAction("x")).resolves.toEqual({
+      error: "notFound",
+    });
+    expect(deleteTrainerAccount).not.toHaveBeenCalled();
+  });
+
+  it("borra al entrenador y refresca la lista", async () => {
+    deleteTrainerAccount.mockResolvedValue({ ok: true });
+
+    await expect(deleteTrainerAction(TRAINER_ID)).resolves.toEqual({});
+    expect(deleteTrainerAccount).toHaveBeenCalledWith(
+      expect.anything(),
+      TRAINER_ID,
+    );
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("devuelve el error sin refrescar si falla", async () => {
+    deleteTrainerAccount.mockResolvedValue({ ok: false, error: "unexpected" });
+
+    await expect(deleteTrainerAction(TRAINER_ID)).resolves.toEqual({
+      error: "unexpected",
+    });
+    expect(refresh).not.toHaveBeenCalled();
   });
 });

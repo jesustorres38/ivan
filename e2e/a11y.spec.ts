@@ -109,6 +109,8 @@ test("pantallas públicas", async ({ browser }) => {
       },
     },
     { path: "/access/esto-no-es-un-token" },
+    { path: "/privacy" },
+    { path: "/legal" },
     { path: "/esta-pagina-no-existe" },
   ]);
 });

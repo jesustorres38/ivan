@@ -58,7 +58,7 @@ export async function getClientForEdit(
 ) {
   const { data, error } = await supabase
     .from("clients")
-    .select("id, name, email, level, goal, status")
+    .select("id, name, email, level, goal, status, user_id")
     .eq("id", clientId)
     .eq("trainer_id", trainerId)
     .maybeSingle();

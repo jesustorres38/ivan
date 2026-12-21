@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { BrandMark } from "@/components/brand/brand-mark";
+import { LegalLinks } from "@/components/legal/legal-links";
 
 import { LoginForm } from "./login-form";
 
@@ -34,6 +35,10 @@ export default async function LoginPage() {
           }
         />
       </main>
+
+      <footer className="pt-6">
+        <LegalLinks />
+      </footer>
     </div>
   );
 }

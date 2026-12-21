@@ -248,6 +248,15 @@ Para comprobarlo en un entorno desplegado, entra como admin y abre `/es/admin/se
 - **En producción las cookies son `Secure`**: solo viajan por https.
 - **Inicio de sesión** en `/login`. Tras entrar, cada rol va a su pantalla de inicio (`src/lib/auth/roles.ts`): admin a `/admin`, entrenador a `/clients` y cliente a `/home`. La raíz `/` hace lo mismo si ya hay sesión, o lleva al login.
 
+### Privacidad y borrado de cuentas
+
+- **Páginas públicas** `/privacy` (política de privacidad) y `/legal` (aviso legal), en ES y EN, enlazadas desde el login y desde Ajustes. El texto está en los mensajes (`Legal.*`) y el titular en [`src/lib/legal.ts`](src/lib/legal.ts). Si cambia algo de lo que cuentan (datos, proveedores, plazos), hay que actualizarlas, junto con la fecha de `Legal.updated`.
+- **Borrado (derecho de supresión)**, en [`src/lib/accounts/delete.ts`](src/lib/accounts/delete.ts):
+  - El **entrenador** borra a un cliente desde Editar cliente: su ficha, sus sesiones, sus notas, sus enlaces y su cuenta de la app.
+  - El **admin** borra a un entrenador desde Administración: su cuenta, sus clientes (con las cuentas de estos), sesiones, notas y enlaces.
+  - La base de datos borra en cascada todo menos las cuentas de los clientes. Esas se borran aparte y antes que la ficha, para que un borrado que falle a medias se pueda repetir.
+  - Las copias de seguridad guardan los datos borrados hasta 30 días ([`docs/backups.md`](docs/backups.md)). Al restaurar una, hay que volver a borrar las cuentas eliminadas después de esa copia.
+
 ### Configuración de Supabase Auth
 
 La configuración de Auth no va en migraciones. En local está en `supabase/config.jsonc` y en staging y producción se ajusta a mano en el panel de Supabase, con los mismos valores. Si cambias uno, cambia los tres entornos.
