@@ -24,7 +24,7 @@ export type ChangePasswordState = {
 
 /**
  * Cambia la contraseña del usuario con sesión. La actual la comprueba Supabase Auth
- * (`require_current_password`, ver README, "Configuración de Supabase Auth"): si es incorrecta,
+ * (`require_current_password`, ver docs/desarrollo.md, "Configuración de Supabase Auth"): si es incorrecta,
  * no cambia nada. Si va bien, cierra las demás sesiones, como al recuperar la contraseña, y
  * vuelve a Ajustes con un aviso.
  */

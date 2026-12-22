@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 
 // Recorrido completo contra Supabase local, con las cuentas del seed (supabase/seed.sql).
-// Necesita `pnpm supabase start` y las claves locales en el entorno (ver README, sección "Tests").
+// Necesita `pnpm supabase start` y las claves locales en el entorno (ver docs/desarrollo.md, sección "Tests").
 
 const SEED_PASSWORD = "ivanbcn-local-1234";
 

@@ -78,4 +78,4 @@ docker exec supabase_db_ivanbcn psql -U postgres -d postgres --single-transactio
      -c "set session_replication_role = replica" -f data.sql
    ```
 
-4. Revisar la configuración de Auth del proyecto (README → «Configuración de Supabase Auth») y, si cambió el proyecto, las variables de Netlify.
+4. Revisar la configuración de Auth del proyecto ([`desarrollo.md`](desarrollo.md#configuración-de-supabase-auth)) y, si cambió el proyecto, las variables de Netlify.
