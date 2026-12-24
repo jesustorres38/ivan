@@ -76,7 +76,7 @@ Para ver el último informe de los E2E: `pnpm exec playwright show-report`.
 En cada PR, GitHub Actions ejecuta [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) con Node 24. Si falla algún paso, su check aparece en rojo:
 
 - **Lint, tipos y tests:** formato, ESLint, TypeScript y tests unitarios y de componentes. Si falla uno, los demás se ejecutan igualmente para ver todos los errores a la vez.
-- **Build y E2E:** arranca Supabase local (solo base de datos, Auth y API) con las migraciones y el seed, y ejecuta el build de producción y los tests E2E sobre ese build. Si fallan los E2E, el informe de Playwright se guarda 7 días y se puede descargar desde la ejecución, en **Artifacts**.
+- **Build y E2E:** arranca Supabase local (solo base de datos, Auth y API) con las migraciones y el seed, y ejecuta el build de producción y los tests E2E sobre ese build. Si fallan los E2E, el informe de Playwright se guarda 7 días y se puede descargar desde la ejecución, en **Artifacts**. También falla si el servidor avisa durante los E2E de que una página lee la hora o datos de la petición mientras se prerenderiza (`Next.js encountered the unstable value`): con `cacheComponents` la página se ve bien, así que sin esta comprobación pasaría desapercibido.
 - **Escaneo de secretos:** [gitleaks](https://github.com/gitleaks/gitleaks) revisa todo el historial de Git. Si encuentra una clave, el check falla y muestra el archivo y el commit (con el valor oculto).
 
 [Dependabot](../.github/dependabot.yml) abre los lunes PRs con las actualizaciones de dependencias y de acciones. Agrupa las versiones menores y los parches, y espera 7 días desde que sale una versión antes de proponerla.

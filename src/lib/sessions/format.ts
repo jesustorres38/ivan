@@ -1,5 +1,6 @@
 import "server-only";
 
+import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { dateOnly } from "@/i18n/formats";
@@ -17,6 +18,9 @@ type SessionType = Database["public"]["Enums"]["session_type"];
  * cliente, para que los dos digan lo mismo.
  */
 export async function getSessionFormat() {
+  // "Hoy" y "Ayer" dependen de la fecha de la petición. Con cacheComponents no se puede leer la
+  // hora mientras Next.js prerenderiza: connection() marca la página como dinámica antes (#156).
+  await connection();
   const [t, tDetail, tType, format] = await Promise.all([
     getTranslations("ClientDetail"),
     getTranslations("SessionDetail"),

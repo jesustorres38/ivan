@@ -146,7 +146,17 @@ jobs:
         run: pnpm exec playwright install --with-deps --only-shell chromium
       - name: Tests E2E
         id: e2e
-        run: pnpm test:e2e
+        run: |
+          set -o pipefail
+          pnpm test:e2e 2>&1 | tee "$RUNNER_TEMP/e2e.log"
+      # Con cacheComponents, leer la hora o datos de la petición antes de tiempo solo deja un aviso
+      # en el log del servidor y la página se ve bien. Que no pase desapercibido (#156).
+      - name: Sin avisos de prerender en el servidor
+        run: |
+          if grep -E "Next.js encountered the unstable value|blocking-prerender" "$RUNNER_TEMP/e2e.log"; then
+            echo "::error::El servidor ha avisado de un valor inestable durante el prerender (ver arriba)"
+            exit 1
+          fi
       - name: Guardar el informe de los E2E si fallan
         if: ${{ failure() && steps.e2e.outcome == 'failure' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
