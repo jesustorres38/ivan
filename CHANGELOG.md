@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/jesustorres38/ivan/compare/v0.2.1...v0.3.0) (2026-12-24)
+
+
+### Novedades
+
+* errores en Sentry sin datos personales ([#168](https://github.com/jesustorres38/ivan/issues/168)) ([0ec9fcd](https://github.com/jesustorres38/ivan/commit/0ec9fcde9555d682a0a3f2ef70dd13016ec7dfff))
+* privacidad, aviso legal y borrado de cuentas ([#171](https://github.com/jesustorres38/ivan/issues/171)) ([64f337a](https://github.com/jesustorres38/ivan/commit/64f337a12c31ed83c45642d8099453df193f9a63))
+
+
+### Correcciones
+
+* el formato de sesiones no lee la fecha durante el prerender ([#174](https://github.com/jesustorres38/ivan/issues/174)) ([faac29a](https://github.com/jesustorres38/ivan/commit/faac29a118bf0695223c3e37160b3671c1c9a310))
+
 ## [0.2.1](https://github.com/jesustorres38/ivan/compare/v0.2.0...v0.2.1) (2026-12-16)
 
 
