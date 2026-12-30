@@ -89,9 +89,9 @@ Producción solo se despliega al publicar una versión ([ADR-006](adr/006-produc
 
 1. Cada merge a `main` actualiza el PR **`chore(main): release X.Y.Z`** con el `CHANGELOG.md` (se crea con la primera versión) y la versión de `package.json`. La versión sale de los commits: `feat` sube la menor y `fix` el parche.
 2. Para publicar, se fusiona ese PR. Se crean el tag `vX.Y.Z` y la release de GitHub, y la rama **`production`** avanza hasta el tag.
-3. Netlify despliega producción desde `production`. Los merges a `main` no la tocan; las deploy previews de los PR siguen igual.
+3. Netlify despliega producción desde `production`. Los merges a `main` no la tocan.
 
-Configuración en Netlify (Project configuration → Build & deploy → Branches and deploy contexts): rama de producción `production`, _Branch deploys_ en _None_ y _Deploy Previews_ activadas. `netlify.toml` evita la preview del PR de versión.
+Configuración en Netlify (Project configuration → Build & deploy → Branches and deploy contexts): rama de producción `production`, _Branch deploys_ en _None_ y _Deploy Previews_ en _Don't deploy_ ([ADR-007](adr/007-solo-produccion.md)): los PR se validan solo con CI.
 
 Si `main` exige los checks de CI para fusionar, el PR de versión necesita el secreto `RELEASE_PLEASE_TOKEN` (Settings → Secrets and variables → Actions): un token _fine-grained_ con acceso solo a este repo y permisos _Contents_ y _Pull requests_ de lectura y escritura. Con el token por defecto de Actions, CI no se lanza en ese PR.
 
@@ -114,7 +114,7 @@ pnpm dlx shadcn@latest add <componente> # se crean en src/components/ui
 
 ## Secretos
 
-Ningún secreto se versiona: los archivos `.env*` están en `.gitignore` (salvo `.env.example`, que solo lleva nombres de variables). Las claves de staging y producción viven en GitHub Environments y en Netlify. La clave secreta de Supabase (equivalente a `service_role`) solo se usa en el servidor.
+Ningún secreto se versiona: los archivos `.env*` están en `.gitignore` (salvo `.env.example`, que solo lleva nombres de variables). Las claves de producción viven en GitHub Environments y en Netlify. La clave secreta de Supabase (equivalente a `service_role`) solo se usa en el servidor.
 
 Si se sube una clave por error, borrarla en otro commit no basta, porque sigue en el historial: hay que **revocarla y generar otra** en el servicio que la emitió.
 
@@ -123,37 +123,62 @@ Si se sube una clave por error, borrarla en otro commit no basta, porque sigue e
 | Entorno | Supabase | App |
 | --- | --- | --- |
 | Local | Docker (`pnpm supabase start`) | `pnpm dev` |
-| Staging | Proyecto `ivanbcn-staging` (Fráncfort, `eu-central-1`) | Deploy previews de Netlify |
 | Producción | Proyecto `ivanbcn-prod` (Fráncfort, `eu-central-1`) | <https://ivanbcn.netlify.app> (rama `production`, al publicar una versión: ver [Versiones](#versiones) y [ADR-006](adr/006-produccion-al-publicar-version.md)) |
 
 **Las migraciones se aplican solas** ([`.github/workflows/migrations.yml`](../.github/workflows/migrations.yml), F6-02):
 
-- **Staging:** en cada merge a `main`.
 - **Producción:** al publicar una versión, antes de mover la rama `production`. Si una migración falla, producción no se despliega: se corrige con una migración nueva (o se arregla el problema) y se relanza el job desde Actions.
 - `supabase db push` solo aplica las que faltan en `supabase_migrations.schema_migrations` y nunca carga el seed. El resumen de cada ejecución muestra cuáles eran.
-- También se puede lanzar a mano: Actions → **Migraciones** → _Run workflow_ → entorno.
+- También se puede lanzar a mano: Actions → **Migraciones** → _Run workflow_ → `production`.
 
 Nada de cambios a mano en el panel ni en el SQL Editor: el siguiente `db push` no sabría que ya están aplicados y fallaría.
 
-**Netlify** (Project configuration → Environment variables), con un valor distinto por contexto de despliegue: el de producción en _Production_ y el de staging en _Deploy Previews_ y _Branch deploys_.
+**Netlify** (Project configuration → Environment variables), solo en el contexto _Production_ (no hay previews ni branch deploys).
 
 | Variable | Dónde se obtiene | Secreta |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → botón **Connect**, o `https://<Project ID>.supabase.co` | No |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → **Connect**, o Project Settings → API Keys (`sb_publishable_…`) | No |
 | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret keys (`sb_secret_…`) | Sí |
-| `NEXT_PUBLIC_SENTRY_DSN` | Sentry → Project Settings → Client Keys (DSN). Solo en _Production_ (y en _Deploy Previews_ si quieres ver también sus errores) | No: va en el JavaScript público |
+| `NEXT_PUBLIC_SENTRY_DSN` | Sentry → Project Settings → Client Keys (DSN). Solo en _Production_ | No: va en el JavaScript público |
 | `SENTRY_AUTH_TOKEN` | Sentry → Settings → Organization Tokens. Solo para subir los source maps | Sí |
 | `SENTRY_ORG` y `SENTRY_PROJECT` | Los _slugs_ de la organización y del proyecto en Sentry | No |
 
-**GitHub Environments** `staging` y `production` (Settings → Environments), para las migraciones automáticas. `production` solo admite despliegues desde `main`.
+**GitHub Environment** `production` (Settings → Environments), para las migraciones automáticas. `production` solo admite despliegues desde `main`.
 
 | Nombre | Tipo | Dónde se obtiene |
 | --- | --- | --- |
-| `SUPABASE_ACCESS_TOKEN` | Secreto | Supabase → Account → Access Tokens. Uno por entorno (`ivan-ci-staging`, `ivan-ci-production`), con _Resource access_ **Project** limitado a su proyecto y solo lectura: `projects_read`, `database_pooling_config_read` y `branching_production_read` (los que lista `supabase db push --help`). Las migraciones van por Postgres con la contraseña, así que no necesita `database_write`. Caduca: al hacerlo, el job de migraciones falla con un error de autenticación y hay que generar otro |
+| `SUPABASE_ACCESS_TOKEN` | Secreto | Supabase → Account → Access Tokens. El token `ivan-ci-production`, con _Resource access_ **Project** limitado a su proyecto y solo lectura: `projects_read`, `database_pooling_config_read` y `branching_production_read` (los que lista `supabase db push --help`). Las migraciones van por Postgres con la contraseña, así que no necesita `database_write`. Caduca: al hacerlo, el job de migraciones falla con un error de autenticación y hay que generar otro |
 | `SUPABASE_PROJECT_REF` | Variable (no es secreto: aparece en la URL pública) | Supabase → Project Settings → General (Project ID) |
 | `SUPABASE_DB_PASSWORD` | Secreto | La contraseña elegida al crear el proyecto |
-| `BACKUP_AGE_RECIPIENT` | Variable, solo en `production` | Clave pública de age (`age1…`) para cifrar la copia diaria. La privada no va en GitHub ([`docs/backups.md`](backups.md)) |
+| `BACKUP_AGE_RECIPIENT` | Variable | Clave pública de age (`age1…`) para cifrar la copia diaria. La privada no va en GitHub ([`docs/backups.md`](backups.md)) |
+
+### Cómo trabajábamos con staging (hasta v0.3.0)
+
+Durante el desarrollo hubo un tercer entorno, **staging**, que se quitó al terminar el proyecto ([ADR-007](adr/007-solo-produccion.md)). Los workflows tal como eran están en el commit [`8f948cb`](https://github.com/jesustorres38/ivan/tree/8f948cb78486e5490f455b823778534b439bbe59/.github/workflows) (release 0.3.0).
+
+| Entorno | Supabase | App |
+| --- | --- | --- |
+| Local | Docker | `pnpm dev` |
+| Staging | Proyecto `ivanbcn-staging` (Fráncfort) | Deploy previews de Netlify, una por PR |
+| Producción | Proyecto `ivanbcn-prod` (Fráncfort) | <https://ivanbcn.netlify.app> |
+
+El recorrido de un cambio:
+
+```text
+rama + PR ──► CI (Supabase en Docker) ──► deploy preview contra staging (prueba en el móvil)
+   │
+   ▼ squash merge a main
+migraciones a staging  +  release-please actualiza el PR de versión
+   │
+   ▼ merge del PR de versión
+tag vX.Y.Z ──► migraciones a producción ──► la rama production avanza ──► Netlify publica
+```
+
+- **Migraciones en dos pasos:** `release.yml` tenía un job `migrations-staging` que llamaba a `migrations.yml` con `environment: staging` en cada push a `main`. Así cada migración se aplicaba primero a una base alojada, antes de llegar a producción con la siguiente versión.
+- **GitHub Environments** `staging` y `production`, cada uno con su `SUPABASE_ACCESS_TOKEN` (tokens `ivan-ci-staging` e `ivan-ci-production`, cada uno limitado a su proyecto y de solo lectura), `SUPABASE_DB_PASSWORD` y `SUPABASE_PROJECT_REF`. El mismo workflow servía para los dos; solo cambiaba el environment.
+- **Netlify** tenía las variables por contexto: las de producción en _Production_ y las de staging en _Deploy Previews_ y _Branch deploys_. `netlify.toml` evitaba la preview del PR de versión para no gastar minutos.
+- **Supabase Auth** se configuraba a mano con los mismos valores en staging y producción. Staging era el único sitio donde se podía comprobar el límite de inicios de sesión por IP (#123), porque en local no se aplica.
 
 ## Errores (Sentry)
 
@@ -210,7 +235,7 @@ Para comprobarlo en un entorno desplegado, entra como admin y abre `/es/admin/se
 
 ## Configuración de Supabase Auth
 
-La configuración de Auth no va en migraciones. En local está en `supabase/config.jsonc` y en staging y producción se ajusta a mano en el panel de Supabase, con los mismos valores. Si cambias uno, cambia los tres entornos.
+La configuración de Auth no va en migraciones. En local está en `supabase/config.jsonc` y en producción se ajusta a mano en el panel de Supabase, con los mismos valores. Si cambias uno, cambia los dos.
 
 | Ajuste | Valor | Panel de Supabase | `config.jsonc` |
 | --- | --- | --- | --- |
@@ -224,4 +249,4 @@ La configuración de Auth no va en migraciones. En local está en `supabase/conf
 
 **"Pedir la contraseña actual" es imprescindible:** Cambiar contraseña (Ajustes) envía la actual a Supabase y es Supabase quien la comprueba. Si el ajuste está desactivado, Supabase la ignora y cambia la contraseña sin comprobarla. Para verificarlo en un entorno: en Ajustes → Cambiar contraseña, una contraseña actual incorrecta tiene que dar "La contraseña actual no es correcta". Las altas y las recuperaciones usan la API de administración y no se ven afectadas.
 
-Con el registro desactivado, las cuentas solo se crean desde el servidor con la API de administración (invitaciones y altas del admin). En local, el límite de inicios de sesión no se aplica al login con contraseña: solo se puede comprobar en staging.
+Con el registro desactivado, las cuentas solo se crean desde el servidor con la API de administración (invitaciones y altas del admin). En local, el límite de inicios de sesión no se aplica al login con contraseña: solo se puede comprobar en producción.

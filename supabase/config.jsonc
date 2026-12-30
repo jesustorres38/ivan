@@ -25,7 +25,7 @@
     // `postgres` are reachable through the Data API roles (`anon`, `authenticated`, `service_role`)
     // without explicit GRANTs, matching the cloud default. Set to `false` to require explicit GRANTs
     // instead. Left unset, a fresh project falls back to `true`.
-    // En ivanbcn va a `false`, igual que en los proyectos de staging y producción: cada migración
+    // En ivanbcn va a `false`, igual que en el proyecto de producción: cada migración
     // concede los permisos (GRANT) de forma explícita.
     "auto_expose_new_tables": false,
 
@@ -246,7 +246,7 @@
       "token_refresh": 150,
       // Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
       // En ivanbcn, 5: frena la fuerza bruta. Cuenta todos los intentos de la IP, también los correctos.
-      // El mismo valor en staging y producción.
+      // El mismo valor en producción.
       "sign_in_sign_ups": 5,
       // Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
       "token_verifications": 30,

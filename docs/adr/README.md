@@ -10,6 +10,7 @@ Cada decisión técnica importante queda registrada aquí: qué se decidió, por
 | [004](004-produccion-en-cada-merge.md) | Despliegue a producción en cada merge a `main` | Sustituida por ADR-006 |
 | [005](005-rls-solo-con-sesion-abierta.md) | RLS solo con la sesión abierta | Aceptada |
 | [006](006-produccion-al-publicar-version.md) | Producción se despliega al publicar una versión | Aceptada |
+| [007](007-solo-produccion.md) | Un solo entorno remoto: producción | Aceptada |
 
 ## Cómo añadir uno
 

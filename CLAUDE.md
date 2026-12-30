@@ -36,7 +36,7 @@ Las issues de GitHub son la fuente de verdad del trabajo pendiente: `gh issue li
 - **PWA** con Serwist.
 - Tests: **Vitest** + Testing Library, **Playwright** (viewport móvil) + axe, **pgTAP** para RLS.
 - Calidad: ESLint, Prettier, Husky + lint-staged, commitlint.
-- CI/CD: **GitHub Actions**, **Netlify** (deploy previews por PR; producción solo al publicar versión con release-please). **Sentry** para errores.
+- CI/CD: **GitHub Actions**, **Netlify** (producción solo al publicar versión con release-please; sin deploy previews desde el [ADR-007](docs/adr/007-solo-produccion.md)). **Sentry** para errores.
 
 ## Decisiones clave (no cambiar sin un ADR nuevo)
 
@@ -49,6 +49,7 @@ Las issues de GitHub son la fuente de verdad del trabajo pendiente: `gh issue li
 - Valores enumerados (`type`, `level`, `status`) se guardan como **códigos en inglés** y se traducen en la UI.
 - La fecha de la sesión es `date` (sin hora).
 - Producción se despliega **solo al publicar una versión** ([ADR-006](docs/adr/006-produccion-al-publicar-version.md)): release-please mantiene un PR de versión; al fusionarlo se crea el tag y la rama `production` avanza hasta él. Netlify publica desde `production`. Está en el plan Free Legacy: 300 minutos de build al mes, sin créditos.
+- **Solo local y producción** ([ADR-007](docs/adr/007-solo-produccion.md)): staging y las deploy previews se retiraron tras la v0.3.0. El flujo anterior está documentado en `docs/desarrollo.md`.
 - Modo claro solo en el MVP. Sin modo sin conexión, fotos, notificaciones ni gráficas hasta después de la v1.0.
 
 ## Modelo de datos
@@ -62,7 +63,7 @@ Las issues de GitHub son la fuente de verdad del trabajo pendiente: `gh issue li
 3. El PR incluye **`Closes #<n>`** y la checklist de la Definition of Done. **Squash merge**.
 4. Al empezar una issue, **asígnala** a quien la trabaja (abierta + asignada = en curso).
 5. Nunca push directo a `main`. Nunca commitear secretos (`.env*` fuera del repo; claves en GitHub Environments y Netlify).
-6. Todo cambio de esquema es una **migración versionada**; nunca cambios a mano en el panel de Supabase. Regenerar tipos tras cada migración con `pnpm db:types` (CI lo comprueba). Se aplican solas: a staging en cada merge a `main` y a producción al publicar una versión (`.github/workflows/migrations.yml`).
+6. Todo cambio de esquema es una **migración versionada**; nunca cambios a mano en el panel de Supabase. Regenerar tipos tras cada migración con `pnpm db:types` (CI lo comprueba). Se aplican solas a producción al publicar una versión (`.github/workflows/migrations.yml`). No hay staging ([ADR-007](docs/adr/007-solo-produccion.md)): CI contra Supabase en Docker es la única prueba previa.
 7. La clave `service_role` solo en el servidor.
 
 ### Definition of Done
