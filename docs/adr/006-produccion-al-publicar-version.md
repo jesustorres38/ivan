@@ -3,6 +3,8 @@
 - **Estado:** Aceptada. Sustituye al [ADR-004](004-produccion-en-cada-merge.md)
 - **Fecha:** 2026-12-15
 
+> **Nota (2026-12-30):** el [ADR-007](007-solo-produccion.md) quita staging y las deploy previews. El despliegue al publicar una versión sigue igual.
+
 ## Contexto
 
 El [ADR-004](004-produccion-en-cada-merge.md) decidió desplegar producción en cada merge a `main` mientras no hubiera usuarios ni datos reales, y pidió revisarlo antes de la beta. Ese momento ha llegado:

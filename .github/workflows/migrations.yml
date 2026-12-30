@@ -1,8 +1,8 @@
 name: Migraciones
 
 # Aplica las migraciones de supabase/migrations al proyecto de Supabase de un entorno (F6-02).
-# Lo llama release.yml: staging en cada merge a main; producción al publicar una versión, antes de
-# mover la rama `production` (si falla, no se despliega).
+# Lo llama release.yml al publicar una versión, antes de mover la rama `production` (si falla, no
+# se despliega). Hasta la v0.3.0 también se aplicaba a staging en cada merge a main (ADR-007).
 #
 # Necesita en el GitHub Environment del entorno (docs/desarrollo.md → Entornos):
 # - SUPABASE_ACCESS_TOKEN (secreto) y SUPABASE_DB_PASSWORD (secreto)
@@ -12,13 +12,13 @@ name: Migraciones
 # carga el seed. Con la CLI 3, va a la base local salvo con --remote (el proyecto enlazado) y pide
 # confirmación antes de cambiar una base alojada (--yes). La contraseña va con --password: sin
 # ella, la CLI entra por la API y el token necesitaría permiso de escritura en la base de datos.
-# Se puede lanzar a mano desde Actions para un entorno concreto (producción, solo desde main).
+# Se puede lanzar a mano desde Actions (producción, solo desde main).
 
 on:
   workflow_call:
     inputs:
       environment:
-        description: "staging o production"
+        description: "Environment de GitHub (production)"
         required: true
         type: string
   workflow_dispatch:
@@ -27,7 +27,7 @@ on:
         description: "Entorno"
         required: true
         type: choice
-        options: [staging, production]
+        options: [production]
 
 permissions:
   contents: read

@@ -103,9 +103,9 @@ El razonamiento completo, con el alcance, los riesgos y lo que se dejó fuera de
 - **Una issue = una rama = un PR**, con criterios de aceptación y una Definition of Done ([`CLAUDE.md`](CLAUDE.md)). El trabajo está en [issues](https://github.com/jesustorres38/ivan/issues) agrupadas por fases ([`docs/backlog.md`](docs/backlog.md)).
 - **Conventional Commits** comprobados por commitlint; Husky y lint-staged pasan ESLint y Prettier antes de cada commit.
 - **Entrega continua con versiones:**
-  - Cada PR tiene su deploy preview contra staging.
-  - Al fusionar en `main`, las migraciones se aplican a staging.
+  - Cada PR pasa CI contra Supabase en Docker: lint, tipos, unitarios, pgTAP de RLS, build y E2E.
   - release-please mantiene el PR de la siguiente versión. Al publicarla, se aplican las migraciones a producción y la rama `production` avanza.
+  - Durante el desarrollo hubo además un entorno de **staging**: deploy preview por PR contra su propio Supabase y migraciones ensayadas allí en cada merge. Se retiró al terminar el proyecto ([ADR-007](docs/adr/007-solo-produccion.md), [cómo funcionaba](docs/desarrollo.md#cómo-trabajábamos-con-staging-hasta-v030)).
 - **Desarrollado con [Claude Code](https://claude.com/claude-code)** como asistente, con las reglas del repo en [`CLAUDE.md`](CLAUDE.md). Cada cambio pasa por PR y revisión humana.
 
 ## Stack

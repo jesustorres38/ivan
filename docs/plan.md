@@ -224,14 +224,14 @@ En local y en CI los tests corren contra Supabase en Docker (`supabase start`).
 1. Rama por ticket desde `main` y commits con Conventional Commits.
 2. Hooks locales: lint y formato de los archivos cambiados.
 3. Pull request: GitHub Actions ejecuta lint, comprobación de tipos, tests unitarios y de componentes, tests de RLS y build.
-4. Netlify crea un deploy preview por PR (gratis) conectado a Supabase de staging; Playwright corre contra esa preview.
-5. Squash merge a `main`: se aplican las migraciones a staging y release-please actualiza un PR de versión con el changelog.
+4. Netlify crea un deploy preview por PR (gratis) conectado a Supabase de staging; Playwright corre contra esa preview. _(Hasta v0.3.0: desde el [ADR-007](adr/007-solo-produccion.md) no hay previews ni staging.)_
+5. Squash merge a `main`: se aplican las migraciones a staging (hasta v0.3.0) y release-please actualiza un PR de versión con el changelog.
 6. Al fusionar el PR de versión: tag `vX.Y.Z`, release de GitHub, migraciones a producción y, si salen bien, la rama `production` avanza hasta el tag; Netlify despliega a ivanbcn.netlify.app ([ADR-006](adr/006-produccion-al-publicar-version.md)).
 
 ### Entornos
 
 - **Local:** Supabase en Docker, datos seed.
-- **Staging:** segundo proyecto de Supabase Free (el plan permite dos activos) para previews.
+- **Staging:** segundo proyecto de Supabase Free (el plan permite dos activos) para previews. _Retirado tras la v0.3.0 ([ADR-007](adr/007-solo-produccion.md))._
 - **Producción:** proyecto de Supabase en la UE y la app en ivanbcn.netlify.app.
 
 ### Operación y extras de portafolio
@@ -280,7 +280,7 @@ Todo el proyecto se gestiona en GitHub: tareas, progreso, revisión, CI/CD y ver
 | Projects | Ver el progreso | Tablero Backlog → Listo → En curso → En revisión → Hecho; vista de roadmap por milestone y campo Iteración |
 | Plantillas | Calidad de los tickets | Formularios de feature y bug con criterios de aceptación; plantilla de PR con checklist |
 | Rulesets en `main` | Proteger la rama | PR obligatorio, CI en verde, squash merge, sin push directo |
-| Environments | Despliegues | `staging` y `production`, cada uno con sus secretos |
+| Environments | Despliegues | `staging` y `production`, cada uno con sus secretos (desde el ADR-007, solo `production`) |
 | Releases | Versiones | release-please crea tag y changelog y dispara el despliegue a producción |
 
 ### Ciclo de un ticket

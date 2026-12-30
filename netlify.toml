@@ -1,9 +1,6 @@
 # Solo lo que no se puede configurar en el panel de Netlify; el resto (comando de build, variables
 # por contexto, rama de producción) sigue allí.
 
-[build]
-  # El PR de versión de release-please se actualiza con cada merge a main: no necesita deploy
-  # preview (solo cambia CHANGELOG.md y la versión) y gastaría minutos de build (ADR-006).
-  # Su rama es release-please--branches--main--components--ivanbcn (el nombre del paquete va en
-  # ella). Salir con 0 = no hacer el build.
-  ignore = 'case "$HEAD" in release-please--*) exit 0 ;; *) exit 1 ;; esac'
+# Solo se construye la rama `production`. Las deploy previews están desactivadas en el panel
+# (ADR-007). Hasta la v0.3.0, aquí había un `ignore` que evitaba la preview del PR de versión de
+# release-please.

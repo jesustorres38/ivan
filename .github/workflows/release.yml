@@ -6,7 +6,8 @@ name: Release
 # - Al fusionar ese PR se crean el tag (vX.Y.Z) y la release de GitHub, se aplican las migraciones
 #   a producción y, solo si salen bien, la rama `production` avanza hasta ese tag. Netlify publica
 #   producción solo desde `production`.
-# - Las migraciones de staging se aplican en cada merge a main (F6-02, migrations.yml).
+# - No hay staging (ADR-007): hasta la v0.3.0, un job aplicaba las migraciones a staging en cada
+#   merge a main.
 
 on:
   push:
@@ -41,13 +42,6 @@ jobs:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-
-  migrations-staging:
-    name: Staging
-    uses: ./.github/workflows/migrations.yml
-    with:
-      environment: staging
-    secrets: inherit
 
   migrations-production:
     name: Producción
