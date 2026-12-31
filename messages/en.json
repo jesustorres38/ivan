@@ -582,7 +582,7 @@
     "privacyLink": "Privacy",
     "noticeLink": "Legal notice",
     "back": "Back",
-    "updated": "Last updated: 19 December 2026",
+    "updated": "Last updated: 31 December 2026",
     "privacy": {
       "title": "Privacy policy",
       "sections": {
@@ -600,11 +600,11 @@
         },
         "processors": {
           "title": "Providers",
-          "body": "<p>Data is stored with Supabase, on servers in the European Union (Frankfurt). The website is served by Netlify, technical errors are sent to Sentry without personal data, and encrypted backups are kept on GitHub. Netlify, Sentry and GitHub are US companies that apply the European Commission's standard contractual clauses.</p>"
+          "body": "<p>Data is stored with Supabase, on servers in the European Union (Frankfurt). The website is served by Netlify, and technical errors are sent to Sentry without personal data. Netlify and Sentry are US companies that apply the European Commission's standard contractual clauses.</p>"
         },
         "retention": {
           "title": "How long",
-          "body": "<p>For as long as the account or the client's profile exists. Once deleted, the data disappears from the app immediately and from backups within 30 days.</p>"
+          "body": "<p>For as long as the account or the client's profile exists. Once deleted, the data disappears from the app immediately and from backups within 3 months.</p>"
         },
         "rights": {
           "title": "Your rights",
@@ -633,7 +633,7 @@
         },
         "liability": {
           "title": "Liability",
-          "body": "<p>We try to keep the app always working and free of errors, but this is not guaranteed. A backup is made every day; even so, the owner is not liable for service interruptions or data loss beyond their control.</p>"
+          "body": "<p>We try to keep the app always working and free of errors, but this is not guaranteed. An encrypted backup is made every month; even so, the owner is not liable for service interruptions or data loss beyond their control.</p>"
         },
         "ip": {
           "title": "Intellectual property",

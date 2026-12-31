@@ -53,7 +53,7 @@ flowchart LR
   end
 
   subgraph GitHub
-    CI["Actions: CI, release-please,<br/>migraciones y backup diario"]
+    CI["Actions: CI, release-please,<br/>migraciones"]
   end
 
   UI -- "cookies httpOnly" --> Proxy --> Next
@@ -96,7 +96,7 @@ El razonamiento completo, con el alcance, los riesgos y lo que se dejó fuera de
 - **Idiomas comprobados en tres capas:** ESLint prohíbe texto fijo en el JSX, los tipos rechazan claves que no existen y un test compara ES y EN clave a clave.
 - **Secretos:** gitleaks revisa el historial en cada PR. Las claves viven en GitHub Environments y en Netlify, y las acciones de CI están fijadas por SHA.
 - **Observabilidad sin datos personales:** Sentry recibe los errores con usuario, cookies, cabeceras, query strings y emails eliminados, y un test lo comprueba.
-- **Copias:** `pg_dump` diario de producción, cifrado con [age](https://age-encryption.org/) para una clave que no está en GitHub. La restauración se ha probado ([`docs/backups.md`](docs/backups.md)).
+- **Copias:** `pg_dump` mensual de producción, cifrado con [age](https://age-encryption.org/) y guardado fuera de GitHub. Hasta que el repo se hizo público, una copia diaria en Actions ([ADR-008](docs/adr/008-copia-manual-mensual.md)). La restauración se ha probado ([`docs/backups.md`](docs/backups.md)).
 
 ## Cómo se trabaja
 
@@ -162,6 +162,7 @@ Todo lo demás está en la **[guía de desarrollo](docs/desarrollo.md)**: script
 | [`docs/backlog.md`](docs/backlog.md) | Backlog por fases y épicas, con criterios de aceptación |
 | [`docs/design-brief.md`](docs/design-brief.md), [`docs/design-system.md`](docs/design-system.md) y [`docs/designs/`](docs/designs/README.md) | Brief para el diseñador, design system y pantallas |
 | [`docs/backups.md`](docs/backups.md) | Copias de seguridad y cómo restaurarlas |
+| [`SECURITY.md`](SECURITY.md) | Cómo avisar de una vulnerabilidad en privado |
 | [`CLAUDE.md`](CLAUDE.md) | Cómo se trabaja en el repo (también para Claude Code) |
 
 ## Licencia
