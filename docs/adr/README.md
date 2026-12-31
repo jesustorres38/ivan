@@ -11,6 +11,7 @@ Cada decisión técnica importante queda registrada aquí: qué se decidió, por
 | [005](005-rls-solo-con-sesion-abierta.md) | RLS solo con la sesión abierta | Aceptada |
 | [006](006-produccion-al-publicar-version.md) | Producción se despliega al publicar una versión | Aceptada |
 | [007](007-solo-produccion.md) | Un solo entorno remoto: producción | Aceptada |
+| [008](008-copia-manual-mensual.md) | Copia manual mensual en vez de backup en Actions | Aceptada |
 
 ## Cómo añadir uno
 

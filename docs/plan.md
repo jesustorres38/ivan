@@ -75,7 +75,7 @@ Stack: Next.js + TypeScript + Supabase. Es de lo más demandado ahora mismo y to
 
 - **Netlify Free permite proyectos comerciales** ([anuncio del plan](https://www.netlify.com/blog/introducing-netlify-free-plan/)). La cuenta está en el plan Free Legacy, que no usa créditos: 300 minutos de build al mes para previews y producción. Producción se despliega solo al publicar una versión ([ADR-006](adr/006-produccion-al-publicar-version.md), que sustituye al [ADR-004](adr/004-produccion-en-cada-merge.md)); hay que vigilar el consumo de minutos.
 - **Sin dominio propio no se pueden enviar emails a usuarios.** Resend solo envía a la dirección de la cuenta hasta verificar un dominio ([Resend](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain)) y Supabase exige [SMTP propio](https://supabase.com/docs/guides/auth/auth-smtp). Por eso el MVP no envía ningún email.
-- **Supabase Free pausa proyectos inactivos durante 7 días** y no permite descargar copias de seguridad ([precios](https://supabase.com/pricing), [checklist de producción](https://supabase.com/docs/guides/deployment/going-into-prod)). Con uso semanal no se pausará; aun así, añadimos un backup diario con pg_dump desde GitHub Actions.
+- **Supabase Free pausa proyectos inactivos durante 7 días** y no permite descargar copias de seguridad ([precios](https://supabase.com/pricing), [checklist de producción](https://supabase.com/docs/guides/deployment/going-into-prod)). Con uso semanal no se pausará; aun así, añadimos un backup diario con pg_dump desde GitHub Actions (sustituido por una copia manual mensual en el [ADR-008](adr/008-copia-manual-mensual.md)).
 
 ## Autenticación, invitaciones y sesiones
 
@@ -237,7 +237,7 @@ En local y en CI los tests corren contra Supabase en Docker (`supabase start`).
 ### Operación y extras de portafolio
 
 - Sentry para errores, sin datos personales ([`desarrollo.md`](desarrollo.md#errores-sentry)), y analítica básica respetuosa con la privacidad.
-- Backup diario con pg_dump desde GitHub Actions, cifrado con age y guardado 30 días como artifact privado ([`backups.md`](backups.md)).
+- Backup diario con pg_dump desde GitHub Actions, cifrado con age y guardado 30 días como artifact privado. Desde el [ADR-008](adr/008-copia-manual-mensual.md), copia manual mensual ([`backups.md`](backups.md)).
 - Dependabot para actualizar dependencias.
 - README con capturas, diagrama de arquitectura y decisiones técnicas documentadas (ADR).
 - Política de privacidad y aviso legal sencillos (RGPD): datos mínimos y derecho a borrar la cuenta (el entrenador borra a sus clientes y el admin a los entrenadores; [`desarrollo.md`](desarrollo.md#privacidad-y-borrado-de-cuentas)). Exportar los datos se atiende a mano, por email, hasta después de la v1.0.
@@ -338,5 +338,5 @@ El backlog está en [`backlog.md`](backlog.md) y como issues en GitHub.
 | Peculiaridades de PWA en iPhone | Probar pronto la instalación y el login en un iPhone real |
 | Fuga de datos entre entrenadores | RLS en todas las tablas y tests pgTAP obligatorios en CI |
 | Cobertura mala en el gimnasio | Borrador local del formulario; offline completo en v1.1 |
-| Proyecto pausado o pérdida de datos | Uso semanal, backup diario y alerta si falla |
+| Proyecto pausado o pérdida de datos | Uso semanal y copia mensual cifrada (backup diario hasta el ADR-008) |
 | Alcance que crece sin fin | MVP cerrado; ideas nuevas al backlog para después de la v1.0 |

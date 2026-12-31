@@ -151,7 +151,6 @@ Nada de cambios a mano en el panel ni en el SQL Editor: el siguiente `db push` n
 | `SUPABASE_ACCESS_TOKEN` | Secreto | Supabase → Account → Access Tokens. El token `ivan-ci-production`, con _Resource access_ **Project** limitado a su proyecto y solo lectura: `projects_read`, `database_pooling_config_read` y `branching_production_read` (los que lista `supabase db push --help`). Las migraciones van por Postgres con la contraseña, así que no necesita `database_write`. Caduca: al hacerlo, el job de migraciones falla con un error de autenticación y hay que generar otro |
 | `SUPABASE_PROJECT_REF` | Variable (no es secreto: aparece en la URL pública) | Supabase → Project Settings → General (Project ID) |
 | `SUPABASE_DB_PASSWORD` | Secreto | La contraseña elegida al crear el proyecto |
-| `BACKUP_AGE_RECIPIENT` | Variable | Clave pública de age (`age1…`) para cifrar la copia diaria. La privada no va en GitHub ([`docs/backups.md`](backups.md)) |
 
 ### Cómo trabajábamos con staging (hasta v0.3.0)
 
@@ -231,7 +230,7 @@ Para comprobarlo en un entorno desplegado, entra como admin y abre `/es/admin/se
   - El **entrenador** borra a un cliente desde Editar cliente: su ficha, sus sesiones, sus notas, sus enlaces y su cuenta de la app.
   - El **admin** borra a un entrenador desde Administración: su cuenta, sus clientes (con las cuentas de estos), sesiones, notas y enlaces.
   - La base de datos borra en cascada todo menos las cuentas de los clientes. Esas se borran aparte y antes que la ficha, para que un borrado que falle a medias se pueda repetir.
-  - Las copias de seguridad guardan los datos borrados hasta 30 días ([`docs/backups.md`](backups.md)). Al restaurar una, hay que volver a borrar las cuentas eliminadas después de esa copia.
+  - Las copias de seguridad guardan los datos borrados hasta 3 meses ([`docs/backups.md`](backups.md)). Al restaurar una, hay que volver a borrar las cuentas eliminadas después de esa copia.
 
 ## Configuración de Supabase Auth
 
